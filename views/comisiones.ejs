@@ -1162,116 +1162,99 @@
     </div><!-- /.main-area -->
 
     <script>
-      const $ = id => document.getElementById(id);
+            const $ = id => document.getElementById(      id);
 
-      function toNum(v, fallback = 0) {
-        if (v === null || v === undefined) return fallback;
-        if (typeof v === 'object' && v.$numberDecimal !== undefined) {
-          const parsed = parseFloat(v.$numberDecimal);
-          return Number.isFinite(parsed) ? parsed : fallback;
+      function toNum(v, fall        ck = 0) {
+        if (v === null || v === undefined)        eturn fallback;
+        if (typeof v === 'object' && v.$numberD          al !== undefined) {
+          const parsed =           eFloat(v.$numberDecimal);
+          return Number.is        ni        (parsed) ? parsed : fallba        ;
         }
         const parsed = Number(v);
-        return Number.isFinite(parsed) ? parsed : fallback;
+                    return Number.isFi        te(parsed) ? parsed : f        lback;
       }
-      function fmt(n) {
+      func        on fmt(n) {
         const val = Number(n);
         const val = toNum(n, 0);
-        return (val < 0 ? '-' : '') + '$' + Math.abs(val).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        return (val < 0 ? '-' : '') + '$' + Math.abs(va      l)      .toLocaleString('es-M        , { minimumFractionDigits: 0, maximumFractionDigits: 2 });
       }
       function fmtPct(n) {
-        return Number(n || 0).toLocaleString('es-MX', { style: 'percent', minimumFractionDigits: 0, maximumFractionDigits: 3 });
+        return Number(n ||       0)      .toLocaleString('es-MX         { style: 'percent',        inimumFractionDigits: 0, maximumFractionDigits: 3 }); 
       }
-      function fmtDate(d) {
-        if (!d) return '—';
-        return new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
-      }
-      function initials(name) {
-        return (name || '').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
-      }
+      fu nction fmtDate (d) {
+              if       (!d) return '—';
+                turn new Date(d).toLocaleDateString('es -MX', { day: '2-digit', month: 'short', ye      ar:       'numeric' });
+            }
+      function         itials(name) {
+                turn (name || '').spli        ' ').slice(0, 2).map(w =>         0]).join('').toUpperCase()              }
 
       let toastTimer;
       function toast(msg) {
-        const el = $('toast');
-        el.textContent = msg;
-        el.classList.add('show');
+              co      nst el = $('toast      ');
+        el.textC      ontent = msg;
+              el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
-      }
-
-      let USER = null;
-      let IS_DEV = false;
+        toastTimer = setTi      meout(() => el.classList.        move('show'), 3000);
+                     let USER = null;
+            let IS_DEV = false;
       let DATA = [];
-      const FILTERS = { search: '', creator: '', status: '', company: '', dev: '', concept: '' };
-
-      function getFiltered() {
-        return DATA.filter(c => {
-          if (FILTERS.creator) {
-            const cId = (c.created_by?._id || c.created_by || '').toString();
-            const cName = (c.created_by?.name || '').toString().toLowerCase();
-            const fVal = FILTERS.creator.toString().toLowerCase();
-            if (cId !== FILTERS.creator && cName !== fVal) return false;
+      const FILTERS = { s             '', creator: '', status: '', company: '', dev: '', concept: '' };
+             function getFiltered() {
+        return DATA.filter(c                      if (FILTERS.creator) {
+            const cId = (c.cr          d_          _id || c.created_by ||            oString();
+            const cName = (c.created_by?.name ||            oString().toLowerCase();
+            const fVal = F            .creator.toString().toLowerCase();
+                        if (cId !== FILTERS.creator && cName  fVal) return false;
           }
-          if (FILTERS.status) {
-            const sName = (c.status?.name || '').trim().toLowerCase();
-            const fName = FILTERS.status.trim().toLowerCase();
-            if (sName !== fName) return false;
-          }
-          if (FILTERS.company && (c.company?.text || '') !== FILTERS.company) return false;
-          if (FILTERS.dev && (c.development?.text || '') !== FILTERS.dev) return false;
-          if (FILTERS.concept && (c.concept?.text || c.concept || '') !== FILTERS.concept) return false;
-          if (FILTERS.search) {
-            const hay = [
-              c.client_name, c.location?.text, c.development?.text, c.company?.text,
+                    FILTERS.status)           const sName = (c.status?.name || ''). ().toLowerCase                      const fName = FILTERS.status.trim().toLowerCase();
+            if (sName !== fName)          urn false;
+          }                 if (FILTE              ny && (c.company?.text || '') !== FILTERS.company) return false;
+                    FILTERS.dev && (c.developmen              || '') !== FILTERS.dev) return false;
+          if (FILTERS.            t && (c.concept?.text || c.            t || '') !== FILTERS.concept) return false;
+                i          ILTERS.search        {
+                        const hay = [
+                    c.client_name, c.location?.text, c.development?.text, c.company?.text,
               (c.created_by?.name || ''),
-              ...(c.participantes || []).map(p => p.usuario?.name || ''),
-            ].join(' ').toLowerCase();
-            if (!hay.includes(FILTERS.search)) return false;
+              ...(c.participantes || []).map(p => p.us        rio?.name || ''),
+            ].join(' ').toLowerCase(      );
+                  if (!hay.        cludes(FILTERS.search)) return false;
           }
           return true;
-        });
-      }
-
-      function updateFilterClear() {
-        const active = FILTERS.search || FILTERS.creator || FILTERS.status || FILTERS.company || FILTERS.dev || FILTERS.concept || $('filterFrom').value || $('filterTo').value;
-        $('filterClear').classList.toggle('hidden', !active);
-      }
-
-      const STATUS_MAP = {
-        'Pendiente Verificacion': { cls: 'b-pv', label: 'Pendiente verificación' },
-        'Verificada': { cls: 'b-v', label: 'Verificada' },
-        'Pendiente Aprobacion': { cls: 'b-pa', label: 'Pendiente aprobación' },
+              });
+       tion updateFi erClear() {
+         =         LTERS.search || FILTERS eator || FILTERS.status || FILTERS.company | ILT        S.dev || FI | $('filterFrom').value || $('fi 
+              $('filterClea List.toggle('hidden', !active);
+       con         STATUS_M endiente Verificacion': { cls: Pen        ente verifica     'Verificada': { cls: 'b-v', la ada        },
+        ' bacion': { cls: 'b-pa', label: 'P aci      ón'       },
         'Aprobada': { cls: 'b-ap', label: 'Aprobada' },
-        'Pendiente Pago': { cls: 'b-pp', label: 'Pendiente pago' },
+        'Pendiente Pago      ': { cls: 'b-pp', label:        Pendie          pago' },
         'Pagada': { cls: 'b-pg', label: 'Pagada' },
-        'Correccion': { cls: 'b-co', label: 'Corrección' },
-        'Cancelada': { cls: 'b-ca', label: 'Cancelada' },
-      };
+                orreccion': { cls: 'b-co',          el: 'Corrección' },
+        'Cancelada': { cls: 'b-ca', label: 'Cancelada'                };
 
-      // ── Bootstrap ─────────────────────────────────────────────────────────────────
-      async function init() {
-        try {
-          const r = await fetch('/api/auth/me', { credentials: 'include' });
+      // ──          tstrap ─────────────────────────        ─────── ──────          ─────────────────────
+      async function init() {               try        
+                const r = await fetch('/api/auth/me', { credentials: 'include'        );
           const j = await r.json();
-          if (!j.success) { showError('Sesión no válida. Inicia sesión.'); return; }
-          USER = j.data.user;
-          IS_DEV = Boolean(j.data.isDev);
+          if (!j.success)         showError('Sesión no válida. Inicia sesión.');          urn; }
+          USER = j.data.user;                       IS_DEV = Boolean(j.data.isDev);
         } catch (e) {
-          showError('No se pudo conectar con el servidor.');
-          return;
+          show          r('No se pudo conectar con el servidor.        ;
+                return;
         }
 
 
-        // Mostrar "Nueva comisión" para Gerente, Director y Administrador
-        const rolesConAcceso = ['Gerente', 'Director', 'Administrador'];
-        if (rolesConAcceso.includes(USER.roleName)) {
+        // Mostrar "Nueva comisión" par        Gerente, Director y Administrador
+        const rolesConAcceso = ['Gerente', 'Director         'Administrador'];
+        if (rol      esC      onAcceso.includes(USER.roleName)) {
           $('btnNew').style.display = 'flex';
+              }
+
+        if (['Geren        ', 'Director', 'Administrador'].includes(USER.roleNa        )) {
+          $('btnExport').style.display = '        ex';
         }
 
-        if (['Gerente', 'Director', 'Administrador'].includes(USER.roleName)) {
-          $('btnExport').style.display = 'flex';
-        }
-
-        const isLimitado = ['Asesor', 'Gerente'].includes(USER.roleName);
+        const isLimit        o = ['Asesor', 'Gerente'].in        udes(USER.roleName);
         $('page-title').textContent = isLimitado ? 'Mis comisiones' : 'Todas las comisiones';
         await loadComisiones(isLimitado);
       }
@@ -1282,179 +1265,163 @@
         const overlay = document.createElement('div');
         overlay.className = 'modal-overlay';
         overlay.id = 'logoutModal';
-        overlay.innerHTML = `
+        overlay.inn        HTML = `
     <div class="modal" role="dialog" aria-modal="true">
-      <div class="modal-icon"><i class="ti ti-logout"></i></div>
-      <h3>Cerrar sesión</h3>
-      <p>¿Seguro que quieres salir? Tu sesión se cerrará y tendrás que volver a iniciar.</p>
-      <div class="modal-btns">
-        <button class="mbtn" onclick="closeLogoutModal()">Cancelar</button>
-        <button class="mbtn mbtn-danger" id="confirmLogoutBtn" onclick="doLogout()">Cerrar sesión</button>
+      <div class="modal-ic        "><i class="ti ti-logout"></i></div>      
+            <h3>Cerrar sesión</h3>
+            <p>¿Seguro que quieres salir? Tu sesión se cerrar        y tendrás que volve      r a       iniciar.</p>
+      <div cla        ="modal-btns">
+        <button clas        "mbtn" onclick="close        goutModal()">Cancelar</button>
+        <button class="mbtn mbt        danger          ="confirmLogoutBtn" onclick="doLogout()">Cerrar sesión</button>
       </div>
-    </div>`;
-        overlay.addEventListener('click', e => { if (e.target === overlay) closeLogoutModal(); });
-        document.body.appendChild(overlay);
+          </div >`;
+        overlay.addEventLi        ener('clic          , e => { if (e.target === o        vea         closeLogoutModal();        );
+        document.body        ppendChild(overlay)     }
+             function closeLogoutModal         {
+        const m = document.        tElementById('logoutModal');
+        if        m) m.remove();
       }
 
-      function closeLogoutModal() {
-        const m = document.getElementById('logoutModal');
-        if (m) m.remove();
-      }
-
-      async function doLogout() {
-        const btn = $('confirmLogoutBtn');
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-sm"></span> Saliendo…';
+   async fun        ion doLogout() {
+        const btn = $('confirmLogoutBtn');               btn.disabled = true;               tn.innerHTML = '<span class="spinner-sm"></span> Saliendo…';
         try {
-          await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
-        } catch (e) { /* limpiamos igual */ }
+          await fetch('/api/auth/logout', { me      tod      : 'POST', credentials: 'include' });
+        } catch (e) { /* limpiamos igual */ }      
         finally {
-          window.location.href = "/"
+          window.location.hr         = "/"
         }
 
         closeLogoutModal();
         USER = null; DATA = [];
-        $('av').textContent = '';
+        $('av').textCont        t = '';
         $('uname').textContent = '—';
-        $('urole').textContent = '—';
-        $('btnLogout').style.display = 'none';
-        $('btnNew').style.display = 'none';
-        if ($('btnExport')) $('btnExport').style.display = 'none';
-        $('page-count').textContent = '';
-        showError('Sesión cerrada. <a href="/login" style="color:var(--text-1);font-weight:500">Volver a iniciar sesión →</a>');
-      }
+        $('urole').textContent = ';               $('btnLogout').style.display = 'none';
+        $('btnNew        .style.display = 'none';
+        if ($('btnExport')) $('b        Export').style.display = '          ';
+        $('page-count').textContent          ';
+        showError('Sesión cerrada. <a href="          in" style="color:var(--text-1);font-weigh          0">Volver a iniciar sesión →</a>        ;
+            }
+             // ── Comisiones ────────────────────────────────────          ────────────────────────
+            async function loadComisiones(misComisiones) {
+              $('list').innerHTML = `<div class="state-msg"><div class          inner"></div>Cargando comis          s…</div>`;
+        let url = misComisio          ? '/api/co        siones/ mis-co          ones' : '/api/comisiones';
 
-      // ── Comisiones ────────────────────────────────────────────────────────────────
-      async function loadComisiones(misComisiones) {
-        $('list').innerHTML = `<div class="state-msg"><div class="spinner"></div>Cargando comisiones…</div>`;
-        let url = misComisiones ? '/api/comisiones/mis-comisiones' : '/api/comisiones';
-
-        const fromDate = $('filterFrom') ? $('filterFrom').value : '';
-        const toDate = $('filterTo') ? $('filterTo').value : '';
-        if (fromDate || toDate) {
+        const fromD        e       = $      ('filterFrom') ? $('filterFrom').valu        : '';
+        c  toDate = $('filterTo') ? $('filterTo').value : '';
+        if (fromDat        || toDate) {
           const params = new URLSearchParams();
-          if (fromDate) params.append('from', fromDate);
+          if (fromDate) params.ap        nd('from', fromDate);
           if (toDate) params.append('to', toDate);
-          url += '?' + params.toString();
+                url +=   params.toString();
         }
         try {
-          const r = await fetch(url, { credentials: 'include' });
-          const j = await r.json();
-          if (!j.success) { showError(j.message); return; }
-          DATA = j.data.filas || j.data.comisiones || j.data || [];
+          const r = await fetch(url, { credentials: 'include' });                 const j = await r.json()                  if (!j.success) { s        wError(j.message); return; }
+                  TA = j.data.filas || j.data.comisiones |        j.data || [];
           populateFilterDropdowns();
-          $('filterBar').style.display = 'flex';
-          render();
+                 ('filterBar').style.display = 'flex';
+                  nder();
         } catch (e) {
-          showError('Error al obtener las comisiones.');
+          showErro        'Error al obtener las comisiones.');
         }
       }
 
-      function populateFilterDropdowns() {
-        const companies = [...new Set(DATA.map(c => c.company?.text).filter(Boolean))].sort();
-        const developments = [...new Set(DATA.map(c => c.development?.text).filter(Boolean))].sort();
+            function populateFilterDropdowns() {
+        const companies = [...new Set(DA        .map(c => c.company?.text).filter(Boolean))].sort();
+        const developments = [...new Set(DATA.map(c => c.development?.        xt).filter(Boolean))].sort();
         const defaultConcepts = ['Contrato', 'Escritura', 'Cancelación', 'Bono'];
-        const concepts = [...new Set([...DATA.map(c => c.concept?.text || c.concept).filter(Boolean), ...defaultConcepts])].sort();
-        const selC = $('filterCompany');
-        const selD = $('filterDev');
-        const selConcept = $('filterConcept');
-        const selCreator = $('filterCreator');
+        const         ncepts = [...new Set([...DATA.map(c => c.concept?.text || c.concept).filter(Boolean), ...defaultConcepts])].sort();
+        const        elC = $('filterCompany');
+        const selD = $('filterDe        );
+        const s          ncept = $('filterConcept');
+              const selCreator =             terCreator');
 
-        // Limpiar opciones previas salvo el primer "Todas / Todos"
-        while (selC.options.length > 1) selC.remove(1);
-        while (selD.options.length > 1) selD.remove(1);
-        while (selConcept.options.length > 1) selConcept.remove(1);
-        if (selCreator) while (selCreator.options.length > 1) selCreator.remove(1);
+        //            ar opciones previ            vo el primer "Todas / Todos"
+        w            selC.options.length > 1) selC.            (1);
+        while (selD.options            h > 1) selD.remove(1);
+        whi              oncept.options.length > 1) selConcept.remove(1);
+        if (              or) while (selCreator.options.length > 1) selCreator.remove(1);
 
-        companies.forEach(n => { const o = document.createElement('option'); o.value = o.textContent = n; selC.appendChild(o); });
-        developments.forEach(n => { const o = document.createElement('option'); o.value = o.textContent = n; selD.appendChild(o); });
-        concepts.forEach(n => { const o = document.createElement('option'); o.value = o.textContent = n; selConcept.appendChild(o); });
+                      s.forEach(n => { const o = document.creat              ('            ')          value          .textContent = n; selC.appendChild(o); });
+        developments.forEach(n => { const o = document.createElement('option'); o.value =           xtContent = n; selD.appendChild            );
+        concepts.forEach(n => { const o =            ent.createElement            on'); o.value = o.textContent = n; selConcept.appendChild(o); });
 
-        // Poblar filtro de registradores (Gerentes y Directores)
+        // Pobl            tro de registradores (Geren          y Dir          res)
         if (selCreator) {
           const creatorsMap = new Map();
-          DATA.forEach(c => {
+          DATA.forEa           => {
             const cr = c.created_by;
             if (!cr) return;
-            const id = (cr._id || cr).toString();
-            const name = cr.name || null;
-            const role = cr.roleName || '';
-            if (id && name && name !== '—') {
-              const isTargetRole = ['Gerente', 'Director'].includes(role);
-              if (!creatorsMap.has(id) && (isTargetRole || !role || role === '—')) {
+                  co      nst       id = (cr._id || cr)        oString();
+            const nam        = cr.name || null;
+            const role = cr.roleName || '';                   if (id && name && name !== '—') {
+                    const isTargetRole = ['Gerente', 'Director'].includes(role);                     if (!creato          p.has(id) && (isTargetRole || !rol            ole === '—')) {
                 creatorsMap.set(id, { id, name, role });
               }
             }
-          });
+                });
 
-          const sortedCreators = Array.from(creatorsMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
-          sortedCreators.forEach(cr => {
+          const sortedCreators = Array.from(creatorsMap.values()).sort((a, b) =>          ame.loca        Co        are(b.name, 'es', { sensitivity: 'base' }));
+                sor      tedCreators.forEach(cr          {
             const o = document.createElement('option');
-            o.value = cr.id;
-            o.textContent = cr.role && cr.role !== '—' ? `${cr.name} (${cr.role})` : cr.name;
+            o.value = cr.id;                 o.textContent = cr.role && cr.role !== '—' ? `${cr.name} (${cr.role})` : cr.name;
             selCreator.appendChild(o);
-          });
+                });
 
-          // Si el usuario actual es Gerente, mostrar por defecto sus opciones o solo si hay más de 1
-          selCreator.style.display = (sortedCreators.length > 0) ? 'inline-block' : 'none';
+          // Si        l usuario actual es Gerente, mostrar por defecto sus opciones o solo si         y más de 1
+          selCreator.style.dis        ay = (sortedCreators.length > 0) ? 'inline-block' :n        e';
         }
       }
 
-      function render() {
-        const filtered = getFiltered();
+            function render() {
+                nst filtered = getFiltered();
         $('page-count').textContent = DATA.length !== filtered.length
-          ? `${filtered.length} de ${DATA.length} comisiones`
-          : `${DATA.length} comisión${DATA.length !== 1 ? 'es' : ''}`;
+          ? `${filtered.length} de ${DATA.lengt         c        isiones`
+                  `${DATA.length} comisión${DATA.length !== 1 ? 'es' : ''}`;
         if (!filtered.length) {
           $('list').innerHTML = DATA.length
-            ? `<div class="state-msg"><i class="ti ti-search"></i>Sin resultados para los filtros aplicados</div>`
-            : `<div class="state-msg"><i class="ti ti-inbox"></i>Sin comisiones para mostrar</div>`;
+            ? `<div class="state-msg"><i        las        "ti ti-search"></i>Sin resultados para los filtros a          ados</div>`
+            : `<div class="state-msg"><i class="ti ti-inbox"></i>          comisiones para mostrar</div>`;
           return;
-        }
-        $('list').innerHTML = filtered.map(cardHTML).join('');
+                        $('list').innerHTML = filtered.map(cardHTML).join('');
       }
 
       function cardHTML(c) {
-        const st = STATUS_MAP[c.status?.name] || { cls: 'b-v', label: c.status?.name || '—' };
+                 st st = STATUS_MAP[c.status?.name] || { cls: 'b-v', label: c.status?.name || '          ;
 
-        const isCancelacion = (c.concept?.text || c.concept || '').toString().toLowerCase().includes('cancelaci') || Boolean(c.is_cancellation);
-        let dispTotal = 0;
+        const isCancelacion = (c.concept?.text || c.concept || '').toString()          owerCase().includes('cancelaci') || Boole          .is_cancellatio              let dispTotal = 0;
 
-        const creatorId = (c.created_by?._id || c.created_by || '').toString();
+        const cre          Id = (c.created_by?._id ||          reated_by || '').toString();
         const isCreador = creatorId === USER.id;
-        const isAdmin = USER.roleName === 'Administrador';
+        const isAdmin = USER.roleN          === 'Administrador';
 
         let gerenteActions = '';
-        if (isCreador || isAdmin) {
-          gerenteActions += `<button class="btn-icon edit"   title="Editar"   onclick="editarComision('${c._id}')"><i class="ti ti-pencil"></i></button>\n`;
+        if (isC          or || isAdmin) {
+          gerenteActions += `<button class="btn-icon edit"            le="Editar"   onclick="editarComision('${c._id}')"><i class="ti ti-pencil"></i></button>\n`;
         }
         if (isCreador) {
-          gerenteActions += `    <button class="btn-icon delete" title="Eliminar" onclick="eliminarComision('${c._id}', '${c.location?.text}')"><i class="ti ti-trash"></i></button>\n`;
-        }
-
+          gerenteActions += `    <button class="          icon delete" title="Eliminar" onclick="eliminarComision('${c          }', '${c.location?.text}')"><i class="ti ti-trash"></i></button>\n`;
+                
         const partRows = (c.participantes || []).map(p => {
-          // ── Jerarquía de privacidad ──────────────────────────────────────────────
-          // Director: solo visible para Director y Administrador
-          if (p.role_in_comision === 'director' && !['Director', 'Administrador'].includes(USER.roleName)) return '';
-          // Gerente: oculto para Asesores (solo puede ver sus propias filas de asesor)
-          if (p.role_in_comision === 'gerente' && USER.roleName === 'Asesor') return '';
+                // ── Jerarquía de privacidad ──────────────────────────────────────────────
+          // Director: so            ible para Director y Administrador
+          if             e_in_comi           === 'director' && !['Di          or', 'Administrador'].includes(USER.roleName)) return '';
+          // Gerente: oculto             sesores (solo puede ver sus propias filas de asesor)
+          if (p            in_comision === 'gerente' && USER.roleName ==              sor') return '';
 
-          const isMe = p.usuario?._id === USER.id;
-          let rightHtml;
+          const isMe = p.                ._id === USER.id;
+          let ri                
 
-          const dispAmount = p.commission_amount;
-          dispTotal += dispAmount;
-
-          const isPenaltyToClient = isCancelacion && c.penalty_target === 'cliente' && p.role_in_comision !== 'director';
-          const pctStr = isPenaltyToClient ? '' : ` (${fmtPct(p.percentage)})`;
+          const dispAmount = p.commis              mount;
+          dispTotal += dispAmoun                      const isPenaltyToClient                 elacion && c.penalty_target === 'c              ' && p.role_in_comision !== 'director';
+          const pctStr = isPe                lient ? '' : ` (${fmtPct(p.percentage)})`;
           const penaltyLabel = isPenaltyToClient ? ' (Penalización al cliente)' : '';
 
-          const isPastVerif = (c.status?.order >= 2 && c.status?.order !== 7) || ['Verificada', 'Pendiente Aprobacion', 'Aprobada', 'Pendiente Pago', 'Pagada'].includes(c.status?.name);
-          const isVerified = Boolean(p.verification || isPastVerif);
+          const isPas               = (c.sta                er >= 2 && c.status?.order !== 7) || ['Verificada', 'Pendiente Aprobacion', 'Aprobada', 'Pendiente Pago', 'Pagada'].includes(c.status?.name);
+          const isVerified = Boolean(p.verification || is                f);
 
           // Información de deuda en caso de cancelación con penalización a miembros
           const userKey = (p.usuario?._id || p.user || '').toString();
-          const debtDoc = (isCancelacion && c.penalty_target === 'miembros' && c.cancellation_summary?.debts_by_user)
+          const debtD              is            ela             && c.penalty_target === 'miembros' && c.cancellation_summa              bts_by_user)
             ? c.cancellation_summary.debts_by_user[userKey]
             : null;
 
@@ -1463,20 +1430,31 @@
             const rem = parseFloat(debtDoc.remaining_balance?.toString() || 0);
             if (rem <= 0 || debtDoc.status === 'paid') {
               const rem = p.debt_info?.remaining != null
-                ? toNum(p.debt_info.remaining, 0)
+                           oNum(p.debt_info.remaining, 0)
                 : toNum(debtDoc.remaining_balance, 0);
-              const tot = p.debt_info?.total != null
+              const tot = p.debt_i              otal != null
                 ? toNum(p.debt_info.total, 0)
                 : toNum(debtDoc.total_amount, 0);
               if (rem <= 0 || debtDoc.status === 'paid' || p.debt_info?.is_paid) {
                 debtBadgeHtml = `<span class="badge b-ap" style="font-size:10px; margin-right:6px;" title="Deuda saldada"><i class="ti ti-check"></i> Saldada</span>`;
               } else {
-                debtBadgeHtml = `<span class="badge b-co" style="font-size:10px; margin-right:6px;" title="Deuda total: ${fmt(debtDoc.total_amount)}"><i class="ti ti-clock-pause"></i> Restante: ${fmt(rem)}</span>`;
-                debtBadgeHtml = `<span class="badge b-co" style="font-size:10px; margin-right:6px;" title="Deuda total: ${fmt(tot)}"><i class="ti ti-clock-pause"></i> Restante: ${fmt(rem)}</span>`;
+                           tBadgeHtm              span class="badge b-co" style="font-size:10px; margin-right:6px;" title="Deuda total: ${fmt(debtDoc.total_amount)}"><i class="ti ti-clock-pause"></i> Restante: ${fmt(rem)}</span>`;
+                debtBadgeHtml = `<span class="badge b-co" style="font-size:10px; margin-right:6px;" title="Deuda total: ${fmt(tot)}"><i class="ti ti-clock-pause"></i> Restan            ${            rem)}</span>`;
               }
+            const rem = p.debt_info?.remaining != null
+              ? toNum(p.debt_info.remaining, 0)
+              : toNum(debtDoc.remaining_balance, 0);
+            const tot = p.debt_info?.total != null
+              ? toNum(p.debt_info.total, 0)
+              : toNum(debtDoc.total_amount, 0);
+            if (rem <= 0 || debtDoc.status === 'paid' || p.debt_info?.is_paid) {
+              debtBadgeHtml = `<span class="badge b-ap"          tyle="font-siz        10px; margin-right:6px;" title="Deuda sal          "><i class="ti ti-check"></i> Saldada</span>`;
+            } else {
+              debtBadgeHtml = `<span clas          adge b-        " style="font-size:10px; margin-rig        :6px;" title="Deuda total: ${fmt(tot)}"><i class="ti ti-clock-pause"></i> Restante: ${fmt(rem)}</span>`;
             }
+                }
 
-            if (isMe && c.status?.name === 'Pendiente Verificacion') {
+            if (isMe && c.stat          name === 'Pendiente Verificacion') {
               rightHtml = `
         <span class="p-amount">${fmt(dispAmount)}${pctStr}${penaltyLabel}</span>
         ${debtBadgeHtml}
@@ -1492,13 +1470,13 @@
         ${debtBadgeHtml}
         <button class="btn-verify btn-verify-dev"
           onclick="verificar('${c._id}', '${p._id}')"
-          title="Verificar en nombre de ${p.usuario?.name || 'participante'} (Modo Dev)">
+                      title="Verifica        en nombre de ${p.usuario?.name          'participante'} (Modo Dev)">
           <i class="ti ti-bolt"></i>
           Verificar (Dev)
-        </button>`;
+        <        utton>`;
             } else {
               rightHtml = `
-        <span class="p-amount">${fmt(dispAmount)}${pctStr}${penaltyLabel}</span>
+        <span class="p-amount">          t(dispAmount)}${pctStr}${penaltyLabel}</span>
         ${debtBadgeHtml}
         <span class="p-verified ${isVerified ? 'yes' : 'no'}">
           <i class="ti ${isVerified ? 'ti-circle-check' : 'ti-circle'}" style="font-size:13px"></i>
@@ -1506,15 +1484,15 @@
         </span>`;
             }
             return `
-      <div class="p-row">
+      <div class        p-r        ">
         <div class="p-left">
-          <div class="p-avatar ${p.role_in_comision}">${initials(p.usuario?.name)}</div>
+          <div class="p-avatar ${p.role_in_comision}">${i          als(p.usuario?.name)}</div>
           <div>
             <div class="p-name">${p.usuario?.name || '—'}${isMe ? ' <span style="font-size:10px;color:var(--text-3)">(tú)</span>' : ''}</div>
-            <div class="p-role">${p.role_in_comision}</div>
+            <div class="p-role">${p.role_in_co        si        }</div>
           </div>
         </div>
-        <div class="p-right">${rightHtml}</div>
+        <div class="p-right">${r          Html}</div>
       </div>`;
           }).join('');
 
@@ -1522,22 +1500,20 @@
           ? `<div class="corr-banner"><i class="ti ti-alert-triangle"></i><span>${c.correction_comments}</span></div>`
           : '';
 
-        let cancellationProgressHtml = '';
-        if (isCancelacion && c.penalty_target === 'miembros' && c.cancellation_summary && c.cancellation_summary.total_debt > 0) {
+        let cancellationProgress        ml         '';
+        if (isCancelacion && c.penalty_target === 'miembros' && c.cancellation_sum           && c.cancellation_summary.total_debt > 0) {
           const cs = c.cancellation_summary;
           cancellationProgressHtml = `
       <div class="cancellation-progress-box">
         <div class="cpb-header">
           <span class="cpb-title"><i class="ti ti-receipt-refund"></i> Cobro de Penalización por Cancelación</span>
-          <span class="cpb-pct">${cs.percent_paid}% saldado</span>
-        </div>
+          <span class="cpb-pct">${cs.percent_paid}% saldado</        an                </div>
         <div class="cpb-bar-wrap">
-          <div class="cpb-bar-fill" style="width: ${cs.percent_paid}%;"></div>
-        </div>
-        <div class="cpb-metrics">
+          <div class=          -bar-fill" style="wid            cs.percent_paid}%;"></div>
+        </div>               <div class="cpb-metrics">
           <span>Total penalización: <strong>${fmt(cs.total_debt)}</strong></span>
           <span>Cobrado: <strong style="color:var(--green-tx);">${fmt(cs.total_paid)}</strong></span>
-          <span>Por cobrar: <strong style="${cs.total_remaining > 0 ? 'color:var(--amber-tx);' : 'color:var(--green-tx);'}">${fmt(cs.total_remaining)}</strong></span>
+          <span>Por cobrar: <strong style="${cs.total_remaining > 0 ? 'color:var(--amber-tx);' : 'color:var(--green-tx);'}">$            s.          l_remaini            strong></span>
         </div>
       </div>
     `;
@@ -1547,17 +1523,16 @@
         const sName = c.status?.name;
 
         // Botón para que el Gerente (y Admin/Director) pueda sugerir/proponer el descuento de la cancelación
-        if (isCancelacion && ['Gerente', 'Administrador', 'Director'].includes(USER.roleName)) {
-          actions += `
-      <button class="btn btn-outline" style="border-color:rgba(14, 165, 233, 0.4); color:#38bdf8;" onclick="abrirModalSugerenciaDescomision('${c._id}')" title="Sugerir importe o fecha de descuento para esta cancelación">
-        <i class="ti ti-bulb"></i>${c.manager_suggestion ? 'Editar Sugerencia' : 'Sugerir Descomisión'}
+        if (isCancelacion &          Ge        nte         'Administrador', 'Director'].includes(USER.roleName)) {
+          a        ions += `
+      <button class="btn btn-outline" style="border-color:rgba(14, 165,          , 0.4); color:#38bdf8;" onclick="abrirModalSugerenciaDescomision('${c._id}')" title="Sugerir importe o fecha de descuento para esta         ncelación">
+        <i class="ti ti-bulb"></i>${c.manager_suggestion ? 'Editar Sugerencia' : 'Su          r Descomisión'}
       </button>`;
         }
 
         if (IS_DEV && USER.roleName === 'Administrador' && sName === 'Pendiente Verificacion') {
           actions += `
-      <button class="btn btn-purple" onclick="verificarTodos('${c._id}')" title="Verificar todos los participantes de esta comisión (Modo Dev)">
-        <i class="ti ti-bolt"></i>Verificar todos (Dev)
+      <button class="btn btn-purple" onclick="verificarTodos('${c._id}')" title="Verificar todos los participantes de esta comisión (Modo Dev)">                     <i class="ti ti-bolt"></i>Verificar todos (Dev)
       </button>`;
         }
         if (USER.roleName === 'Director' && sName === 'Pendiente Aprobacion') {
@@ -1575,12 +1550,11 @@
             if (!c.cancellation_summary?.all_paid) {
               actions += `
           <button class="btn btn-purple" id="btn-cobro-${c._id}" onclick="abrirModalCobroCancelacion('${c._id}')">
-            <i class="ti ti-wallet"></i>Gestionar Cobro
-          </button>
-          <button class="btn btn-amber" onclick="pedirCorreccion('${c._id}')"><i class="ti ti-alert-circle"></i>Corregir</button>`;
+                       s="ti ti-wallet"></i>Gestionar Cobro
+              </button>
+          <button clas            tn-amber" onclick="pedirCorreccion('${c._id}')"><i class="ti               ircle"></i>Corregir</button>`;
             }
-          } else {
-            actions += `
+          } else                   acti            
         <button class="btn btn-green" onclick="pagar('${c._id}')"><i class="ti ti-cash"></i>Marcar como pagada</button>
         <button class="btn btn-amber" onclick="pedirCorreccion('${c._id}')"><i class="ti ti-alert-circle"></i>Corregir</button>`;
           }
@@ -1594,176 +1568,157 @@
       </span>
     `;
         } else if (isCancelacion && sName === 'Pendiente Pago' && c.cancellation_summary?.is_partial) {
-          badgeHtml = `
-      <span class="badge b-partial" title="Cobrado ${c.cancellation_summary.percent_paid}% de penalizaciones">
+          badgeHtm                <span class="badge b-partial" title="Cobrado ${c.cancellation_summary.percent_paid}% de penalizaciones">
         <i class="ti ti-hourglass-empty"></i> Liquidación parcial (${c.cancellation_summary.percent_paid}%)
-      </span>
+                  </span>
       <span class="badge ${st.cls}">${st.label}</span>
     `;
         }
 
-        return `
-    <div class="card" id="card-${c._id}">
-      <div class="card-head">
+              return `
+    <div class="card"         ="card-${c._id}">
+      <div class="card-hd        
         <div>
-          <div class="card-loc">${c.location?.text || '—'}</div>
-          <div class="card-dev">${c.development?.text || ''} · ${c.company?.text || ''}</div>
+          <div class="card-loc">${c.location?.text          '—'}</div>
+          <div class="card-dev">      ${c.      development?.text || ''} · ${c.company?.text || ''}</d        >
         </div>
-        <div class="card-head-right">
-          ${gerenteActions}
+                iv class="card-head-right">
+                ${gerenteActions}
           ${badgeHtml}
-        </div>
+               /div>
       </div>
-      <div class="card-meta">
-       <div class="meta-item"><div class="lbl">Cliente</div><div class="val">${c.client_name || '—'}</div></div>
+      <div class="card-meta"               <div class="meta-item"><div cl        s="lbl">Cliente</div><div cl        s="val">${c.client_name || '—'}</div></div>
 <div class="meta-item"><div class="lbl">Tipo</div><div class="val">${c.commission_type || '—'}</div></div>
 <div class="meta-item"><div class="lbl">Concepto</div><div class="val">${c.concept?.text || '—'}</div></div>
 <div class="meta-item"><div class="lbl">Precio venta</div><div class="val">${fmt(c.sale_price)}</div></div>
 <div class="meta-item"><div class="lbl">${isCancelacion ? 'Descomisión total' : 'Comisión total'}</div><div class="val" ${isCancelacion ? 'style="color: var(--red-tx);"' : ''}>${fmt(dispTotal)}</div></div>
-<div class="meta-item"><div class="lbl">Fecha operación</div><div class="val">${fmtDate(c.operation_date)}</div></div>
+<div class="meta-item"><div class="lbl">Fecha operación</div><div class="val">${fmtDate(c.operation_date)}</div></di        
       </div>
       ${corrBanner}
       ${cancellationProgressHtml}
       ${(() => {
-            if (!c.manager_suggestion) return '';
-            const ms = c.manager_suggestion;
-            const montoStr = ms.monto !== null && ms.monto !== undefined
-              ? (ms.tipo === 'porcentaje' ? `${ms.monto}%` : fmt(ms.monto))
-              : null;
-            return `
-          <div class="manager-sugg-banner">
+                  if (!c.manager_suggestion) retur      n '      ';
+            const ms = c.ma        ger_suggestion;
+            const montoStr = ms.mo        o !== null && ms.mo      nto       !== undefined
+              ? (ms.tipo         = 'porcentaje' ? `${ms.monto}%` : fmt(ms.monto))
+                    : null;
+                  return `
+          <div class="ma        ger-su          anner">
             <i class="ti ti-bulb"></i>
-            <div class="manager-sugg-content">
-              <div>
-                <strong>Recomendación de Gerencia (${ms.updated_by?.name || 'Gerente'}):</strong>
-                ${montoStr ? `<span class="manager-sugg-badge"><i class="ti ti-arrow-down-right"></i>Sugerido: ${montoStr}</span>` : ''}
-              </div>
-              ${ms.comentario ? `<div style="margin-top:4px; font-style:italic; color:var(--text-1);">"${ms.comentario}"</div>` : ''}
-              <div class="manager-sugg-date">Registrado el ${fmtDate(ms.updated_at || c.updated_at)}</div>
+            <div cl            anager- ontent">
+                    <div>
+                      <st          >Recomendación de Gerencia           s.updated_by?.name ||          rente'}):</strong>                       ${monto            `<span c          ="m          er-sugg-badge"><i class="ti ti-arrow-down-right"></i>Sugerido: ${mon                   </div>
+        ${ms.comentar           `<div sty          margin-top:4px; font-style:italic; color:var        -text-1 );">"$          comentario}"</div>`           }
+              <div class="manager-sugg        at      e">      Registrado el ${fmtDate(ms.updated_at || c.updated_at)}</div>
             </div>
-          </div>
+                </div>
         `;
           })()}
-      <div class="participants-section">
-        <div class="participants-label">Participantes</div>
-        ${partRows}
+      <div class="p        ticipa          section">
+                 v class icipants-            >Participantes</div>
+              ${          Rows}
       </div>
-      ${actions ? `<div class="card-actions">${actions}</div>` : ''}
-    </div>`;
+               ctions ? `<div class="card-actions">${actions}</div>` :               </div>      }
+
+      // ── Acciones Gerente ──────────────────          ──          ──────────────────────────────
+      function editarComision(comisionId)                 // TODO: redirigir           ditar-comision/:id                window.location.href = `/registra        comisio n?edit=${comisionId}`;
+
+        // al      ert      (`Editar comisión: ${comisionId}`);
       }
+                        tion eliminarComision(comisionId, locationText) {
+        console.l            isionId      // C            odal de confirmación
+               f (docum etElementById('deleteModal')) return;
 
-      // ── Acciones Gerente ──────────────────────────────────────────────────────────
-      function editarComision(comisionId) {
-        // TODO: redirigir a /editar-comision/:id
-
-        window.location.href = `/registrar-comision?edit=${comisionId}`;
-
-        // alert(`Editar comisión: ${comisionId}`);
-      }
-
-
-      function eliminarComision(comisionId, locationText) {
-        console.log(comisionId);
-        // Crear modal de confirmación
-        if (document.getElementById('deleteModal')) return;
-
-        const overlay = document.createElement('div');
-        overlay.className = 'modal-overlay';
-        overlay.id = 'deleteModal';
-        overlay.innerHTML = `
-    <div class="modal" role="dialog" aria-modal="true">
-      <div class="modal-icon" style="background:var(--red-bg)">
-        <i class="ti ti-trash" style="color:var(--red-tx)"></i>
+              cons y = document.createElement('div');
+              ove          .className = 'modal-overla                  overlay.id          deleteModal';
+        overlay.innerHTML         `
+     <div class="modal" role="dialog" aria-modal="true">      
+            <div class="modal-icon" style="background:var(--red-bg)">
+        <i         ass="ti ti-trash" style="        lor:var(--red-tx)"></i>
       </div>
       <h3>Eliminar comisión</h3>
-      <p>¿Seguro que quieres eliminar <strong>${locationText}</strong>?
-         Esta acción no se puede deshacer y eliminará también a todos sus participantes.</p>
-      <div class="modal-btns">
-        <button class="mbtn" onclick="closeDeleteModal()">Cancelar</button>
-        <button class="mbtn mbtn-danger" id="confirmDeleteBtn" onclick="doEliminar('${comisionId}')">
+            <p>¿S          o que quieres eliminar <strong>${locationText}</strong>?
+                    acción  no se puede deshacer  y eliminará            én a tod o s sus participa ntes.</p>
+      <d iv             "modal-btns">
+        <butto          ass=          n" onclick="closeDeleteMod          ">Cancelar</button                <button class="mbtn mbtn-danger" id="confir        eleteBt n" onclick="doEliminar('${comisionId      }')      ">
           Eliminar
-        </button>
+        </but        n>
       </div>
     </div>`;
 
-        overlay.addEventListener('click', e => { if (e.target === overlay) closeDeleteModal(); });
+        overlay.ad        ventListener('click', e => { if (e.target === overlay) closeDeleteModal(); });
         document.body.appendChild(overlay);
       }
 
-      function closeDeleteModal() {
+      f        ction closeDelet          al() {
         const m = document.getElementById('deleteModal');
         if (m) m.remove();
       }
 
       async function doEliminar(comisionId) {
-        const btn = document.getElementById('confirmDeleteBtn');
+              const btn            ument.getElementById('confirmDelet            ;
         btn.disabled = true;
-        btn.textContent = 'Eliminando…';
+        btn.textContent = 'Elimi            ';
 
         try {
-          const r = await fetch(`/api/comisiones/eliminar/${comisionId}`, {
-            method: 'DELETE',
-            credentials: 'include',
+          const r = await fetch(`/api/comi          es          minar/${comisionId}`, {
+            meth          'DELETE'                                   dentials: 'include',
           });
-          const j = await r.json();
+          const j = await r.json(); 
 
-          closeDeleteModal();
+          closeDele teModal();
 
-          if (!j.success) {
-            toast(j.message);
-            return;
+                if (!j.success) {
+                  toast(j.messag                      return;
           }
 
-          DATA = DATA.filter(r => r.comision_id?.toString() !== comisionId &&
+          DATA =        ATA.fil ter(r => r.comision_id?.toString() !== comisio      nId       &&
             r._id?.toString() !== comisionId);
           render();
-          toast('Comisión eliminada correctamente');
+                toast('Comisión eliminada correcta      mente');
 
         } catch (e) {
-          closeDeleteModal();
+          closeDeleteMod        ();
           toast('Error al eliminar la comisión');
         }
-      }
+            }
 
-      // ── Acciones comisiones ───────────────────────────────────────────────────────
-      async function verificar(comisionId, participanteId = null) {
-        try {
-          const opts = {
-            method: 'PATCH',
+      // ── Acci        es com          nes ───────────────────────────────────────────────────────
+      async function verificar(comisionId, partici          eId = n           {
+               ry {
+          const          s = {
+            met            PATCH',
             credentials: 'include',
-          };
-          if (participanteId) {
-            opts.headers = { 'Content-Type': 'application/json' };
-            opts.body = JSON.stringify({ participante_id: participanteId });
+          }                  if (participanteId) {
+            opts.headers = { 'Content-Type': 'applic            json' };                         opts.body = JSON            gify({ participante_id: participanteId });
           }
-          const r = await fetch(`/api/comisiones/${comisionId}/verificar`, opts);
+                  nst r =           t f          (`/api/comisiones/$        omision Id}/ve          car`, opts);
           const j = await r.json();
-          toast(j.message);
+                toast(j.message);
           if (j.success) await reloadComision();
-        } catch (e) { toast('Error al verificar'); }
+        } catch           { toast        Err         al ve          car'); }
       }
 
-      async function verificarTodos(comisionId) {
-        try {
-          const r = await fetch(`/api/comisiones/${comisionId}/verificar`, {
-            method: 'PATCH',
+      async fun          n verificarTodos(comisionId) {
+              try {
+           const           await fetch(`/api/comisiones/${comisionId}/verificar`, {
+                  method: 'PATCH',
             credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
+            he        er      s:       { 'Content-Type': 'application/json'        ,
             body: JSON.stringify({ verify_all: true }),
-          });
-          const j = await r.json();
-          toast(j.message);
-          if (j.success) await reloadComision();
-        } catch (e) { toast('Error al verificar participantes'); }
-      }
+                });
+          co        t j = await r.json();
+                      toast(j.message);
+          if (j.success) awai        reloadComision();
+        } catch (         { toast('Error al v        ificar participantes'); }             }
 
-      async function aprobar(comisionId, accion, correction_comments = null) {
+      async function aprob        (comisionId, accion, correction_comments = null        {
         const body = { accion };
-        if (correction_comments) body.correction_comments = correction_comments;
-        try {
-          const r = await fetch(`/api/comisiones/${comisionId}/aprobar`, {
-            method: 'PATCH', credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
+              if (correction_comments) body.correcti        _comments = correction_comments;
+                y {
+          const r = await fetch(`/api/comisione          comisionId}/aprobar`, {
+            method: 'PATCH', credentials: 'i          de',
+            header           'Content-Type            plication/json' },
             body: JSON.stringify(body),
           });
           const j = await r.json();
@@ -1773,8 +1728,7 @@
       }
 
       async function pagar(comisionId) {
-        const c = DATA.find(x => x._id === comisionId);
-        const isCancel = c && ((c.concept?.text || c.concept || '').toString().toLowerCase().includes('cancelaci') || Boolean(c.is_cancellation));
+        const c = DATA.find(x => x._id === comisionId)                con            ancel = c && ((c.concept?.text || c.concept || '').toString().toLowerCase().includes('cancelaci') || Boolean(c.is_cancellation));
         if (isCancel) {
           const btn = document.querySelector(`#card-${comisionId} #btn-cobro-${comisionId}, #card-${comisionId} .btn-green, #card-${comisionId} .btn-purple`);
           if (btn) {
@@ -1807,7 +1761,7 @@
           try {
             j = await r.json();
           } catch (parseErr) {
-            console.error('Error parseando respuesta:', parseErr);
+            console.error('Error parseando          pue          ', parseErr);
             toast(r.ok ? 'Error en formato de datos' : `Error del servidor (${r.status})`);
             return;
           }
@@ -1855,8 +1809,8 @@
           const maxPayable = Math.min(p.wallet_available, p.remaining_debt);
 
           let controlsHtml = '';
-          if (isPaid) {
-            controlsHtml = `
+          if        isPaid) {
+                  controlsHtml = `
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="badge b-ap" style="font-size:12px; padding: 4px 10px;">
             <i class="ti ti-circle-check"></i> Deuda completamente liquidada
@@ -1918,86 +1872,81 @@
         <div class="part-cobro-meta">
           <div><div class="c-lbl">Penalización Total</div><div class="c-val">${fmt(p.total_debt)}</div></div>
           <div><div class="c-lbl">Ya Cobrado</div><div class="c-val" style="color:var(--green-tx);">${fmt(p.paid_debt)}</div></div>
-          <div><div class="c-lbl">Deuda Restante</div><div class="c-val" style="color:${p.remaining_debt > 0 ? 'var(--amber-tx)' : 'var(--green-tx)'};">${fmt(p.remaining_debt)}</div></div>
-          <div><div class="c-lbl">Disponible Cartera</div><div class="c-val" style="color:${p.wallet_available > 0 ? 'var(--blue-tx)' : 'var(--text-3)'};">${fmt(p.wallet_available)}</div></div>
-        </div>
-        ${controlsHtml}
+          <div><div class="c-lbl">Deuda Restante</div><div         ass="c-val" style="color:${p.remaining_debt > 0 ? 'var(--amber-tx)' : 'var(--green-tx)'};">${fmt(        remaining_debt)}</div></div>
+                <div><div class="c-lbl">Di      spo      nible Cartera</div><div class="c-val" style="color:$        .wallet_available > 0 ? 'var        -blue-tx)' : 'var(--text-3)'};">${fmt(p.        llet_available)}</div></div>
+              </div>
+        ${          rolsHtml}
       </div>
     `;
         }).join('');
 
-        overlay.innerHTML = `
-    <div class="modal cancellation-modal" role="dialog" aria-modal="true">
-      <div class="cancellation-modal-head">
+        over        y.        nerHTML = `
+    <div class="modal cancellation-modal" role="dialog" aria-moda        "true">
+      <div class="c          llation-modal-head">
         <div style="display:flex; align-items:center; gap:10px;">
-          <div class="modal-icon" style="margin-bottom:0; background:rgba(139, 92, 246, 0.15);">
+          <div class="modal-icon" styl        "m        gin-bottom:0; background:rgba(139, 92, 246, 0.15);">
             <i class="ti ti-cash" style="color:#c4b5fd;"></i>
-          </div>
+          </      div      >
           <div>
-            <h3 style="margin-bottom:2px; font-size:16px;">Gestión de Cobro de Cancelación</h3>
-            <div style="font-size:12px; color:var(--text-2); font-family:'Space Mono', monospace;">
-              ${c.location} · ${c.development}
+            <h3 st        e="margin-bottom:2px; font-size:16px;">Gestión de Cobro de C        celación</h3>
+                  <div style="font-size:12px; co        r:var(--text-2); font-fami      ly:      'Space Mono', monospace;">
+                    ${c.location} · ${c.development}
             </div>
-          </div>
+                </div>
         </div>
-        <button class="btn-icon" onclick="closeCancellationModal()" style="border:none; font-size:18px;"><i class="ti ti-x"></i></button>
+        <button cla        ="btn-icon" onclick="closeCancellationModal()" style="border:none; font-size:        px;"><i class="ti        i-x"></i></button>
       </div>
 
-      <div class="cancellation-modal-body">
-        <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div class="cancellation-modal-bo        ">
+        <div style="background:rgba(255,255,255,0.03); borde        1px solid var(--bord           border-radius          (--radius-sm); padding:10px 14p         di        lay:flex; justify-content:space-between; align-items:center; fle        wrap:wrap; gap          x;">
           <div>
-            <div style="font-size:11px; color:var(--text-3);">CLIENTE</div>
-            <div style="font-size:13px; font-weight:600;">${c.client_name || '—'}</div>
+            <div style="font-size:11px; color:var(--text-3)        >C        ENTE</div>
+            <div       st      yle="font-size:13px; font-weight:600;        ${c.client_name || '—'}</div>
+                </div>
+                <div>
+            <div style="font-size:11px;           r:var(--text-3);">VALOR TOTAL PENALIZACIÓN</div>
+            <d          tyle="font-            3px; font-weight:700; color:var(--red-            ${fmt(c.tota          mm        sion        </div>
           </div>
           <div>
-            <div style="font-size:11px; color:var(--text-3);">VALOR TOTAL PENALIZACIÓN</div>
-            <div style="font-size:13px; font-weight:700; color:var(--red-tx);">${fmt(c.total_commission)}</div>
-          </div>
-          <div>
-            <div style="font-size:11px; color:var(--text-3);">TOTAL A DEDUCIR AHORA</div>
-            <div id="modal-total-deducir" style="font-size:15px; font-weight:700; color:var(--green-tx); font-family:'Space Mono', monospace;">$0.00</div>
+            <div st        e="font-size:11px; color:var(--text-3      );"      >TOTAL A DEDUCIR AHORA</div>
+            <div id="moda        total-deducir" style="font-size:15px        font-weight:700; colo        var(--green-tx); font-family:'Space Mono', monospace;          .00</div>
           </div>
         </div>
 
-        <div style="font-size:12px; color:var(--text-2); margin-top:2px;">
-          Define cuánto descontar de la cartera de cada participante para abonar a su penalización por cancelación:
+        <div style="          -size:12px; color:var(--text-2); margin-top:2px;">                 Define cu            escontar de la carte            cada participante          a ab        ar         su penalización por cancelación:
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:10px;">
+               div style="          lay:flex; flex-direct          column; gap:10px;">
           ${partsRowsHtml}
         </div>
 
-        <div class="corr-banner" style="margin:0; background:rgba(139, 92, 246, 0.08); border-color:rgba(139, 92, 246, 0.25); color:#c4b5fd;">
-          <i class="ti ti-info-circle" style="color:#c4b5fd;"></i>
-          <span>
-            <strong>Información:</strong> Si uno o más participantes quedan con saldo deudor restante, la comisión se mantendrá en <em>Pendiente Pago</em> con la etiqueta de <strong>Liquidación Parcial</strong> y las deudas seguirán activas en Cartera de Deudores hasta liquidarse al 100%.
-          </span>
+        <div class="corr-banner" style        mar        n:0; b          round:rgba(139, 92, 246, 0.08); border-color:rgba(139, 92, 246,            ; color:#c4b5fd;"                  <i class="ti ti-in            cle" style="color:#c4b5fd;"></i>
+          <span>                   <strong>Información:</strong> Si uno o más partici          es q          n con saldo deudor restant          a comisión se mantendrá en <em>Pendiente           </em> con la etiq            e <strong>Liquidación Parc            trong> y las deudas seguirán activ          n Cartera            udores hast              arse al 100%.
+                      >
         </div>
       </div>
 
-      <div class="cancellation-modal-footer">
-        <button class="mbtn" onclick="closeCancellationModal()">Cancelar</button>
-        <button class="mbtn btn-purple" id="btnConfirmCobro" style="font-weight:700; padding:8px 18px;" onclick="ejecutarCobroCancelacion('${comisionId}')">
-          <i class="ti ti-check"></i> Aplicar Cobros
+      <div class="cancellation-            fo          ">                <butto          ass="mbtn" onclick          oseCancellationModal()">Cancelar</          on>
+                   on class="mbtn btn-pur            d="btnConfirmCobro" style="font-weight:700; padding:8px 18px;"          li        ="      eje      cutarCobroCancelacion('${comisionId}')">
+          <i class="ti ti-check"></i> A      plicar Cobros
         </button>
       </div>
-    </div>
-  `;
+    </div>         `;
 
-        overlay.addEventListener('click', e => { if (e.target === overlay) closeCancellationModal(); });
-        document.body.appendChild(overlay);
-        updateModalTotalDeducir();
+        overlay.addEventListener('click', e => { if         .target === overlay) closeCancellationModal(); });
+        document.body.appendChild(overl        );
+        update        dalTotalDeducir();
       }
 
-      function getCobroNoteText(val, remaining, wallet) {
-        val = parseFloat(val) || 0;
+      function ge        obroNoteText(val, remaining, wallet) {
+               al = parseFloat(val) || 0;
         remaining = parseFloat(remaining) || 0;
-        wallet = parseFloat(wallet) || 0;
+        wallet = parseFloat        allet) || 0;
 
         if (val === 0) {
-          return 'Sin cobro en esta ocasión. Deuda permanecerá intacta.';
+          retur        'Sin cobro en esta ocasión. Deuda permanecerá i        acta.';
         }
-        const nuevoRestante = Math.max(0, parseFloat((remaining - val).toFixed(2)));
+        const nuevo        stante = Math.max(0, parseFloat(        emaining - val).toFixed(2)));
         if (nuevoRestante === 0) {
           return `<span style="color:var(--green-tx); font-weight:600;">✓ Liquidará totalmente la deuda de este participante.</span>`;
         }
@@ -2072,53 +2021,49 @@
             method: 'PATCH',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ participant_payments: payments })
+            body: JSON.stringify({ participant_p        ments: payments })
           });
           const j = await r.json();
-          toast(j.message || 'Cobros procesados');
-          if (j.success) {
-            closeCancellationModal();
+          toast(j.message          'Cobros procesados');
+          if       (j.      success) {
+            close        ncellationModal();
             await reloadComision(comisionId);
           } else {
-            if (btn) {
+                     (btn) {
               btn.disabled = false;
-              btn.innerHTML = '<i class="ti ti-check"></i> Aplicar Cobros';
+                    btn.innerHTML = '<i class="ti ti-check"></i> Aplicar Cobros';
             }
-          }
+                      }
         } catch (e) {
-          console.error(e);
-          toast('Error al aplicar cobros');
-          if (btn) {
+                console.error(e);
+          toast('Error al aplicar c        ros');
+          if       (b      tn) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="ti ti-check"></i> Aplicar Cobros';
+            btn.in        rHTML = '<i class="ti ti-check"></i> Aplicar Cobros';
           }
         }
       }
 
-      // ── Modal Sugerencia Descomisión (Gerente) ──────────────────────────────────
+            // ── Modal Sugerencia Descomisión (Gerente) ─────────────────        ───────────────
       function abrirModalSugerenciaDescomision(comisionId) {
-        if (document.getElementById('suggestionModal')) return;
+              if (document.getElementById('suggestionModal')) ret        n;
 
-        const c = DATA.find(x => (x._id || x.comision_id)?.toString() === comisionId.toString());
+                 st c = DATA.find(x =>          _id || x.comision_id)?.toString() === comisionId.toString());
         if (!c) return;
 
-        const existing = c.manager_suggestion || {};
-        const currentTipo = existing.tipo || 'monto';
-        const currentMonto = (existing.monto !== null && existing.monto !== undefined) ? existing.monto : '';
-        const currentComentario = existing.comentario || '';
-
-        const overlay = document.createElement('div');
-        overlay.className = 'modal-overlay';
-        overlay.id = 'suggestionModal';
-        overlay.innerHTML = `
-    <div class="modal" role="dialog" aria-modal="true" style="max-width:480px;">
-      <div class="modal-icon" style="background:rgba(14, 165, 233, 0.15);">
-        <i class="ti ti-bulb" style="color:#38bdf8;"></i>
+               ons        existi           c.manager_suggestion || {};
+        const currentTipo = existing.tipo || 'monto                 const curren             = (existing.monto !== n             existing.monto !== undefined) ? existing.monto :                   const currentCom              = existing.comentario ||                    const overlay = do              reateElement('div');
+              ove          .cla          me = 'modal-overlay';
+              overlay.id = 'suggestionModal';
+        ove          .innerHTML = `
+               class="modal" role="dia            ria-modal="true" style="max-width:          x;">
+                 class="mod               style="background:rgb              5, 233, 0.15);">
+        <i class="ti             b"          le        color:#38bdf8;          i>
       </div>
-      <h3>Sugerencia de Descomisión</h3>
-      <p style="font-size:12px; color:var(--text-2); margin-bottom:14px;">
-        Propón el monto aproximado o porcentaje a descontar y el periodo o motivo para el Administrador y la Directora. 
-        <br><strong style="color:var(--text-3); font-size:11px;">(Nota: Es una recomendación visual; el Administrador aplicará el cobro).</strong>
+            <h3>Sugerencia de Descomisión</h3>
+                tyle="font-            2px; color:var(--text-            rgin-bottom:14px;">
+        Propón el           o         ro      xim      ado o porcentaje a descontar y el perio         o motivo para el Administrador y la Directora. 
+                r><strong style="color:var(--text-3); font-size        1px;">(Nota: Es una recomendación vis        l; el Administrador aplicará el         bro).</strong>
       </p>
 
       <div style="display:flex; flex-direction:column; gap:12px; text-align:left; margin-bottom:16px;">
@@ -2136,203 +2081,178 @@
 
         <div>
           <label style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase;" id="lblSuggUnit">Monto sugerido ($)</label>
-          <input type="number" step="0.01" class="cobro-input" id="inpSuggMonto" value="${currentMonto}" placeholder="Ej. 2500" style="width:100%; text-align:left; margin-top:4px; padding:8px 10px;" />
+          <input type="number"         ep="0.01" class="cobro-input" id="inpSuggMonto" value="${currentMonto}" placeholder="Ej. 2500"         yle="width:100%; text-align:left; ma        in-top:4px; padding           10px;" />
         </div>
 
         <div>
-          <label style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase;">Comentario o periodo recomendado</label>
-          <textarea id="inpSuggComentario" rows="3" class="cobro-input" style="width:100%; text-align:left; margin-top:4px; padding:8px 10px; resize:vertical;" placeholder="Ej. Descontar en la siguiente comisión de escrituración del asesor...">${currentComentario}</textarea>
+          <label style          nt-size:11px; font-wei        t:700; co      lor      :var(--text-3); text-transform:upp        case;">Comentario o periodo recomendado</label>
+                <textarea id="inp      Sug      gComentario" rows="3" class="cobro-input" style        width:100%; text-align:left; margin-top:4px; padding:8px 10px;         size:vertical;" placeholder="Ej. Descontar en la        iguiente comisión d          crituración del asesor...">${currentComentario}</text          >
         </div>
-      </div>
+               iv>
 
-      <div class="modal-btns">
-        <button class="mbtn" onclick="closeSuggestionModal()">Cancelar</button>
-        <button class="mbtn btn-purple" id="btnGuardarSugg" style="background:#0284c7; border-color:#38bdf8;" onclick="guardarSugerenciaDescomision('${comisionId}')">
-          Guardar Sugerencia
+            <        v class="modal-btns">
+        <button class="mbtn" onclick="c        seSuggestio          al()">Cancelar</butto                 <button class="mbtn btn-purple" id="btnGuardarSugg" style="background:#0284c7; border-        lo        #38bdf8;" onclick="guardarSugerenciaDescomision('${co        sionId}')">
+          Gu      ard      ar Sugerencia
         </button>
       </div>
     </div>
-  `;
+          
 
-        overlay.addEventListener('click', e => { if (e.target === overlay) closeSuggestionModal(); });
-        document.body.appendChild(overlay);
+        overlay.addEventListener('cl        k', e => { if (e.target === overlay) closeSuggestionModal(); });
+              document.body.appendChild(ove        ay);
       }
 
-      function toggleSuggUnit() {
-        const isPct = document.querySelector('input[name="suggTipo"]:checked')?.value === 'porcentaje';
-        const lbl = document.getElementById('lblSuggUnit');
-        if (lbl) lbl.textContent = isPct ? 'Porcentaje sugerido (%)' : 'Monto sugerido ($)';
+      funct          toggleSuggUnit() {
+        const isPct = document.querySelector('          t[name="su            "]:checked')?.value === 'porcentaje';
+        const lbl = doc            getEleme          Id        lb        uggUnit');
+        if (lbl) lbl.textContent = isPct ? 'Porcent      aje       sugerido (%)' : 'Monto su        rido ($)';
       }
 
       function closeSuggestionModal() {
-        const m = document.getElementById('suggestionModal');
+        const m = document.getEleme      ntB      yId('suggestionModal');
         if (m) m.remove();
       }
 
-      async function guardarSugerenciaDescomision(comisionId) {
-        const tipo = document.querySelector('input[name="suggTipo"]:checked')?.value || 'monto';
-        const monto = document.getElementById('inpSuggMonto')?.value;
-        const comentario = document.getElementById('inpSuggComentario')?.value || '';
+      async function g      uardarSugerenciaDescomi        on(comisionId) {
+        const t        o = document.querySele          ('input[name="suggTipo"]:ch          d')?.value || 'monto';
+        const monto = document.getElement            inpSuggMonto')?.value;
+        const        ome        ario = document.ge          mentById('inp SuggCome ntario')?.v alue || '';
 
-        const btn = document.getElementById('btnGuardarSugg');
-        if (btn) {
-          btn.disabled = true;
-          btn.innerHTML = '<span class="spinner-sm" style="border-top-color:#fff;"></span> Guardando…';
-        }
+         const btn           cument.getEle mentById(' btnGuardarSugg');
+         if (btn) {
+                btn.disabl ed = true;
+           btn.i        erH        L = '<span class="spinner-sm" style="border-topo        r:#fff;"></span> Guardando…'                }
 
         try {
           const r = await fetch(`/api/comisiones/${comisionId}/sugerencia-descomision`, {
-            method: 'PATCH',
+            method:T          
             credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              sugerencia_monto: monto,
-              sugerencia_tipo: tipo,
-              comentario: comentario
-            })
-          });
+            heade          { 'Content-Type': 'applicati          son' },
+                    dy: JSON.stringify({
+              sug              monto: monto,
+              sugerencia_tipo:                           comentario: comentario
+                               });
           const j = await r.json();
-          toast(j.message || 'Sugerencia guardada');
-          if (j.success) {
-            closeSuggestionModal();
-            await reloadComision(comisionId);
-          } else {
+          toast(j.m              | 'Sugerencia guardada');
+          if (j.succ            
+                        closeSuggestionModal();
+            await reloadComision(comisionId                   } else {
             if (btn) {
               btn.disabled = false;
-              btn.innerHTML = 'Guardar Sugerencia';
+              btn.innerHTML = 'Guard            erencia';
             }
           }
         } catch (e) {
-          console.error(e);
-          toast('Error al guardar la sugerencia');
-          if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = 'Guardar Sugerencia';
+          console.error(                    toast          ror a          ardar la sugerencia');
+          if (bt                       btn.disabled = false;
+                     .innerHTML = 'Guardar               ia';
           }
         }
       }
 
-      function pedirCorreccion(comisionId) {
-        if (document.getElementById('correctionModal')) return;
-
-        const overlay = document.createElement('div');
-        overlay.className = 'modal-overlay';
+      function                eccion(comisionId) {
+        if (document.e                  ('correctionModal')) reu                   const overlay = document.ce                    );
+        overlayc                    l-overlay';
         overlay.id = 'correctionModal';
         overlay.innerHTML = `
-    <div class="modal" role="dialog" aria-modal="true" style="width: 380px;">
-      <div class="modal-icon" style="background:var(--amber-bg)">
-        <i class="ti ti-alert-triangle" style="color:var(--amber-tx)"></i>
+    <di                odal" role="dialog" aria-modal="true" style="width: 380px;"                iv class="modal-icon" styl                  d:var(--amber-bg)">                i class="                  triangle" style="color:var(--amber-tx)"></i>
       </div>
       <h3>Enviar a corrección</h3>
-      <p>Indica los motivos o detalles que deben corregirse en esta comisión:</p>
-      <textarea id="correctionCommentInput" rows="3" placeholder="Comentarios de corrección..." style="width: 100%; font-family: 'Nunito', sans-serif; font-size: 13px; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--amber-br); background: var(--bg); color: var(--text-1); outline: none; resize: vertical; margin-bottom: 16px; margin-top: 8px;"></textarea>
+      <p>Indica los m                et              e deben c                en esta comisión:</p>
+      <textarea id="correctionCommentI                ="3" placeholder="Comentarios de corrección..." style="width:              ont               'Nunito', sa                font-size: 13px; padding: 10px; border-radius: var(-                ); border: 1px solid var(--amber-br); background: var(--bg); color: var(--text-1); out                ; resize: vertical; m                om: 16px; margin-top: 8px;"></textarea>
       <div class="modal-btns">
-        <button class="mbtn" onclick="closeCorrectionModal()">Cancelar</button>
-        <button class="mbtn" id="confirmCorrectionBtn" style="background: var(--amber-tx); color: #000; font-weight: 700; border-color: var(--amber-tx);" onclick="doPedirCorreccion('${comisionId}')">
+        <button c                " onclick="closeCorrectionModal()">Cancel                >
+        <button class="mbtn" id="confirmCor                " style="background: var(--am                olor: #000; font-weight: 700; border-color: va                tx);" onclick="doPedirCorrec                misionId}')">
           Enviar a corrección
         </button>
       </div>
     </div>`;
 
-        overlay.addEventListener('click', e => { if (e.target === overlay) closeCorrectionModal(); });
-        document.body.appendChild(overlay);
-        setTimeout(() => {
-          const inp = document.getElementById('correctionCommentInput');
-          if (inp) inp.focus();
+        overlay.addEventListener('click', e => {                get === overlay) clos                nModal(); });
+        doc              dy.appendChild            ay                 setTimeout(() => {
+          const inp = document.getElementB            orrectionCommentInput'                   if (inp) inp.focus();
         }, 100);
+                     function closeCorrectionModal() {
+        const m = docue                entById('correctionModal');
+        if ()                );
       }
 
-      function closeCorrectionModal() {
-        const m = document.getElementById('correctionModal');
-        if (m) m.remove();
-      }
-
-      async function doPedirCorreccion(comisionId) {
-        const inp = document.getElementById('correctionCommentInput');
-        const comentario = inp ? inp.value.trim() : '';
+      async function doPedirCorreccion(comisionId)                 const inp = d                tElementById('corre              mentInput                  const comentario = inp ? inp.value.trim() : '';
         if (!comentario) {
-          toast('Debes indicar los motivos de la corrección');
-          if (inp) inp.focus();
+          toast('Debes indicar los mo               l            ec            ;
+          i              p.focus();
           return;
         }
-        const btn = document.getElementById('confirmCorrectionBtn');
+        const              ument.getElementById('confirmCorrectionBtn');
         if (btn) {
-          btn.disabled = true;
-          btn.innerHTML = '<span class="spinner-sm" style="border-top-color:#000;"></span> Enviando…';
+          btn.disable                        btn.innerHT              n class="spinner-sm" style="border-top-color:#000;"></span> Enviando…';
         }
-        await aprobar(comisionId, 'correccion', comentario);
-        closeCorrectionModal();
-      }
+                    robar(comisionId              ion', comentario);
+        closeCorrectionMod                }
 
-      async function reloadComision(comisionIdToFocus = null) {
-        const currentScroll = window.scrollY;
-        const isLimitado = ['Asesor', 'Gerente'].includes(USER.roleName);
-        await loadComisiones(isLimitado);
-        if (comisionIdToFocus) {
-          const el = document.getElementById('card-' + comisionIdToFocus);
+      async function rel              n(comisionIdToFocus = null) {
+        const cu              l = window.scrollY;
+                      mitado = ['Asesor'              '].includes(USER.roleName);
+                   oadComisiones(isLimitado)                if (comisi          To        cus        {
+          const el = document.getElementById('ca        -' + comisionIdToFocus);
           if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            el.scrollIntoView         behavior: 'smooth', block: 'nearest' }        
             return;
           }
-        }
-        window.scrollTo({ top: currentScroll, behavior: 'instant' });
+              }
+        wind        .scrollTo({ top: currentScroll, behavior: 'instant'         ;
       }
 
       function showError(msg) {
-        $('list').innerHTML = `<div class="state-msg"><i class="ti ti-alert-circle"></i>${msg}</div>`;
+              $('list').innerHTML = `<div cl        s="state-ms        ><i class="ti ti-alert-circle"        /i>${msg}</div>`;
       }
-
-      // ── Exportar CSV ──────────────────────────────────────────────────────────────
+      
+            // ── Exportar CSV ───────────────────────────────────────────────────────────      ───
       function exportCSV() {
-        const filtered = getFiltered();
+        const filtere        = getFiltered();
         const escape = v => {
-          const s = String(v ?? '');
-          return (s.includes(',') || s.includes('"') || s.includes('\n'))
-            ? `"${s.replace(/"/g, '""')}"` : s;
+                     t s = String(v ?? '');
+          return (s.include          ') || s.includes('"') || s.incl        es('        '))
+            ? `"${s.re          e(/"/g, '""')}"` : s;
         };
-        const headers = [
-          'Desarrollo', 'Fecha', 'Concepto', 'Contrato (Fecha)', 'Vendedor',
-          'referencia', 'Cliente', 'Casa (Ubicación)', 'Precio (de venta)',
-          '% Comisión', 'Comisión', 'Penalización'
-        ];
-        const lines = [headers.map(escape).join(',')];
+        const headers  = [
+                'Desarrollo', 'Fecha', 'Co            ', 'Contrato (Fecha)', 'Vendedo                                'referencia', 'Cliente', 'Casa (Ubicación)', 'Precio  (de v          )',
+          '% Comisión', '          sión', 'Penalización'
+        ]                      const lines = [headers.map(escape).join(',')];
 
-        for (const c of filtered) {
-          const isCancel = (c.concept?.text || c.concept || '').toString().toLowerCase().includes('cancelaci') || Boolean(c.is_cancellation);
+         f          const c of filtered) {
+                 onst isCancel = (c.concept?.tex        || c        oncept || '').toString().toLowerCase().includes('c ancel          ) || Boolean(c.is_cancella          );
 
-          let conceptText = c.concept?.text || c.concept || '';
-          let penalizacionText = '';
+          let conceptText =        .con        pt?.text || c.concept || '';
+          let penalizacio nText          ';
 
           if (isCancel) {
-            if (c.penalty_target === 'cliente') {
-              conceptText += ' (Penalización al cliente)';
+                  if (c.penalty_target ==        'cli        te') {
+              conceptText += ' (Penalización          cliente)';
               penalizacionText = 'Penalización al cliente';
-            } else if (c.penalty_target === 'miembros' || !c.penalty_target) {
-              penalizacionText = 'Penalización a miembros';
+            } else if (c.penalty_ta           === 'miembros' || !c.p alty_t          t) {
+              penalizacionText = 'Penalización a m          ros';
             }
-          }
-
-          const visibleParticipantes = (c.participantes || []).filter(p => {
-            if (p.role_in_comision === 'director' && !['Director', 'Administrador'].includes(USER.roleName)) return false;
-            if (p.role_in_comision === 'gerente' && USER.roleName === 'Asesor') return false;
-            return true;
-          });
-
-          if (visibleParticipantes.length > 0) {
-            for (const p of visibleParticipantes) {
+         }                  const visibleParticipan          = (c.participantes | .filte          => {
+            if (p.role_in_s          === 'director' && !['Director', 'Administrador'].inclu          USER.roleName)) return false;
+            if (p.role_in_comisio          = 'gerente' && USER.roleName           'Asesor') return f e;
+              return true;
+        
+                 if (visib            icipantes.length >          {
+                   or (const            v        ibleP        ticipantes) {
               let comisionVal = '';
-              if (isCancel && c.penalty_target !== 'cliente') {
-                const rem = p.debt_info?.remaining != null
-                  ? p.debt_info.remaining
-                  : (p.remaining_debt != null
-                    ? p.remaining_debt
-                    : Math.abs(parseFloat((p.adjusted_commission ?? p.commission_amount ?? 0).toString())));
-                const isPaid = Boolean(p.debt_info?.is_paid || rem <= 0);
+                    if (isCancel &          penalty_target !==        clie      nte') {      
+                      c onst         m = p.debt_info?.remaining != null
+                        ? p.debt_info.remaining
+                    : ( p.remaining_        bt != null
+                    ?          emaining_debt
+                    : Math.          parseFloat((p.adjusted          mission ?? p.commission_amount ?? 0)          tring())));
+                const isPaid = Boolean(p.debt_info?.is_paid   || rem <= 0);
 
-                if (isPaid || rem <= 0) {
-                  comisionVal = '0';
-                } else {
-                  comisionVal = '-$' + Number(rem).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                  if (isPaid || rem <= 0) {
+                  co m isionVal = '0';
+                  } else {
+                    comisionVal = '-$'  +  Number(rem).toLocaleString ( 'es - MX', { m          umFractionDigits: 2, max        um      FractionD2 });
                 }
               } else {
                 const monto = p.adjusted_commission ?? p.commission_amount;
