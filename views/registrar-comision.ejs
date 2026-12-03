@@ -895,13 +895,13 @@ function setSelectValue(field, value, row = null) {
             };
 
             if (field === 'ubicacion') {
-                const extrasPrefixes = ['BOG-', 'ME-', 'GR-', 'CH-', 'M-', 'BOD-', 'BODEGA'];
+                const extrasPrefixes = ['B-', 'BOG-', 'ME-', 'GR-', 'CH-', 'M-', 'BOD-', 'BODEGA'];
                 const extras = [];
                 const normales = [];
                 
                 data.forEach(item => {
                     const name = item.nombre ? item.nombre.trim().toUpperCase() : '';
-                    if (extrasPrefixes.some(prefix => name.startsWith(prefix))) {
+                    if (Boolean(item.is_extra) || extrasPrefixes.some(prefix => name.startsWith(prefix))) {
                         extras.push(item);
                     } else {
                         normales.push(item);

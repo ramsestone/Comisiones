@@ -22,24 +22,21 @@ async function syncEKData(pool, db) {
       })(),
       (async () => {
         const res = await pool.request().query(`
-          SELECT ubi.Nombre as nombre, ubi.IdDesarrollo as desarrollo, ubi.Id as id, vta.importe as importe_venta, vta.[EstatusVenta.Nombre] as estatus_venta, vta.IdExpediente as expediente_id 
+          SELECT ubi.Nombre as nombre, ubi.IdDesarrollo as desarrollo, ubi.Id as id, vta.importe as importe_venta, vta.[EstatusVenta.Nombre] as estatus_venta, vta.IdExpediente as expediente_id, CAST(0 AS BIT) as is_extra
           FROM scv_ubicaciones ubi 
           INNER JOIN scv_Ventas_Ubicaciones vta_ubi ON ubi.Id = vta_ubi.IdUbicacion 
           INNER JOIN uvw_SCV_Ventas vta ON vta_ubi.IdVenta = vta.ID 
           UNION ALL
-          SELECT pcv_nombre.Valor as nombre, vta.IdDesarrollo as desarrollo, pcv_nombre.Id as id, TRY_CAST(REPLACE(monto.Valor, ',', '') AS DECIMAL(18,2)) as importe_venta, vta.[EstatusVenta.Nombre] as estatus_venta, vta.IdExpediente as expediente_id 
+          SELECT LTRIM(RTRIM(pcv_nombre.Valor)) as nombre, vta.IdDesarrollo as desarrollo, pcv_nombre.Id as id, TRY_CAST(REPLACE(LTRIM(RTRIM(pcv_monto.Valor)), ',', '') AS DECIMAL(18,2)) as importe_venta, vta.[EstatusVenta.Nombre] as estatus_venta, vta.IdExpediente as expediente_id, CAST(1 AS BIT) as is_extra
           FROM PersonalizarCampos_Valores pcv_nombre 
-          OUTER APPLY (
-            SELECT TOP 1 pcv_monto.Valor
-            FROM PersonalizarCampos_Valores pcv_monto
-            WHERE pcv_monto.IdRegistro = pcv_nombre.IdRegistro 
-              AND pcv_monto.IdCampoOpcion > pcv_nombre.IdCampoOpcion
-              AND TRY_CAST(REPLACE(pcv_monto.Valor, ',', '') AS DECIMAL(18,2)) IS NOT NULL
-              AND pcv_monto.Valor NOT LIKE '%{%'
-            ORDER BY pcv_monto.IdCampoOpcion ASC
-          ) monto
+          LEFT JOIN PersonalizarCampos_Valores pcv_monto
+            ON pcv_monto.IdRegistro = pcv_nombre.IdRegistro
+           AND pcv_monto.IdCampoOpcion = pcv_nombre.IdCampoOpcion + 1
           INNER JOIN uvw_SCV_Ventas vta ON vta.IdExpediente = pcv_nombre.IdRegistro 
-          WHERE (pcv_nombre.Valor LIKE 'BOG-%' OR pcv_nombre.Valor LIKE 'BOD-%' OR pcv_nombre.Valor LIKE 'BODEGA-%' OR pcv_nombre.Valor LIKE 'ME-%' OR pcv_nombre.Valor LIKE 'GR-%' OR pcv_nombre.Valor LIKE 'CH-%' OR pcv_nombre.Valor LIKE 'M-%')
+          WHERE pcv_nombre.IdCampoOpcion IN (37, 39, 41)
+            AND pcv_nombre.Valor IS NOT NULL
+            AND LTRIM(RTRIM(pcv_nombre.Valor)) <> ''
+            AND LTRIM(RTRIM(pcv_nombre.Valor)) <> '-'
         `);
         await upsertToMongo(db, 'ek_ubicaciones', res.recordset);
         console.log(`✅ Ubicaciones sincronizadas: ${res.recordset.length}`);
