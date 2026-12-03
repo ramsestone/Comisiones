@@ -1,6 +1,6 @@
 const express = require('express');
 const { MongoClient, ObjectId, Decimal128 } = require('mongodb');
-const router  = express.Router();
+const router = express.Router();
 const {
   setAuthCookie,
   clearAuthCookie,
@@ -111,8 +111,8 @@ const netBalanceHelper = async (db, userId) => {
 
 async function enrichCancellationDebts(db, comisiones) {
   const list = (Array.isArray(comisiones) ? comisiones : [comisiones]).filter(Boolean);
-  const cancelComisiones = list.filter(c => 
-    c.is_cancellation === true || 
+  const cancelComisiones = list.filter(c =>
+    c.is_cancellation === true ||
     (c.concept?.text || c.concept || '').toString().toLowerCase().includes('cancelaci')
   );
 
@@ -248,7 +248,7 @@ async function getDirectorIdsForDevelopment(db, developmentId) {
 // GET /api/comisiones/mis-comisiones
 router.get('/mis-comisiones', authenticate, async (req, res) => {
   const client = req.app.locals.mongoClient;
-  const db     = client.db(DB_NAME);
+  const db = client.db(DB_NAME);
 
   try {
     const userId = new ObjectId(req.user.id); // ← viene del JWT decodificado
@@ -297,19 +297,19 @@ router.get('/mis-comisiones', authenticate, async (req, res) => {
         // ── 2. Buscar creador de la comisión ───────────────────────────────
         {
           $lookup: {
-            from:         'usuarios',
-            localField:   'created_by',
+            from: 'usuarios',
+            localField: 'created_by',
             foreignField: '_id',
-            as:           'creador_info',
+            as: 'creador_info',
           },
         },
         { $unwind: { path: '$creador_info', preserveNullAndEmptyArrays: true } },
         {
           $lookup: {
-            from:         'roles',
-            localField:   'creador_info.role',
+            from: 'roles',
+            localField: 'creador_info.role',
             foreignField: '_id',
-            as:           'creador_rol',
+            as: 'creador_rol',
           },
         },
         { $unwind: { path: '$creador_rol', preserveNullAndEmptyArrays: true } },
@@ -317,10 +317,10 @@ router.get('/mis-comisiones', authenticate, async (req, res) => {
         // ── Join estatus de la comisión ──────────────────────────────────────
         {
           $lookup: {
-            from:         'estatus',
-            localField:   'status',
+            from: 'estatus',
+            localField: 'status',
             foreignField: '_id',
-            as:           'status',
+            as: 'status',
           },
         },
         { $unwind: { path: '$status', preserveNullAndEmptyArrays: true } },
@@ -328,20 +328,20 @@ router.get('/mis-comisiones', authenticate, async (req, res) => {
         // ── Join participantes ───────────────────────────────────────────────
         {
           $lookup: {
-            from:         'comisiones-participantes',
-            localField:   '_id',
+            from: 'comisiones-participantes',
+            localField: '_id',
             foreignField: 'comision_id',
-            as:           'participantes',
+            as: 'participantes',
           },
         },
 
         // ── Join usuarios de los participantes ───────────────────────────────
         {
           $lookup: {
-            from:         'usuarios',
-            localField:   'participantes.user',
+            from: 'usuarios',
+            localField: 'participantes.user',
             foreignField: '_id',
-            as:           'usuarios_info',
+            as: 'usuarios_info',
           },
         },
 
@@ -351,22 +351,22 @@ router.get('/mis-comisiones', authenticate, async (req, res) => {
             participantes: {
               $map: {
                 input: '$participantes',
-                as:    'p',
+                as: 'p',
                 in: {
-                  _id:                 '$$p._id',
-                  role_in_comision:    '$$p.role_in_comision',
-                  percentage:          '$$p.percentage',
-                  commission_amount:   '$$p.commission_amount',
+                  _id: '$$p._id',
+                  role_in_comision: '$$p.role_in_comision',
+                  percentage: '$$p.percentage',
+                  commission_amount: '$$p.commission_amount',
                   adjusted_commission: '$$p.adjusted_commission',
-                  verification:        '$$p.verification',
+                  verification: '$$p.verification',
                   correction_comments: '$$p.correction_comments',
                   usuario: {
                     $arrayElemAt: [
                       {
                         $filter: {
                           input: '$usuarios_info',
-                          as:    'u',
-                          cond:  { $eq: ['$$u._id', '$$p.user'] },
+                          as: 'u',
+                          cond: { $eq: ['$$u._id', '$$p.user'] },
                         },
                       },
                       0,
@@ -381,48 +381,48 @@ router.get('/mis-comisiones', authenticate, async (req, res) => {
         // ── Proyección final ─────────────────────────────────────────────────
         {
           $project: {
-            company:              1,
-            development:          1,
-            location:             1,
-            concept:              1,
-            commission_type:      1,
-            sale_price:           1,
-            total_commission:     1,
-            client_name:          1,
-            expediente_id:        1,
-            operation_date:       1,
-            register_date:        1,
-            correction_comments:  1,
-            created_at:           1,
+            company: 1,
+            development: 1,
+            location: 1,
+            concept: 1,
+            commission_type: 1,
+            sale_price: 1,
+            total_commission: 1,
+            client_name: 1,
+            expediente_id: 1,
+            operation_date: 1,
+            register_date: 1,
+            correction_comments: 1,
+            created_at: 1,
             created_by: {
-              _id:      { $ifNull: ['$creador_info._id', '$created_by'] },
-              name:     { $ifNull: ['$creador_info.name', '—'] },
+              _id: { $ifNull: ['$creador_info._id', '$created_by'] },
+              name: { $ifNull: ['$creador_info.name', '—'] },
               roleName: { $ifNull: ['$creador_rol.name', '—'] },
             },
-            is_cancellation:      1,
-            penalty_target:       1,
-            manager_suggestion:   1,
-            'status.name':        1,
-            'status.order':       1,
+            is_cancellation: 1,
+            penalty_target: 1,
+            manager_suggestion: 1,
+            'status.name': 1,
+            'status.order': 1,
             'status.description': 1,
             participantes: {
               $map: {
                 input: '$participantes',
-                as:    'p',
+                as: 'p',
                 in: {
-                  _id:                 '$$p._id',
-                  role_in_comision:    '$$p.role_in_comision',
-                  percentage:          '$$p.percentage',
-                  commission_amount:   '$$p.commission_amount',
+                  _id: '$$p._id',
+                  role_in_comision: '$$p.role_in_comision',
+                  percentage: '$$p.percentage',
+                  commission_amount: '$$p.commission_amount',
                   adjusted_commission: '$$p.adjusted_commission',
-                  verification:        '$$p.verification',
+                  verification: '$$p.verification',
                   correction_comments: '$$p.correction_comments',
                   usuario: {
-                    _id:      '$$p.usuario._id',
-                    name:     '$$p.usuario.name',
+                    _id: '$$p.usuario._id',
+                    name: '$$p.usuario.name',
                     username: '$$p.usuario.username',
-                    email:    '$$p.usuario.email',
-                    picture:  '$$p.usuario.picture',
+                    email: '$$p.usuario.email',
+                    picture: '$$p.usuario.picture',
                   },
                 },
               },
@@ -442,18 +442,18 @@ router.get('/mis-comisiones', authenticate, async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      data:    activeComisiones,
+      data: activeComisiones,
       message: `${activeComisiones.length} comisión(es) encontrada(s)`,
-      error:   null,
+      error: null,
     });
 
   } catch (error) {
     console.error('[GET /api/comisiones/mis-comisiones]', error);
     return res.status(500).json({
       success: false,
-      data:    null,
+      data: null,
       message: 'Error al obtener las comisiones',
-      error:   error.message,
+      error: error.message,
     });
   }
 });
@@ -558,14 +558,14 @@ router.get('/historial', authenticate, async (req, res) => {
       const key = `${devText}||${locText}`;
       if (!groups.has(key)) {
         groups.set(key, {
-          id:          c._id.toString(),
-          company:     txt(c.company),
+          id: c._id.toString(),
+          company: txt(c.company),
           development: devText,
           locationText: locText,
           client_name: c.client_name,
-          contrato:    [],
-          escritura:   [],
-          bono:        [],
+          contrato: [],
+          escritura: [],
+          bono: [],
         });
       }
       const g = groups.get(key);
@@ -573,7 +573,7 @@ router.get('/historial', authenticate, async (req, res) => {
       const concept = String(c.concept?.text ?? c.concept ?? '').toLowerCase();
       if (concept.includes('escritura')) { g.escritura.push(fase); }
       else if (concept.includes('bono')) { g.bono.push(fase); }
-      else                               { g.contrato.push(fase); }
+      else { g.contrato.push(fase); }
     }
 
     // Grupos con al menos una fase pagada
@@ -592,14 +592,14 @@ router.get('/historial', authenticate, async (req, res) => {
 // En modo DEV (process.env.NODE_ENV !== 'production'), Administrador puede verificar en nombre de cualquier participante o todos.
 router.patch('/:id/verificar', authenticate, async (req, res) => {
   const client = req.app.locals.mongoClient;
-  const db     = client.db(DB_NAME);
+  const db = client.db(DB_NAME);
 
   try {
     const comisionId = new ObjectId(req.params.id);
-    const userId     = new ObjectId(req.user.id);
-    const now        = new Date();
-    const isDev      = process.env.NODE_ENV === 'development' || process.env.ENABLE_DEV_MODE === 'true';
-    const isAdmin    = req.user.roleName === 'Administrador';
+    const userId = new ObjectId(req.user.id);
+    const now = new Date();
+    const isDev = process.env.NODE_ENV === 'development' || process.env.ENABLE_DEV_MODE === 'true';
+    const isAdmin = req.user.roleName === 'Administrador';
 
     // ── Datos de la comisión (location + status) ──────────────────────────────
     const comision = await db
@@ -613,18 +613,18 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
     if (!comision) {
       return res.status(404).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'Comisión no encontrada',
-        error:   null,
+        error: null,
       });
     }
 
     if (comision.statusObj && comision.statusObj.order !== 1 && comision.statusObj.order !== 7) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: `Esta comisión ya ha sido verificada o procesada. Estatus actual: ${comision.statusObj.name}`,
-        error:   null,
+        error: null,
       });
     }
 
@@ -640,9 +640,9 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
       if (!allParticipants.length) {
         return res.status(400).json({
           success: false,
-          data:    null,
+          data: null,
           message: 'No hay participantes en esta comisión',
-          error:   null,
+          error: null,
         });
       }
 
@@ -680,9 +680,9 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
 
       return res.status(200).json({
         success: true,
-        data:    { todos_verificaron: true, nuevo_status: statusPendienteAprobacion.name },
+        data: { todos_verificaron: true, nuevo_status: statusPendienteAprobacion.name },
         message: 'Todos los participantes fueron verificados (Modo Dev). Comisión en Pendiente Aprobación',
-        error:   null,
+        error: null,
       });
     }
 
@@ -702,9 +702,9 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
       if (!participante) {
         return res.status(404).json({
           success: false,
-          data:    null,
+          data: null,
           message: 'Participante no encontrado en esta comisión',
-          error:   null,
+          error: null,
         });
       }
 
@@ -712,9 +712,9 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
       if (!(isDev && isAdmin) && !participante.user.equals(userId)) {
         return res.status(403).json({
           success: false,
-          data:    null,
+          data: null,
           message: 'No tienes permiso para verificar la participación de otro usuario',
-          error:   null,
+          error: null,
         });
       }
     } else {
@@ -732,9 +732,9 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
         if (!participante) {
           return res.status(403).json({
             success: false,
-            data:    null,
+            data: null,
             message: 'No eres participante de esta comisión',
-            error:   null,
+            error: null,
           });
         }
       }
@@ -743,9 +743,9 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
     if (participante.verification) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'Este participante ya verificó esta comisión',
-        error:   null,
+        error: null,
       });
     }
 
@@ -778,9 +778,9 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
 
       return res.status(200).json({
         success: true,
-        data:    { todos_verificaron: false },
+        data: { todos_verificaron: false },
         message: 'Verificación registrada. Esperando a los demás participantes',
-        error:   null,
+        error: null,
       });
     }
 
@@ -822,18 +822,18 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      data:    { todos_verificaron: true, nuevo_status: statusPendienteAprobacion.name },
+      data: { todos_verificaron: true, nuevo_status: statusPendienteAprobacion.name },
       message: 'Todos verificaron. Comisión en Pendiente Aprobación',
-      error:   null,
+      error: null,
     });
 
   } catch (error) {
     console.error('[PATCH /api/comisiones/:id/verificar]', error);
     return res.status(500).json({
       success: false,
-      data:    null,
+      data: null,
       message: 'Error al verificar la comisión',
-      error:   error.message,
+      error: error.message,
     });
   }
 });
@@ -843,7 +843,7 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
 // La Director aprueba o manda a corrección
 router.patch('/:id/aprobar', authenticate, authorize(['Administrador', 'Director']), async (req, res) => {
   const client = req.app.locals.mongoClient;
-  const db     = client.db(DB_NAME);
+  const db = client.db(DB_NAME);
 
   try {
     const comisionId = new ObjectId(req.params.id);
@@ -853,18 +853,18 @@ router.patch('/:id/aprobar', authenticate, authorize(['Administrador', 'Director
     if (!['aprobar', 'correccion'].includes(accion)) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'La acción debe ser "aprobar" o "correccion"',
-        error:   null,
+        error: null,
       });
     }
 
     if (accion === 'correccion' && !correction_comments) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'Debes indicar los comentarios de corrección',
-        error:   null,
+        error: null,
       });
     }
 
@@ -881,51 +881,68 @@ router.patch('/:id/aprobar', authenticate, authorize(['Administrador', 'Director
     if (!comision) {
       return res.status(404).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'Comisión no encontrada',
-        error:   null,
+        error: null,
       });
     }
 
     if (!(comision.status.order === 3 || comision.status.order === 5)) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: `La comisión debe estar en "Pendiente Aprobación" o "Pendiente de Pago" para esta acción. Estado actual: ${comision.status.name}`,
-        error:   null,
+        error: null,
+      });
+    }
+
+    if (accion === 'aprobar' && comision.status.order !== 3) {
+      return res.status(400).json({
+        success: false,
+        data: null,
+        message: `La comisión ya fue aprobada o no está en "Pendiente Aprobación". Estado actual: ${comision.status.name}`,
+        error: null,
       });
     }
 
     // ── Obtener estatus destino ───────────────────────────────────────────────
-    const targetOrder  = accion === 'aprobar' ? 5 : 7; // Pendiente Pago | Correccion
+    const targetOrder = accion === 'aprobar' ? 5 : 7; // Pendiente Pago | Correccion
     const statusDestino = await db.collection('estatus').findOne({ order: targetOrder });
 
     const comisionLocation = comision?.location?.text || 'Sin ubicación';
-    const eraCorreccion    = comision?.was_corrected || false;
+    const eraCorreccion = comision?.was_corrected || false;
 
     const updateFields = {
-      status:              statusDestino._id,
+      status: statusDestino._id,
       correction_comments: accion === 'correccion' ? correction_comments : null,
-      updated_at:          now,
+      updated_at: now,
     };
     if (accion === 'correccion') updateFields.was_corrected = true;
 
-    await Promise.all([
-      db.collection('comisiones-ubicaciones').updateOne(
-        { _id: comisionId },
-        { $set: updateFields }
-      ),
-      db.collection('comisiones-participantes').updateMany(
-        { comision_id: comisionId },
-        {
-          $set: {
-            status:              statusDestino._id,
-            correction_comments: accion === 'correccion' ? correction_comments : null,
-            updated_at:          now,
-          },
-        }
-      ),
-    ]);
+    // Bloqueo optimista sobre status actual para evitar doble aprobación concurrente
+    const ubiUpdate = await db.collection('comisiones-ubicaciones').updateOne(
+      { _id: comisionId, status: comision.status._id },
+      { $set: updateFields }
+    );
+    if (ubiUpdate.modifiedCount === 0) {
+      return res.status(409).json({
+        success: false,
+        data: null,
+        message: 'La comisión ya fue procesada por otra solicitud.',
+        error: null,
+      });
+    }
+
+    await db.collection('comisiones-participantes').updateMany(
+      { comision_id: comisionId },
+      {
+        $set: {
+          status: statusDestino._id,
+          correction_comments: accion === 'correccion' ? correction_comments : null,
+          updated_at: now,
+        },
+      }
+    );
 
     // ── Notificar a los participantes ─────────────────────────────────────────
     const participantes = await db
@@ -943,27 +960,43 @@ router.patch('/:id/aprobar', authenticate, authorize(['Administrador', 'Director
     // ── Insertar crédito o deuda en wallet al aprobar ────────────────────────
     if (accion === 'aprobar') {
       if (!comision.is_cancellation) {
-        const txs = participantes.map(p => {
-          const monto = parseFloat((p.adjusted_commission ?? p.commission_amount ?? 0).toString());
-          return {
-            user_id: p.user,
-            type: 'credit',
-            amount: Decimal128.fromString(monto.toString()),
-            concept: 'commission',
-            description: `Comisión aprobada - ${comisionLocation}`,
-            debt_id: null,
-            comision_id: comisionId,
-            reference_date: now,
-            created_by: new ObjectId(req.user.id),
-            created_at: now
-          };
-        }).filter(t => parseFloat(t.amount.toString()) !== 0);
-        
+        const existingCredits = await db.collection('walletTransactions')
+          .find({ comision_id: comisionId, type: 'credit', concept: 'commission' })
+          .project({ user_id: 1 })
+          .toArray();
+        const creditedUsers = new Set(existingCredits.map(t => t.user_id.toString()));
+
+        const txs = participantes
+          .filter(p => !creditedUsers.has(p.user.toString()))
+          .map(p => {
+            const monto = parseFloat((p.adjusted_commission ?? p.commission_amount ?? 0).toString());
+            return {
+              user_id: p.user,
+              type: 'credit',
+              amount: Decimal128.fromString(monto.toString()),
+              concept: 'commission',
+              description: `Comisión aprobada - ${comisionLocation}`,
+              debt_id: null,
+              comision_id: comisionId,
+              reference_date: now,
+              created_by: new ObjectId(req.user.id),
+              created_at: now
+            };
+          })
+          .filter(t => parseFloat(t.amount.toString()) > 0);
+
         if (txs.length > 0) {
           await db.collection('walletTransactions').insertMany(txs);
         }
       } else if (comision.is_cancellation && comision.penalty_target === 'miembros') {
+        const existingDebts = await db.collection('debts')
+          .find({ comision_id: comisionId })
+          .project({ user_id: 1 })
+          .toArray();
+        const debtedUsers = new Set(existingDebts.map(d => d.user_id.toString()));
+
         const debtsToInsert = participantes
+          .filter(p => !debtedUsers.has(p.user.toString()))
           .filter(p => parseFloat((p.adjusted_commission ?? p.commission_amount ?? 0).toString()) < 0)
           .map(p => {
             const commVal = parseFloat((p.adjusted_commission ?? p.commission_amount ?? 0).toString());
@@ -998,20 +1031,20 @@ router.patch('/:id/aprobar', authenticate, authorize(['Administrador', 'Director
 
     return res.status(200).json({
       success: true,
-      data:    { nuevo_status: statusDestino.name },
+      data: { nuevo_status: statusDestino.name },
       message: accion === 'aprobar'
         ? 'Comisión aprobada. Ahora está en Pendiente de Pago'
         : 'Comisión enviada a corrección',
-      error:   null,
+      error: null,
     });
 
   } catch (error) {
     console.error('[PATCH /api/comisiones/:id/aprobar]', error);
     return res.status(500).json({
       success: false,
-      data:    null,
+      data: null,
       message: 'Error al procesar la aprobación',
-      error:   error.message,
+      error: error.message,
     });
   }
 });
@@ -1020,7 +1053,7 @@ router.patch('/:id/aprobar', authenticate, authorize(['Administrador', 'Director
 // Retorna la información de deudas y saldos en cartera de participantes para el modal de cobro
 router.get('/:id/cancellation-payment-info', authenticate, authorize(['Administrador', 'Director']), async (req, res) => {
   const client = req.app.locals.mongoClient;
-  const db     = client.db(DB_NAME);
+  const db = client.db(DB_NAME);
 
   try {
     const rawId = req.params.id;
@@ -1101,11 +1134,11 @@ router.get('/:id/cancellation-payment-info', authenticate, authorize(['Administr
 // ── 3. PATCH /api/comisiones/:id/pagar ───────────────────────────────────────
 router.patch('/:id/pagar', authenticate, authorize(['Administrador']), async (req, res) => {
   const client = req.app.locals.mongoClient;
-  const db     = client.db(DB_NAME);
+  const db = client.db(DB_NAME);
 
   try {
     const comisionId = new ObjectId(req.params.id);
-    const now        = new Date();
+    const now = new Date();
 
     // ── Verificar que la comisión está en Pendiente Pago (order 5) ────────────
     const comision = await db
@@ -1120,18 +1153,18 @@ router.patch('/:id/pagar', authenticate, authorize(['Administrador']), async (re
     if (!comision) {
       return res.status(404).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'Comisión no encontrada',
-        error:   null,
+        error: null,
       });
     }
 
     if (comision.status.order !== 5) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: `La comisión debe estar en "Pendiente Pago" para marcarla como pagada. Estado actual: ${comision.status.name}`,
-        error:   null,
+        error: null,
       });
     }
 
@@ -1140,16 +1173,23 @@ router.patch('/:id/pagar', authenticate, authorize(['Administrador']), async (re
 
     // ── CASO A: Comisión Normal o Cancelación con Penalización al Cliente ───
     if (!comision.is_cancellation || comision.penalty_target === 'cliente') {
-      await Promise.all([
-        db.collection('comisiones-ubicaciones').updateOne(
-          { _id: comisionId },
-          { $set: { status: statusPagada._id, updated_at: now } }
-        ),
-        db.collection('comisiones-participantes').updateMany(
-          { comision_id: comisionId },
-          { $set: { status: statusPagada._id, updated_at: now } }
-        ),
-      ]);
+      const ubiPayUpdate = await db.collection('comisiones-ubicaciones').updateOne(
+        { _id: comisionId, status: comision.status._id },
+        { $set: { status: statusPagada._id, updated_at: now } }
+      );
+      if (ubiPayUpdate.modifiedCount === 0) {
+        return res.status(409).json({
+          success: false,
+          data: null,
+          message: 'La comisión ya fue marcada como pagada por otra solicitud.',
+          error: null,
+        });
+      }
+
+      await db.collection('comisiones-participantes').updateMany(
+        { comision_id: comisionId },
+        { $set: { status: statusPagada._id, updated_at: now } }
+      );
 
       const participantes = await db
         .collection('comisiones-participantes')
@@ -1163,188 +1203,214 @@ router.patch('/:id/pagar', authenticate, authorize(['Administrador']), async (re
       await notify(db, usersToNotify.map(id => new ObjectId(id)),
         `¡Tu comisión de ${locationPago} ha sido pagada!`, now);
 
-      const txs = participantes.map(p => {
-        const monto = parseFloat((p.adjusted_commission ?? p.commission_amount ?? 0).toString());
-        return {
-          user_id: p.user,
-          type: 'debit',
-          amount: Decimal128.fromString(monto.toString()),
-          concept: 'payment', // Retiro de la comisión de la wallet
-          description: `Retiro por comisión pagada - ${locationPago}`,
-          debt_id: null,
-          comision_id: comisionId,
-          reference_date: now,
-          created_by: new ObjectId(req.user.id),
-          created_at: now
-        };
-      }).filter(t => parseFloat(t.amount.toString()) !== 0);
-      
-      if (txs.length > 0) {
-        await db.collection('walletTransactions').insertMany(txs);
-      }
+        // Solo comisiones normales generan débito en wallet; cancelaciones con penalización al cliente nunca acreditaron wallet
+        if (!comision.is_cancellation) {
+          const existingDebits = await db.collection('walletTransactions')
+            .find({ comision_id: comisionId, type: 'debit', concept: 'payment', debt_id: null })
+            .project({ user_id: 1 })
+            .toArray();
+          const debitedUsers = new Set(existingDebits.map(t => t.user_id.toString()));
 
-      return res.status(200).json({
-        success: true,
-        data:    { nuevo_status: statusPagada.name, all_paid: true },
-        message: 'Comisión marcada como pagada',
-        error:   null,
-      });
-    }
+          const availableByUser = new Map();
+          const txs = [];
 
-    // ── CASO B: Cancelación (Cobro individualizado de deudas) ──────────────────
-    const { participant_payments } = req.body;
-    if (!Array.isArray(participant_payments)) {
-      return res.status(400).json({
-        success: false,
-        data: null,
-        message: 'Para comisiones de cancelación debes especificar el desglose de pagos por participante (participant_payments)'
-      });
-    }
+          for (const p of participantes) {
+            const uKey = p.user.toString();
+            if (debitedUsers.has(uKey)) continue;
 
-    const existingDebts = await db.collection('debts').find({ comision_id: comisionId }).toArray();
-    const debtsByUser = Object.fromEntries(existingDebts.map(d => [d.user_id.toString(), d]));
+            const monto = parseFloat((p.adjusted_commission ?? p.commission_amount ?? 0).toString());
+            if (!(monto > 0)) continue;
 
-    const txsToInsert = [];
-    const debtsToUpdate = [];
+            if (!availableByUser.has(uKey)) {
+              const netBal = await netBalanceHelper(db, p.user);
+              availableByUser.set(uKey, Math.max(0, netBal));
+            }
+            const available = availableByUser.get(uKey);
+            const debitAmt = monto <= available ? monto : parseFloat(available.toFixed(2));
+            if (!(debitAmt > 0)) continue;
 
-    for (const payment of participant_payments) {
-      const uId = payment.user_id?.toString();
-      const amount = parseFloat(payment.amount_paid || 0);
-      if (!uId || isNaN(amount) || amount < 0) continue;
+            availableByUser.set(uKey, Math.max(0, available - debitAmt));
+            txs.push({
+              user_id: p.user,
+              type: 'debit',
+              amount: Decimal128.fromString(debitAmt.toString()),
+              concept: 'payment', // Retiro de la comisión de la wallet (topado al saldo disponible real)
+              description: `Retiro por comisión pagada - ${locationPago}`,
+              debt_id: null,
+              comision_id: comisionId,
+              reference_date: now,
+              created_by: new ObjectId(req.user.id),
+              created_at: now
+            });
+          }
 
-      let debt = debtsByUser[uId];
-      if (!debt && amount > 0) {
-        const part = await db.collection('comisiones-participantes').findOne({ comision_id: comisionId, user: new ObjectId(uId) });
-        const absMonto = Math.abs(parseFloat((part?.adjusted_commission ?? part?.commission_amount ?? 0).toString()));
-        const newDebtDoc = {
-          user_id: new ObjectId(uId),
-          comision_id: comisionId,
-          type: 'penalty',
-          description: `Penalización por cancelación - ${locationPago}`,
-          total_amount: Decimal128.fromString(absMonto.toString()),
-          remaining_balance: Decimal128.fromString(absMonto.toString()),
-          status: 'active',
-          created_by: new ObjectId(req.user.id),
-          created_at: now,
-          updated_at: now,
-        };
-        const insRes = await db.collection('debts').insertOne(newDebtDoc);
-        debt = { ...newDebtDoc, _id: insRes.insertedId };
-        debtsByUser[uId] = debt;
-      }
+          if (txs.length > 0) {
+            await db.collection('walletTransactions').insertMany(txs);
+          }
+        }
 
-      if (debt && amount > 0) {
-        const remaining = parseFloat(debt.remaining_balance.toString());
-        const effectivePay = Math.min(amount, remaining);
-        const newBalance = Math.max(0, parseFloat((remaining - effectivePay).toFixed(2)));
-        const newStatus = newBalance <= 0 ? 'paid' : 'active';
-
-        debtsToUpdate.push(
-          db.collection('debts').updateOne(
-            { _id: debt._id },
-            { $set: { remaining_balance: Decimal128.fromString(newBalance.toString()), status: newStatus, updated_at: now } }
-          )
-        );
-
-        txsToInsert.push({
-          user_id: new ObjectId(uId),
-          type: 'debit',
-          amount: Decimal128.fromString(effectivePay.toString()),
-          concept: 'payment',
-          description: `Abono a cancelación — ${locationPago}`,
-          debt_id: debt._id,
-          comision_id: comisionId,
-          reference_date: now,
-          created_by: new ObjectId(req.user.id),
-          created_at: now,
+        return res.status(200).json({
+          success: true,
+          data: { nuevo_status: statusPagada.name, all_paid: true },
+          message: 'Comisión marcada como pagada',
+          error: null,
         });
-
-        debt.remaining_balance = newBalance;
-        debt.status = newStatus;
       }
-    }
 
-    if (txsToInsert.length > 0) {
-      await db.collection('walletTransactions').insertMany(txsToInsert);
-    }
-    if (debtsToUpdate.length > 0) {
-      await Promise.all(debtsToUpdate);
-    }
+      // ── CASO B: Cancelación (Cobro individualizado de deudas) ──────────────────
+      const { participant_payments } = req.body;
+      if (!Array.isArray(participant_payments)) {
+        return res.status(400).json({
+          success: false,
+          data: null,
+          message: 'Para comisiones de cancelación debes especificar el desglose de pagos por participante (participant_payments)'
+        });
+      }
 
-    // Verificar si todos los participantes están en status 'paid'
-    const idMatches = [comisionId];
-    if (typeof comisionId === 'string' && ObjectId.isValid(comisionId)) idMatches.push(new ObjectId(comisionId));
-    if (comisionId instanceof ObjectId) idMatches.push(comisionId.toString());
+      const existingDebts = await db.collection('debts').find({ comision_id: comisionId }).toArray();
+      const debtsByUser = Object.fromEntries(existingDebts.map(d => [d.user_id.toString(), d]));
 
-    const updatedDebts = await db.collection('debts').find({ comision_id: { $in: idMatches } }).toArray();
-    const allDebtsPaid = updatedDebts.length > 0 && updatedDebts.every(d => parseFloat(d.remaining_balance.toString()) <= 0);
+      const txsToInsert = [];
+      const debtsToUpdate = [];
 
-    // Actualizar participantes individuales que ya saldaron
-    for (const d of updatedDebts) {
-      if (parseFloat(d.remaining_balance.toString()) <= 0) {
-        await db.collection('comisiones-participantes').updateOne(
-          { comision_id: { $in: idMatches }, user: d.user_id },
+      for (const payment of participant_payments) {
+        const uId = payment.user_id?.toString();
+        const amount = parseFloat(payment.amount_paid || 0);
+        if (!uId || isNaN(amount) || amount < 0) continue;
+
+        let debt = debtsByUser[uId];
+        if (!debt && amount > 0) {
+          const part = await db.collection('comisiones-participantes').findOne({ comision_id: comisionId, user: new ObjectId(uId) });
+          const absMonto = Math.abs(parseFloat((part?.adjusted_commission ?? part?.commission_amount ?? 0).toString()));
+          const newDebtDoc = {
+            user_id: new ObjectId(uId),
+            comision_id: comisionId,
+            type: 'penalty',
+            description: `Penalización por cancelación - ${locationPago}`,
+            total_amount: Decimal128.fromString(absMonto.toString()),
+            remaining_balance: Decimal128.fromString(absMonto.toString()),
+            status: 'active',
+            created_by: new ObjectId(req.user.id),
+            created_at: now,
+            updated_at: now,
+          };
+          const insRes = await db.collection('debts').insertOne(newDebtDoc);
+          debt = { ...newDebtDoc, _id: insRes.insertedId };
+          debtsByUser[uId] = debt;
+        }
+
+        if (debt && amount > 0) {
+          const remaining = parseFloat(debt.remaining_balance.toString());
+          const effectivePay = Math.min(amount, remaining);
+          const newBalance = Math.max(0, parseFloat((remaining - effectivePay).toFixed(2)));
+          const newStatus = newBalance <= 0 ? 'paid' : 'active';
+
+          debtsToUpdate.push(
+            db.collection('debts').updateOne(
+              { _id: debt._id },
+              { $set: { remaining_balance: Decimal128.fromString(newBalance.toString()), status: newStatus, updated_at: now } }
+            )
+          );
+
+          txsToInsert.push({
+            user_id: new ObjectId(uId),
+            type: 'debit',
+            amount: Decimal128.fromString(effectivePay.toString()),
+            concept: 'payment',
+            description: `Abono a cancelación — ${locationPago}`,
+            debt_id: debt._id,
+            comision_id: comisionId,
+            reference_date: now,
+            created_by: new ObjectId(req.user.id),
+            created_at: now,
+          });
+
+          debt.remaining_balance = newBalance;
+          debt.status = newStatus;
+        }
+      }
+
+      if (txsToInsert.length > 0) {
+        await db.collection('walletTransactions').insertMany(txsToInsert);
+      }
+      if (debtsToUpdate.length > 0) {
+        await Promise.all(debtsToUpdate);
+      }
+
+      // Verificar si todos los participantes están en status 'paid'
+      const idMatches = [comisionId];
+      if (typeof comisionId === 'string' && ObjectId.isValid(comisionId)) idMatches.push(new ObjectId(comisionId));
+      if (comisionId instanceof ObjectId) idMatches.push(comisionId.toString());
+
+      const updatedDebts = await db.collection('debts').find({ comision_id: { $in: idMatches } }).toArray();
+      const allDebtsPaid = updatedDebts.length > 0 && updatedDebts.every(d => parseFloat(d.remaining_balance.toString()) <= 0);
+
+      // Actualizar participantes individuales que ya saldaron
+      for (const d of updatedDebts) {
+        if (parseFloat(d.remaining_balance.toString()) <= 0) {
+          await db.collection('comisiones-participantes').updateOne(
+            { comision_id: { $in: idMatches }, user: d.user_id },
+            { $set: { status: statusPagada._id, updated_at: now } }
+          );
+        }
+      }
+
+      if (allDebtsPaid) {
+        await db.collection('comisiones-ubicaciones').updateOne(
+          { _id: comisionId },
           { $set: { status: statusPagada._id, updated_at: now } }
         );
+        await db.collection('comisiones-participantes').updateMany(
+          { comision_id: { $in: idMatches } },
+          { $set: { status: statusPagada._id, updated_at: now } }
+        );
+
+        const directorIds = await getUserIdsByRole(db, 'Director');
+        const participantes = await db.collection('comisiones-participantes').find({ comision_id: { $in: idMatches } }).toArray();
+        const usersToNotify = [...new Set([...participantes.map(p => p.user.toString()), ...directorIds.map(id => id.toString())])];
+        await notify(db, usersToNotify.map(id => new ObjectId(id)), `La cancelación de ${locationPago} ha sido liquidada en su totalidad.`, now);
+
+        return res.status(200).json({
+          success: true,
+          data: { nuevo_status: statusPagada.name, all_paid: true },
+          message: 'Cancelación liquidada al 100% y marcada como Pagada',
+          error: null,
+        });
+      } else {
+        await db.collection('comisiones-ubicaciones').updateOne(
+          { _id: comisionId },
+          { $set: { updated_at: now } }
+        );
+
+        return res.status(200).json({
+          success: true,
+          data: { nuevo_status: comision.status.name, all_paid: false },
+          message: 'Abonos registrados correctamente. La comisión permanece en Pendiente Pago con liquidación parcial.',
+          error: null,
+        });
       }
-    }
 
-    if (allDebtsPaid) {
-      await db.collection('comisiones-ubicaciones').updateOne(
-        { _id: comisionId },
-        { $set: { status: statusPagada._id, updated_at: now } }
-      );
-      await db.collection('comisiones-participantes').updateMany(
-        { comision_id: { $in: idMatches } },
-        { $set: { status: statusPagada._id, updated_at: now } }
-      );
-
-      const directorIds = await getUserIdsByRole(db, 'Director');
-      const participantes = await db.collection('comisiones-participantes').find({ comision_id: { $in: idMatches } }).toArray();
-      const usersToNotify = [...new Set([...participantes.map(p => p.user.toString()), ...directorIds.map(id => id.toString())])];
-      await notify(db, usersToNotify.map(id => new ObjectId(id)), `La cancelación de ${locationPago} ha sido liquidada en su totalidad.`, now);
-
-      return res.status(200).json({
-        success: true,
-        data:    { nuevo_status: statusPagada.name, all_paid: true },
-        message: 'Cancelación liquidada al 100% y marcada como Pagada',
-        error:   null,
-      });
-    } else {
-      await db.collection('comisiones-ubicaciones').updateOne(
-        { _id: comisionId },
-        { $set: { updated_at: now } }
-      );
-
-      return res.status(200).json({
-        success: true,
-        data:    { nuevo_status: comision.status.name, all_paid: false },
-        message: 'Abonos registrados correctamente. La comisión permanece en Pendiente Pago con liquidación parcial.',
-        error:   null,
+    } catch (error) {
+      console.error('[PATCH /api/comisiones/:id/pagar]', error);
+      return res.status(500).json({
+        success: false,
+        data: null,
+        message: 'Error al procesar el pago de la comisión',
+        error: error.message,
       });
     }
-
-  } catch (error) {
-    console.error('[PATCH /api/comisiones/:id/pagar]', error);
-    return res.status(500).json({
-      success: false,
-      data:    null,
-      message: 'Error al procesar el pago de la comisión',
-      error:   error.message,
-    });
-  }
-});
+  });
 
 
 // ── 3.1 PATCH /api/comisiones/:id/revertir-pago ──────────────────────────────
 // Permite retornar una comisión con estatus "Pagada" (order 6) de nuevo a "Pendiente Pago" (order 5)
 router.patch('/:id/revertir-pago', authenticate, authorize(['Administrador', 'Director']), async (req, res) => {
   const client = req.app.locals.mongoClient;
-  const db     = client.db(DB_NAME);
+  const db = client.db(DB_NAME);
 
   try {
     const comisionId = new ObjectId(req.params.id);
-    const now        = new Date();
+    const now = new Date();
 
     // ── 1. Verificar que la comisión está en "Pagada" (order 6) ─────────────
     const comision = await db
@@ -1359,18 +1425,18 @@ router.patch('/:id/revertir-pago', authenticate, authorize(['Administrador', 'Di
     if (!comision) {
       return res.status(404).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'Comisión no encontrada',
-        error:   null,
+        error: null,
       });
     }
 
     if (comision.status.order !== 6) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: `Solo se pueden retornar a Pendiente de Pago las comisiones que estén marcadas como "Pagada". Estado actual: ${comision.status.name}`,
-        error:   null,
+        error: null,
       });
     }
 
@@ -1379,9 +1445,9 @@ router.patch('/:id/revertir-pago', authenticate, authorize(['Administrador', 'Di
     if (!statusPendientePago) {
       return res.status(500).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'No se encontró el estatus "Pendiente Pago" en la base de datos',
-        error:   null,
+        error: null,
       });
     }
 
@@ -1400,8 +1466,8 @@ router.patch('/:id/revertir-pago', authenticate, authorize(['Administrador', 'Di
     // ── 4. Revertir el débito por pago en walletTransactions ─────────────────
     await db.collection('walletTransactions').deleteMany({
       comision_id: comisionId,
-      type:        'debit',
-      concept:     'payment',
+      type: 'debit',
+      concept: 'payment',
     });
 
     // ── Si era cancelación, restaurar las deudas asociadas a active con su monto total ──
@@ -1437,18 +1503,18 @@ router.patch('/:id/revertir-pago', authenticate, authorize(['Administrador', 'Di
 
     return res.status(200).json({
       success: true,
-      data:    { nuevo_status: statusPendientePago.name },
+      data: { nuevo_status: statusPendientePago.name },
       message: 'Comisión retornada a Pendiente por Pagar exitosamente',
-      error:   null,
+      error: null,
     });
 
   } catch (error) {
     console.error('[PATCH /api/comisiones/:id/revertir-pago]', error);
     return res.status(500).json({
       success: false,
-      data:    null,
+      data: null,
       message: 'Error al retornar la comisión a Pendiente por Pagar',
-      error:   error.message,
+      error: error.message,
     });
   }
 });
@@ -1458,7 +1524,7 @@ router.patch('/:id/revertir-pago', authenticate, authorize(['Administrador', 'Di
 // El Gerente registra o actualiza su sugerencia/propuesta de descuento para una cancelación
 router.patch('/:id/sugerencia-descomision', authenticate, authorize(['Administrador', 'Director', 'Gerente']), async (req, res) => {
   const client = req.app.locals.mongoClient;
-  const db     = client.db(DB_NAME);
+  const db = client.db(DB_NAME);
 
   try {
     const comisionId = new ObjectId(req.params.id);
@@ -1525,7 +1591,7 @@ router.patch('/:id/sugerencia-descomision', authenticate, authorize(['Administra
 // POST /api/comisiones
 router.post('/', authenticate, async (req, res) => {
   const client = req.app.locals.mongoClient;
-  const db     = client.db(DB_NAME);
+  const db = client.db(DB_NAME);
 
   try {
     const {
@@ -1544,34 +1610,34 @@ router.post('/', authenticate, async (req, res) => {
       penalty_target,
     } = req.body;
 
-    const created_by = new ObjectId(req.user.id); 
+    const created_by = new ObjectId(req.user.id);
     // console.log(created_by);
 
     // ── 1. Validaciones ───────────────────────────────────────────────────────
     if (!company || !development || !location || !location.id || !concept || !concept.id || !expediente_id) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'Faltan campos obligatorios de ubicación o expediente. location y concept deben contener un id.',
-        error:   null,
+        error: null,
       });
     }
 
     if (!commission_type || !sale_price || !operation_date || !register_date) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'Faltan campos obligatorios de la comisión',
-        error:   null,
+        error: null,
       });
     }
 
     if (!participants?.advisors?.length || !participants?.managers?.length) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'Debe incluir al menos un asesor y un gerente',
-        error:   null,
+        error: null,
       });
     }
 
@@ -1581,29 +1647,29 @@ router.post('/', authenticate, async (req, res) => {
         // Comisión normal: no puede existir otra con misma ubicación y concepto
         const existingComision = await db.collection('comisiones-ubicaciones').findOne({
           'location.id': location.id,
-          'concept.id':  concept.id,
+          'concept.id': concept.id,
         });
         if (existingComision) {
           return res.status(400).json({
             success: false,
-            data:    null,
+            data: null,
             message: 'Ya existe una comisión registrada para esta ubicación y este concepto.',
-            error:   null,
+            error: null,
           });
         }
       } else {
         // Cancelación: no puede existir otra cancelación para el mismo expediente y ubicación
         const existingCancellation = await db.collection('comisiones-ubicaciones').findOne({
-          'location.id':    location.id,
-          expediente_id:    expediente_id,
-          is_cancellation:  true,
+          'location.id': location.id,
+          expediente_id: expediente_id,
+          is_cancellation: true,
         });
         if (existingCancellation) {
           return res.status(400).json({
             success: false,
-            data:    null,
+            data: null,
             message: 'Ya existe una cancelación registrada para este expediente y esta ubicación.',
-            error:   null,
+            error: null,
           });
         }
       }
@@ -1613,16 +1679,16 @@ router.post('/', authenticate, async (req, res) => {
 
     const typeMap = {
       Tradicional: 'traditional',
-      Compartida:  'shared',
-      Multipunto:  'multipoint',
+      Compartida: 'shared',
+      Multipunto: 'multipoint',
     };
     const pKey = typeMap[commission_type];
     if (!pKey) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: `Tipo de comisión no válido: ${commission_type}`,
-        error:   null,
+        error: null,
       });
     }
 
@@ -1635,9 +1701,9 @@ router.post('/', authenticate, async (req, res) => {
     if (!statusInicial) {
       return res.status(500).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'No se encontró el estatus inicial en la base de datos',
-        error:   null,
+        error: null,
       });
     }
 
@@ -1645,16 +1711,16 @@ router.post('/', authenticate, async (req, res) => {
     if (!pType) {
       return res.status(500).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'No se encontraron los porcentajes en la base de datos',
-        error:   null,
+        error: null,
       });
     }
 
     // ── 3. Construir documentos de participantes ──────────────────────────────
     const advisorKeys = ['advisor1', 'advisor2', 'advisor3'];
     const managerKeys = ['manager1', 'manager2', 'manager3'];
-    const now         = new Date();
+    const now = new Date();
 
     const buildParticipante = (userId, percentageKey, roleInComision, inputPercentage) => {
       const parsedPct = parseFloat(inputPercentage);
@@ -1672,17 +1738,17 @@ router.post('/', authenticate, async (req, res) => {
       }
 
       return {
-        comision_id:         null, // se rellena después del insert de ubicación
-        user:                new ObjectId(userId),
-        role_in_comision:    roleInComision,
-        percentage:          parsedPct,
-        commission_amount:   commAmount,
+        comision_id: null, // se rellena después del insert de ubicación
+        user: new ObjectId(userId),
+        role_in_comision: roleInComision,
+        percentage: parsedPct,
+        commission_amount: commAmount,
         adjusted_commission: null,
-        verification:        false,
-        status:              statusInicial._id,
+        verification: false,
+        status: statusInicial._id,
         correction_comments: null,
-        created_at:          now,
-        updated_at:          now,
+        created_at: now,
+        updated_at: now,
       };
     };
 
@@ -1699,9 +1765,9 @@ router.post('/', authenticate, async (req, res) => {
     } catch (validationError) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: validationError.message,
-        error:   null,
+        error: null,
       });
     }
 
@@ -1719,7 +1785,7 @@ router.post('/', authenticate, async (req, res) => {
       const directorIds = await getDirectorIdsForDevelopment(db, developmentId);
       for (const directorId of directorIds) {
         let pctDirector = 0.001; // Default 0.10% para otros desarrollos (CDMX)
-        
+
         if (isQueretaroDesarrollo) {
           if (isContratoOEscritura) {
             pctDirector = 0.00125; // 0.125% en Contrato y Escritura para Directora de Querétaro
@@ -1729,7 +1795,7 @@ router.post('/', authenticate, async (req, res) => {
         }
 
         let commAmountDirector = sale_price * pctDirector;
-        
+
         if (isBono) {
           pctDirector = 0;
           commAmountDirector = 0;
@@ -1740,19 +1806,19 @@ router.post('/', authenticate, async (req, res) => {
             commAmountDirector = Math.abs(commAmountDirector);
           }
         }
-        
+
         participanteDocs.push({
-          comision_id:         null,
-          user:                directorId,
-          role_in_comision:    'director',
-          percentage:          pctDirector,
-          commission_amount:   commAmountDirector,
+          comision_id: null,
+          user: directorId,
+          role_in_comision: 'director',
+          percentage: pctDirector,
+          commission_amount: commAmountDirector,
           adjusted_commission: null,
-          verification:        false,
-          status:              statusInicial._id,
+          verification: false,
+          status: statusInicial._id,
           correction_comments: null,
-          created_at:          now,
-          updated_at:          now,
+          created_at: now,
+          updated_at: now,
         });
       }
     }
@@ -1771,17 +1837,17 @@ router.post('/', authenticate, async (req, res) => {
       commission_type,
       sale_price,
       total_commission,
-      expediente_id:       expediente_id ?? null,
-      client_name:         client_name ?? null,
-      operation_date:      new Date(operation_date),
-      register_date:       new Date(register_date),
-      status:              statusInicial._id,
+      expediente_id: expediente_id ?? null,
+      client_name: client_name ?? null,
+      operation_date: new Date(operation_date),
+      register_date: new Date(register_date),
+      status: statusInicial._id,
       correction_comments: null,
-      created_by:          created_by,
+      created_by: created_by,
       is_cancellation,
       penalty_target,
-      created_at:          now,
-      updated_at:          now,
+      created_at: now,
+      updated_at: now,
     };
 
     console.log(ubicacionDoc);
@@ -1809,21 +1875,21 @@ router.post('/', authenticate, async (req, res) => {
     return res.status(201).json({
       success: true,
       data: {
-        comision_id:      comisionId,
+        comision_id: comisionId,
         total_commission,
-        participantes:    participantesConId.length,
+        participantes: participantesConId.length,
       },
       message: 'Comisión creada exitosamente',
-      error:   null,
+      error: null,
     });
 
   } catch (error) {
     console.error('[POST /api/comisiones]', error);
     return res.status(500).json({
       success: false,
-      data:    null,
+      data: null,
       message: 'Error al crear la comisión',
-      error:   error.message,
+      error: error.message,
     });
   }
 });
@@ -1831,7 +1897,7 @@ router.post('/', authenticate, async (req, res) => {
 // GET /api/comisiones
 router.get('/', authenticate, authorize(['Administrador', 'Director']), async (req, res) => {
   const client = req.app.locals.mongoClient;
-  const db     = client.db(DB_NAME);
+  const db = client.db(DB_NAME);
 
   try {
     const { from, to } = req.query;
@@ -1854,108 +1920,108 @@ router.get('/', authenticate, authorize(['Administrador', 'Director']), async (r
     }
 
     const aggregatePipeline = [];
-    
+
     if (Object.keys(matchStage).length > 0) {
       aggregatePipeline.push({ $match: matchStage });
     }
 
     aggregatePipeline.push(
-        // ── 0. Join creador de la comisión ────────────────────────────────────
-        {
-          $lookup: {
-            from:         'usuarios',
-            localField:   'created_by',
-            foreignField: '_id',
-            as:           'creador_info',
-          },
+      // ── 0. Join creador de la comisión ────────────────────────────────────
+      {
+        $lookup: {
+          from: 'usuarios',
+          localField: 'created_by',
+          foreignField: '_id',
+          as: 'creador_info',
         },
-        { $unwind: { path: '$creador_info', preserveNullAndEmptyArrays: true } },
-        {
-          $lookup: {
-            from:         'roles',
-            localField:   'creador_info.role',
-            foreignField: '_id',
-            as:           'creador_rol',
-          },
+      },
+      { $unwind: { path: '$creador_info', preserveNullAndEmptyArrays: true } },
+      {
+        $lookup: {
+          from: 'roles',
+          localField: 'creador_info.role',
+          foreignField: '_id',
+          as: 'creador_rol',
         },
-        { $unwind: { path: '$creador_rol', preserveNullAndEmptyArrays: true } },
+      },
+      { $unwind: { path: '$creador_rol', preserveNullAndEmptyArrays: true } },
 
-        // ── 1. Join estatus de la comisión ────────────────────────────────────
-        {
-          $lookup: {
-            from:         'estatus',
-            localField:   'status',
-            foreignField: '_id',
-            as:           'status',
-          },
+      // ── 1. Join estatus de la comisión ────────────────────────────────────
+      {
+        $lookup: {
+          from: 'estatus',
+          localField: 'status',
+          foreignField: '_id',
+          as: 'status',
         },
-        { $unwind: { path: '$status', preserveNullAndEmptyArrays: true } },
+      },
+      { $unwind: { path: '$status', preserveNullAndEmptyArrays: true } },
 
-        // ── 2. Join participantes ─────────────────────────────────────────────
-        {
-          $lookup: {
-            from:         'comisiones-participantes',
-            localField:   '_id',
-            foreignField: 'comision_id',
-            as:           'participantes',
-          },
+      // ── 2. Join participantes ─────────────────────────────────────────────
+      {
+        $lookup: {
+          from: 'comisiones-participantes',
+          localField: '_id',
+          foreignField: 'comision_id',
+          as: 'participantes',
         },
+      },
 
-        // ── 3. Join usuarios de los participantes ─────────────────────────────
-        {
-          $lookup: {
-            from:         'usuarios',
-            localField:   'participantes.user',
-            foreignField: '_id',
-            as:           'usuarios_info',
-          },
+      // ── 3. Join usuarios de los participantes ─────────────────────────────
+      {
+        $lookup: {
+          from: 'usuarios',
+          localField: 'participantes.user',
+          foreignField: '_id',
+          as: 'usuarios_info',
         },
+      },
 
-        // ── 4. Mapear participantes con su usuario ────────────────────────────
-        {
-          $addFields: {
-            participantes: {
-              $map: {
-                input: '$participantes',
-                as:    'p',
-                in: {
-                  _id:                 '$$p._id',
-                  role_in_comision:    '$$p.role_in_comision',
-                  percentage:          '$$p.percentage',
-                  commission_amount:   '$$p.commission_amount',
-                  adjusted_commission: '$$p.adjusted_commission',
-                  verification:        '$$p.verification',
-                  correction_comments: '$$p.correction_comments',
-                  usuario: {
-                    $arrayElemAt: [
-                      {
-                        $filter: {
-                          input: '$usuarios_info',
-                          as:    'u',
-                          cond:  { $eq: ['$$u._id', '$$p.user'] },
-                        },
+      // ── 4. Mapear participantes con su usuario ────────────────────────────
+      {
+        $addFields: {
+          participantes: {
+            $map: {
+              input: '$participantes',
+              as: 'p',
+              in: {
+                _id: '$$p._id',
+                role_in_comision: '$$p.role_in_comision',
+                percentage: '$$p.percentage',
+                commission_amount: '$$p.commission_amount',
+                adjusted_commission: '$$p.adjusted_commission',
+                verification: '$$p.verification',
+                correction_comments: '$$p.correction_comments',
+                usuario: {
+                  $arrayElemAt: [
+                    {
+                      $filter: {
+                        input: '$usuarios_info',
+                        as: 'u',
+                        cond: { $eq: ['$$u._id', '$$p.user'] },
                       },
-                      0,
-                    ],
-                  },
+                    },
+                    0,
+                  ],
                 },
               },
             },
           },
         },
+      },
 
 
 
-        {
-          $addFields: {
-            created_by: {
-              _id:      { $ifNull: ['$creador_info._id', '$created_by'] },
-              name:     { $ifNull: ['$creador_info.name', '—'] },
-              roleName: { $ifNull: ['$creador_rol.name', '—'] },
-            },
+      {
+        $addFields: {
+          created_by: {
+            _id: { $ifNull: ['$creador_info._id', '$created_by'] },
+            name: { $ifNull: ['$creador_info.name', '—'] },
+            roleName: { $ifNull: ['$creador_rol.name', '—'] },
           },
         },
-        { $sort: { created_at: -1 } }
+      },
+      { $sort: { created_at: -1 } }
     );
 
     const comisiones = await db
@@ -1971,18 +2037,18 @@ router.get('/', authenticate, authorize(['Administrador', 'Director']), async (r
 
     return res.status(200).json({
       success: true,
-      data:    activeComisiones,
+      data: activeComisiones,
       message: `${activeComisiones.length} comisión(es) encontrada(s)`,
-      error:   null,
+      error: null,
     });
 
   } catch (error) {
     console.error('[GET /api/comisiones]', error);
     return res.status(500).json({
       success: false,
-      data:    null,
+      data: null,
       message: 'Error al obtener las comisiones',
-      error:   error.message,
+      error: error.message,
     });
   }
 });
@@ -1995,7 +2061,7 @@ router.get('/', authenticate, authorize(['Administrador', 'Director']), async (r
 // Solo el Gerente creador puede editar
 // ─────────────────────────────────────────────────────────────────────────────
 router.patch('/editar/:id/', authenticate, async (req, res) => {
-  const db     = req.app.locals.mongoClient.db(DB_NAME);
+  const db = req.app.locals.mongoClient.db(DB_NAME);
   const userId = new ObjectId(req.user.id);
   const { id } = req.params;
 
@@ -2058,9 +2124,9 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
     if (!location || !location.id || !concept || !concept.id) {
       return res.status(400).json({
         success: false,
-        data:    null,
+        data: null,
         message: 'location y concept son obligatorios y deben contener un id.',
-        error:   null,
+        error: null,
       });
     }
 
@@ -2069,32 +2135,32 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
       // Comisión normal: no puede existir otra con misma ubicación y concepto
       const existingComision = await db.collection('comisiones-ubicaciones').findOne({
         'location.id': location.id,
-        'concept.id':  concept.id,
+        'concept.id': concept.id,
         _id: { $ne: new ObjectId(id) }, // Excluir la comisión actual
       });
       if (existingComision) {
         return res.status(400).json({
           success: false,
-          data:    null,
+          data: null,
           message: 'Ya existe una comisión registrada para esta ubicación y este concepto.',
-          error:   null,
+          error: null,
         });
       }
     } else {
       // Cancelación: no puede existir otra cancelación para el mismo expediente y ubicación
       const expediente_id = req.body.expediente_id;
       const existingCancellation = await db.collection('comisiones-ubicaciones').findOne({
-        'location.id':   location.id,
-        expediente_id:   expediente_id,
+        'location.id': location.id,
+        expediente_id: expediente_id,
         is_cancellation: true,
         _id: { $ne: new ObjectId(id) }, // Excluir la comisión actual
       });
       if (existingCancellation) {
         return res.status(400).json({
           success: false,
-          data:    null,
+          data: null,
           message: 'Ya existe una cancelación registrada para este expediente y esta ubicación.',
-          error:   null,
+          error: null,
         });
       }
     }
@@ -2107,10 +2173,10 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
 
     const typeMap = {
       Tradicional: 'traditional',
-      Compartida:  'shared',
-      Multipunto:  'multipoint',
+      Compartida: 'shared',
+      Multipunto: 'multipoint',
     };
-    const pKey  = typeMap[commission_type];
+    const pKey = typeMap[commission_type];
     const pType = percentagesDoc?.v1?.[pKey];
 
     if (!pType) {
@@ -2153,17 +2219,17 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
         : statusInicial._id;
 
       return {
-        comision_id:         new ObjectId(id),
-        user:                new ObjectId(userId),
-        role_in_comision:    roleInComision,
-        percentage:          parsedPct,
-        commission_amount:   commAmount,
+        comision_id: new ObjectId(id),
+        user: new ObjectId(userId),
+        role_in_comision: roleInComision,
+        percentage: parsedPct,
+        commission_amount: commAmount,
         adjusted_commission: null,
-        verification:        isVerified,
-        status:              statusToUse,
+        verification: isVerified,
+        status: statusToUse,
         correction_comments: null,
-        created_at:          now,
-        updated_at:          now,
+        created_at: now,
+        updated_at: now,
       };
     };
 
@@ -2207,9 +2273,9 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
             pctDirector = parseFloat(director_percentage);
           }
         }
-        
+
         let commAmountDirector = sale_price * pctDirector;
-        
+
         if (isBono) {
           pctDirector = 0;
           commAmountDirector = 0;
@@ -2220,7 +2286,7 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
             commAmountDirector = Math.abs(commAmountDirector);
           }
         }
-        
+
         const isComisionPastVerif = Boolean(comision.statusObj && comision.statusObj.order >= 2 && comision.statusObj.order !== 7);
         const oldPDirector = oldParticipantes.find(op => op.user.toString() === directorId.toString() && op.role_in_comision === 'director');
         const isVerifiedDirector = (reset_verifications === false)
@@ -2231,17 +2297,17 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
           : statusInicial._id;
 
         participanteDocs.push({
-          comision_id:         new ObjectId(id),
-          user:                directorId,
-          role_in_comision:    'director',
-          percentage:          pctDirector,
-          commission_amount:   commAmountDirector,
+          comision_id: new ObjectId(id),
+          user: directorId,
+          role_in_comision: 'director',
+          percentage: pctDirector,
+          commission_amount: commAmountDirector,
           adjusted_commission: null,
-          verification:        isVerifiedDirector,
-          status:              statusToUseDirector,
+          verification: isVerifiedDirector,
+          status: statusToUseDirector,
           correction_comments: null,
-          created_at:          now,
-          updated_at:          now,
+          created_at: now,
+          updated_at: now,
         });
       }
     }
@@ -2259,14 +2325,14 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
         $set: {
           company, development, location, concept,
           commission_type, sale_price, total_commission,
-          client_name:         client_name ?? null,
-          operation_date:      new Date(operation_date),
-          register_date:       new Date(register_date),
-          status:              finalStatus,
+          client_name: client_name ?? null,
+          operation_date: new Date(operation_date),
+          register_date: new Date(register_date),
+          status: finalStatus,
           correction_comments: null,
           is_cancellation,
           penalty_target,
-          updated_at:          now,
+          updated_at: now,
         },
       }
     );
@@ -2401,11 +2467,11 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      data:    { comision_id: id, total_commission, participantes: participanteDocs.length },
+      data: { comision_id: id, total_commission, participantes: participanteDocs.length },
       message: (reset_verifications === false)
         ? 'Comisión actualizada.'
         : 'Comisión actualizada. Estatus y verificaciones han sido reiniciados.',
-      error:   null,
+      error: null,
     });
 
   } catch (error) {
@@ -2430,8 +2496,8 @@ router.get('/obtener/:id', authenticate, async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'El parámetro id no es un ObjectId válido',
-        data:    null,
-        error:   null,
+        data: null,
+        error: null,
       });
     }
 
@@ -2444,10 +2510,10 @@ router.get('/obtener/:id', authenticate, async (req, res) => {
       // Populate status
       {
         $lookup: {
-          from:         'estatus',
-          localField:   'status',
+          from: 'estatus',
+          localField: 'status',
           foreignField: '_id',
-          as:           'status',
+          as: 'status',
         },
       },
       { $unwind: { path: '$status', preserveNullAndEmptyArrays: true } },
@@ -2455,10 +2521,10 @@ router.get('/obtener/:id', authenticate, async (req, res) => {
       // Populate created_by
       {
         $lookup: {
-          from:         'usuarios',
-          localField:   'created_by',
+          from: 'usuarios',
+          localField: 'created_by',
           foreignField: '_id',
-          as:           'created_by',
+          as: 'created_by',
           pipeline: [
             { $project: { password: 0 } },
           ],
@@ -2472,8 +2538,8 @@ router.get('/obtener/:id', authenticate, async (req, res) => {
       return res.status(404).json({
         success: false,
         message: 'Comisión no encontrada',
-        data:    null,
-        error:   null,
+        data: null,
+        error: null,
       });
     }
 
@@ -2486,10 +2552,10 @@ router.get('/obtener/:id', authenticate, async (req, res) => {
       // Populate user
       {
         $lookup: {
-          from:         'usuarios',
-          localField:   'user',
+          from: 'usuarios',
+          localField: 'user',
           foreignField: '_id',
-          as:           'user',
+          as: 'user',
           pipeline: [
             { $project: { name: 1, username: 1, picture: 1 } },
           ],
@@ -2500,10 +2566,10 @@ router.get('/obtener/:id', authenticate, async (req, res) => {
       // Populate status
       {
         $lookup: {
-          from:         'estatus',
-          localField:   'status',
+          from: 'estatus',
+          localField: 'status',
           foreignField: '_id',
-          as:           'status',
+          as: 'status',
         },
       },
       { $unwind: { path: '$status', preserveNullAndEmptyArrays: true } },
@@ -2521,8 +2587,8 @@ router.get('/obtener/:id', authenticate, async (req, res) => {
         .map(({ role_in_comision, ...p }) => p),
       managers: includeGerentes
         ? participantes
-            .filter(p => p.role_in_comision === 'gerente')
-            .map(({ role_in_comision, ...p }) => p)
+          .filter(p => p.role_in_comision === 'gerente')
+          .map(({ role_in_comision, ...p }) => p)
         : undefined,
       director: includeDirector
         ? (participantes.find(p => p.role_in_comision === 'director') || null)
@@ -2558,15 +2624,15 @@ router.get('/obtener/:id', authenticate, async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Error en el servidor',
-      data:    null,
-      error:   error.message,
+      data: null,
+      error: error.message,
     });
   }
 });
 
 // DELETE /api/comisiones/eliminar/:id
 router.delete('/eliminar/:id', authenticate, async (req, res) => {
-  const db     = req.app.locals.mongoClient.db(DB_NAME);
+  const db = req.app.locals.mongoClient.db(DB_NAME);
   const userId = new ObjectId(req.user.id);
   const { id } = req.params;
 
@@ -2619,9 +2685,9 @@ router.delete('/eliminar/:id', authenticate, async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      data:    { comision_id: id },
+      data: { comision_id: id },
       message: 'Comisión eliminada correctamente',
-      error:   null,
+      error: null,
     });
 
   } catch (error) {
