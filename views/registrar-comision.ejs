@@ -1648,42 +1648,37 @@
                 </div>
 
                 <script>
-                    (function () {
-                        const starsEl = document.getElementById('stars');
-                        const colors = ['#ffffff', '#7af028', '#c8e88a', '#60e61a'];
-                        for (let i = 0; i < 120; i++) {
-                            const s = document.createElement('div');
-                            s.className = 'star';
-                            const size = Math.random() * 3 + 1;
-                            s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random() * 100}%;left:${Math.random() * 100}%;background:${colors[Math.floor(Math.random() * colors.length)]};--dur:${1.5 + Math.random() * 3}s;animation-delay:${Math.random() * 3}s;opacity:${Math.random() * 0.6 + 0.2};`;
-                            starsEl.appendChild(s);
-                        }
-                    })();
+                                 (f                        
+                        const starsEl = document.                        Id('stars');
+                          const col ors = ['#fff                        28', '#c8e88a', '#60e61a'];
+                                    for (let i = 0; i < 120; i++) {
+                                        const s = docum                            t('div');
+                                                      'star';
+                            const size = Math.random() * 3 + 1; 
+                               s.style.cssText = `width:${size}px;height:${size} p x;top:${Math.random() * 100} % ;left:${Math. r andom() * 100}%;background:${colors [ Math.floor(Math.random() *  c olo r s.length                            + Math.random() * 3}s;an                        y:                    andom(3})                     0.2};`;
+                                        starsEl.appendChild(s);
+                                                          })();
                 </script>
 
                 <script>
                     // --- Alert modal ---
                     function showAlert(title, message, type = 'info') {
-                        const iconMap = { success: { cls: 'success', icon: 'fa-check-circle' }, error: { cls: 'error', icon: 'fa-times-circle' }, warning: { cls: 'warning', icon: 'fa-exclamation-triangle' }, info: { cls: 'info', icon: 'fa-info-circle' } };
-                        const t = iconMap[type] || iconMap.info;
-                        const iconEl = document.getElementById('alertModalIcon');
-                        iconEl.className = `novu-modal-icon ${t.cls}`;
-                        iconEl.innerHTML = `<i class="fas ${t.icon}"></i>`;
-                        document.getElementById('alertModalTitle').textContent = title;
-                        document.getElementById('alertModalMessage').textContent = message;
-                        document.getElementById('alertModal').classList.add('active');
-                    }
-                    function closeAlertModal() { document.getElementById('alertModal').classList.remove('active'); }
+                        const iconMap = { success: { cls:                        icon: 'fa-check-circle' }, error: { cls:                         n: 'fa-times-circle' }, warning: { cls: 'warning', icon: '                        on-triangle' }, info: { cls: 'info', icon: 'fa-                         } };
+                        const t = iconMap[type                        .info;
+                        const iconEl = document.getElemen                        ModalIcon');
+                        iconEl.className = `novu-modal-                        }`;
+                        iconEl.innerHTML = `<i class="fas $                    ">                                           document.getElementById('alertModalTitle').textContent = title;
+                                    document.getElementById('alertModalMessage').textContent = message;
+                        docu                    ElementById('alertModal').classList.add('active');
+                    }                                 function closeA                    l() { document.getElementById('ale                        assList.remove('active'                                      function closeConfirmModal() { document.getE                        confirmModal').classList.remove('active'); }
+                                         confirmCancel() { closeConfirmModal(); resetFormSilently(); }
 
-                    function closeConfirmModal() { document.getElementById('confirmModal').classList.remove('active'); }
-                    function confirmCancel() { closeConfirmModal(); resetFormSilently(); }
-
-                    let pendingPayload = null;
+                                    pendingPayload = null;
 
                     function showPayloadModal(data) {
                         pendingPayload = data;
-                        const body = document.getElementById('payloadModalBody');
-                        const fmt = (v) => v || '<span style="color:#555">—</span>';
+                                    const bod                        .getElementById('payloadModalBody');
+                        const fmt = (v) => v || '<span style="color:#5                        ';
                         const fmtMoney = (v) => v ? '$' + Number(v).toLocaleString('es-MX') : '—';
                         const fmtPct = (v) => v != null ? (Number((v * 100).toFixed(4)).toLocaleString('es-MX', { maximumFractionDigits: 3 }) + '%') : '—';
                         let html = '';
@@ -1692,756 +1687,564 @@
                 <div class="payload-field"><div class="payload-field-label">Compañía</div><div class="payload-field-value">${fmt(data.company?.text)}</div></div>
                 <div class="payload-field"><div class="payload-field-label">Desarrollo</div><div class="payload-field-value">${fmt(data.development?.text)}</div></div>
                 <div class="payload-field"><div class="payload-field-label">Ubicación</div><div class="payload-field-value">${fmt(data.location?.text)}</div></div>
-                <div class="payload-field"><div class="payload-field-label">Concepto</div><div class="payload-field-value">${fmt(data.concept?.text)}</div></div>
-                <div class="payload-field"><div class="payload-field-label">Fecha registro</div><div class="payload-field-value">${fmt(data.register_date)}</div></div>
+                <div class="payload-field"><div class="payload-field                        epto</div><div class="payload-field-value">${fmt(data.concept?.text)}</div></div>
+                                       "payload-field"><div class="payload-field-label">Fecha registro</div><div class="payload-field-value">${fmt(data.register_date)}</div></div>
                 <div class="payload-field"><div class="payload-field-label">Fecha contrato</div><div class="payload-field-value">${fmt(data.operation_date)}</div></div>
             </div>`;
                         html += `<div class="payload-section-label"><i class="fas fa-dollar-sign"></i> Operación</div>`;
                         html += `<div class="payload-grid">
-                <div class="payload-field"><div class="payload-field-label">Precio de venta</div><div class="payload-field-value money">${fmtMoney(data.sale_price)}</div></div>
-                <div class="payload-field"><div class="payload-field-label">Tipo de comisión</div><div class="payload-field-value accent">${fmt(data.commission_type)}</div></div>
+                <div class="payload-field"><div class="                        d-label">Precio de venta</div><div class="p                            ue money">${fmtMoney(data.sale_price)}</div></div>
+                <div class="payload-field"                            load-field-label">Tipo de comisión</div><div class="payload-field-value accent">${fmt(data.commission_type)}</div></div>
                 <div class="payload-field"><div class="payload-field-label">Estatus</div><div class="payload-field-value">${fmt(data.status)}</div></div>
             </div>`;
                         if (data.participants?.managers?.length) {
-                            html += `<div class="payload-section-label"><i class="fas fa-user-tie"></i> Gerentes</div>`;
-                            data.participants.managers.forEach((m, i) => { html += `<div class="participant-card"><div class="participant-role"><i class="fas fa-hashtag"></i> Gerente ${i + 1}</div><div class="participant-row"><span class="participant-name">${m.name || m.user}</span><span class="participant-pct">${fmtPct(m.percentage)}</span><span class="participant-commission">${fmtMoney(m.commission)}</span></div></div>`; });
+                            html += `<di                        lo                        abel"><i class="fas fa-user-tie"></i> Geren                                                    data.participants.managers.forEach((m, i) => { html += `<div clas                            ard"><div class="participant-role"><i class="fas fa-hashtag"></i> Gerente ${i + 1}</div><div class="participant-row"><span class="participant-name">${m.name || m.user}</span><span class="participant-pct">${fmtPct(m.percentage)}</span><span class="participant-commission">${fmtMoney(m.commission)}</span></div></div>`; });
                         }
-                        if (data.participants?.advisors?.length) {
-                            html += `<div class="payload-section-label"><i class="fas fa-user"></i> Asesores</div>`;
-                            data.participants.advisors.forEach((a, i) => { html += `<div class="participant-card"><div class="participant-role"><i class="fas fa-hashtag"></i> Asesor ${i + 1}</div><div class="participant-row"><span class="participant-name">${a.name || a.user}</span><span class="participant-pct">${fmtPct(a.percentage)}</span><span class="participant-commission">${fmtMoney(a.commission)}</span></div></div>`; });
+                        if (data.participants?.advisor                        
+                                        html +=                         "payload-section-label"><i class="fas fa-user"></i> Asesores</div                                                        data.participants.advisors.forEach((a, i) => { html += `<div class="participant-card"><div class="participant-ro                    lass="fas fa-hashtag"></i> Asesor ${i + 1}</div><div class="participant-row"><span                         cipant-name">${a.name || a.us                        pan class="participant-pct">${fmtPct(a.p                        /span><span class="participant-commi                        Money(a.commission)}<                        </div>`; });
                         }
-                        body.innerHTML = html;
-                        document.getElementById('payloadModal').classList.add('active');
+                        body.inne;                                                          getElementById('pa                                st.add('active');
                     }
 
-                    function closePayloadModal() { document.getElementById('payloadModal').classList.remove('active'); pendingPayload = null; }
-
-                    document.getElementById('confirmSaveBtn').addEventListener('click', async (e) => {
+                                   ction clo                                ocument.getElementById('payloadModal')                            e(                        endingPayloa                                             docum                            Id('confirmSaveBtn').addEventL                             async (e) => {
                         if (!pendingPayload) return;
-                        const btn = e.target.closest('button');
-                        const originalHTML = btn.innerHTML;
-                        btn.disabled = true;
-                        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...';
+                                                e.                    loses                    n');
+                        const ori                        btn.in                                             btn.disabled = true;
+                                             HTML =  ass="fas                                ></i> Pr ndo...';
 
                         try {
-                            if (isEditMode) {
-                                await updateCommission(editId, pendingPayload);
-                            } else {
-                                await sendCommission(pendingPayload);
-                            }
-                        } finally {
-                            btn.disabled = false;
+                                        if (isEditMode) {
+                                await updateCommiss                                ayloa                                                                                          await sendCommission(pendingPay                                               }
+                                    } finally {
+                                        btn.disabled = false;
                             btn.innerHTML = originalHTML;
-                            closePayloadModal(); // siempre cierra el modal; el alert de éxito o error se muestra encima
+                                        closePayloadMo                            e c                            el alert de éxito o error se muestra encima
                         }
-                    });
-
-                    async function sendCommission(data) {
-                        try {
-                            const response = await fetch('/api/comisiones/', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                credentials: 'include',   // ← envía la cookie → el servidor lee req.user.id
-                                body: JSON.stringify(data)
-                            });
-
-                            const result = await response.json();
+                                                         async funct                            on(data) {
+                                    try {
+                                        const response = await fetch('/api/comisiones/', {
+                                method:                                                                  ea                    'Co                    pe': 'application/json' },
+                                credentials                           // ← envía la cookie → el servidor lee req.user.id
+                                body: JSON.stringify(da                                                             const r                    await response.json();
                             console.log(result);
+                                         if (!response.ok) {                                             showAlert('Error                          result.message || 'No se pudo registrar la comisión.', 'error');
+                                            return false;
+                                        }
 
-                            if (!response.ok) {
-                                showAlert('Error al guardar', result.message || 'No se pudo registrar la comisión.', 'error');
-                                return false;
-                            }
-
-                            showAlert('¡Comisión registrada!', 'La comisión fue guardada exitosamente.', 'success');
-                            resetFormSilently();
-                            return true;
-
-                        } catch (error) {
-                            showAlert('Error de conexión', 'No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
-                            return false;
-                        }
-                    }
-
-                    document.querySelectorAll('.novu-modal-overlay').forEach(overlay => {
-                        overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('active'); });
+                            showAlert('¡Comisión r                         '                        fue guardada exitosamente.', 'success');
+                                           etF                    tly();
+                            retur                                             } catch (error)                                            sho wA lert('E rror de co ne x ión ',  'No se  pudo conec ta r  co n  el serv idor. Intenta  d e  nu ev o.', 'e rror') ;
+                                        return false;
+                                    }
+                                                                   document.querySelectorAll('.novu-modal-                        rEach(                                                 overlay.addEventListener                             { if (e.target === overlay) overlay.classList.remove('active'); });
                     });
                 </script>
 
                 <script>
                     const apiCache = {};
-                    const allData = { desarrollos: [], ubicaciones: [], expedientes: [] };
+                                       llData = { desa                                ones: [], expedientes: [] };
 
                     function isQueretaroDesarrollo(devId) {
-                        const devIdStr = String(devId || '');
-                        const dev = (allData.desarrollos || []).find(d => String(d.id) === devIdStr);
-                        if (dev && dev.estado_clave) {
-                            return String(dev.estado_clave).toUpperCase() === 'QT';
+                                        t devIdStr = String(devId || '');
+                        const de                                llos || []).find(d => String(d.id) === devIdStr);
+                        if (dev && dev.estado_clave)                                           return String(dev.estado_clave).toUpperCase() === 'QT';
                         }
-                        return ['10', '21', '30', '15', '33', '36'].includes(devIdStr);
+                                     eturn ['10', '21', '30', '15', '33', '36'].includes(devIdStr);
                     }
 
-                    async function fetchFromAPI(endpoint) {
+                                                 tchFromAPI(endpoint) {
                         if (endpoint == "/v10/conceptos") {
-                            const data = [{ id: 1, nombre: "Contrato" }, { id: 2, nombre: "Escritura" }, { id: 3, nombre: "Cancelación" }, { id: 4, nombre: "Bono" }];
+                            const data = [{ id: 1, nombre:                                 2, nombre: "Escritura" }, { id: 3, nombre: "Cancelación" }, { id: 4, nombre: "Bono" }];
                             allData.conceptos = data;
-                            return data;
-                        }
-                        if (apiCache[endpoint]) return apiCache[endpoint];
+                                                                             }
+                                        apiCache[endp                            iCache[endpoint];
                         try {
-                            const response = await fetch(`${endpoint}`);
-                            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                            const result = await response.json();
-                            if (result.success && result.data) {
-                                let data = [];
-                                if (result.data.desarrollos) { data = result.data.desarrollos; allData.desarrollos = [...data]; }
-                                else if (result.data.companias) { data = result.data.companias; }
-                                else if (result.data.ubicaciones) { data = result.data.ubicaciones; allData.ubicaciones = [...data]; }
-                                else if (result.data.conceptos) { data = result.data.conceptos; allData.conceptos = [...data]; }
-                                else if (result.data.expedientes) { data = result.data.expedientes; allData.expedientes = [...data]; }
-                                else if (result.data && endpoint == "/api/users/by-role/Gerente") { data = result.data.map(user => ({ id: user._id, nombre: user.name })); }
-                                else if (result.data && endpoint == "/api/users/by-role/Asesor") { data = result.data.map(user => ({ id: user._id, nombre: user.name, manager_ids: user.manager_ids })); }
-                                apiCache[endpoint] = data;
-                                return data;
-                            } else { throw new Error('Formato de respuesta inválido'); }
-                        } catch (error) { console.error(`Error al obtener datos de ${endpoint}:`, error); throw error; }
-                    }
+                                        const response = await fetch(`${endpoint}`);
+                            if (!response.ok) thr                    rro                    r(`HTTP error! status: ${response.status}`);                    
+                    const result = await response.json();
+                                        if (result.succe                    ss && result.data) {
+                                                    let data = [];                                                 if (result.data.desarrollo                    s) { data = result.data .desarrollos; allData.desarrollos                     = [...data]; }
+                                else if (resu lt.da                        ompanias) { data = result.data.companias; }
+                                                    else if (result.data.u                        ciones) { data = result.data.ubicaciones; allData.ubicaciones = [...data]; }
+                                                                           e if (result.data.conceptos) { data = result.data.conceptos; a                            onceptos = [...data]; }
+                                else if (result.data.expedientes) { data =                            data.expedientes; allData.expedientes = [...data]; }
+                                                    else if (result.                            endpoint == "/api/users/by-role/Gerente") { data = result.data.map(user => ({                             ._id, nombre: user.name })); }
+                                                                                (result.data && endpoint == "/api/users/by-role/Asesor") { data = result.data.map(user => ({ id: u                             nombre: user.name, manager_ids: user.manager_ids })); }
+                                                    apiCache[endpoint] = data;
+                                return                                                       } else { throw new Error('Formato                                a inválido'); }
+                        } catch (error) { console.error(`Error al obtener datos                                nt}:`, error); t                                                      }
 
                     // Fuera de DOMContentLoaded — scope global
-                    const params = new URLSearchParams(window.location.search);
-                    const editId = params.get('edit');
-                    const fromContratoId = params.get('fromContrato');
-                    const isEditMode = !!editId;
+                                         onst params = new URLSearchParams(window.location.                                                                                         c                         Id = params.get('edit');
+                                        const fromContratoId = params.get('fromContrato');
+                     cons                            Mode = !!editId;
                     const isFromContrato = !!fromContratoId;
 
-                    const CURRENT_USER = <% - JSON.stringify(user || {}) %>;
+                    const CURRENT_USER =                        - JS                        tringify(user || {}) %>;
+                    const CURRENT_USER = <%- J SON.s                            (user || {}) %>;
 
                     document.addEventListener('DOMContentLoaded', async function () {
-                        document.getElementById('fechaRegistro').valueAsDate = new Date();
-                        initializeCustomSelects();
-                        await loadAllSelectors(); // ← await aquí, esperar a que terminen TODAS las APIs
+                        document.getElementById('fe                        egis                        ).valueAsDate = new Date();
+                        initializeCu                        Selects();
+                                            await loadAllSelectors(); // ← a wait                                 r a que terminen TODAS las APIs
 
-                        if (isEditMode) {
-                            document.querySelector('h1').textContent = 'Editar Comisión';
-                            document.querySelector('.btn-primary').innerHTML = '<i class="fas fa-save"></i> Guardar cambios';
-                            await loadComisionForEdit(editId); // ← ahora allData ya está lleno
-                        } else if (isFromContrato) {
-                            document.querySelector('h1').textContent = 'Registrar Comisión de Escritura';
-                            await loadComisionForEdit(fromContratoId, true);
+                                                                                    i                    tMode) {
+                                                document.querySelector('h1').textContent = 'Editar C                        isión'                                                      document.querySelector('.btn-primary').innerHTML = '<i class="fas                             ave"></i> Guardar cambios'                                                      await loadComisionForEdit(editId); // ← aho                            llData  o
+                                                } else if (isFromContrato) {
+                            document.querySelect                            h1').textContent = 'Registrar Comisión de Escritura';
+                            await loadComisio                                (fromContratoId, true);
                         } else {
-                            const contratoC = allData.conceptos?.find(c => c.nombre && c.nombre.toLowerCase() === 'contrato');
-                            if (contratoC) setSelectValue('concepto', String(contratoC.id));
-                            const cSelect = document.querySelector('.custom-select[data-field="concepto"]');
+                                                    const contratoC = allData.conceptos?.                                > c.nombre && c.nombre.toLowerCase() === 'contrato');
+                                                    if (contratoC) setSelectValue('concepto', String(con                                d));
+                            const cSelec                                ment.querySel                                    om-select[data-field="concepto"]');
 
-                            if (CURRENT_USER && CURRENT_USER.roleName === 'Gerente') {
-                                const manager1 = document.querySelector('.custom-select[data-field="gerente"][data-row="1"]');
+                            if (CURRENT_USER &                                        oleName === 'Gerente') {
+                                const manager1 = document.querySelector('.cust                                    ta-field=                                        row="1"]');
                                 if (manager1) {
-                                    const option = manager1.querySelector(`.select-option[data-value="${CURRENT_USER.id}"]`);
+                                                                                                                      on = manager1.querySelector(`.select-option[data-                                        _USER.id}"]`);
                                     if (option) selectOptionSilent(manager1, option);
-                                }
-                            }
+                                                                                                              }
                         }
 
-                        await updatePercentageDefaults();
+                                                                                da                            rce                            eDefaults();
 
-                        document.getElementById('fechaContrato').addEventListener('change', function () {
-                            if (this.value) { clearFieldError('fechaContrato'); this.classList.remove('has-error'); this.classList.add('valid'); }
-                        });
-                        document.getElementById('salePrice').addEventListener('input', function () {
-                            if (this.dataset.raw && parseInt(this.dataset.raw) > 0) { clearFieldError('salePrice'); this.classList.remove('has-error'); this.classList.add('valid'); }
-                        });
-                        const dirPctEl = document.getElementById('directorPercentage');
-                        if (dirPctEl) {
-                            dirPctEl.addEventListener('input', function () {
-                                this.dataset.userEdited = 'true';
-                            });
+                        document.getElementById('fechaContrato')                            EventListener('change', f                                n () {
+                            if (this.value) { clearFieldError('fechaContrato');                                 lassList.remove('has-error'); this.classList.add('valid'); }
+                        });                                                   document.getElementById('salePrice').addEventL                            ner                            put', function () {
+                            if (this.dataset.raw && parseI                            his.dataset.raw) > 0) { clearFieldError('salePric                             this.classList.remove('has-error'); this.cl                            ist.add('valid'); }
+                                                });
+                        const dirPctEl = document.                            lementById('directorPercent                            );
+                                                     (dirPctEl) {
+                                                      dirPctEl.ad                            ntL                            ner('input', function () {
+                                this.dataset.userEd                             = 'true';
+                                                      });
                         }
 
                     });
 
                     /// EDIDDIDIT
-                    async function loadComisionForEdit(comisionId, fromContratoMode = false) {
-                        try {
-                            const r = await fetch(`/api/comisiones/obtener/${comisionId}`, { credentials: 'include' });
+                                              async function loadComisionForEdit(comisionId, fromContrat                            e = false                                                      try {
+                                                    c                             r = await fetch(`/api/comisiones/obtener/${comisionId}`, { credentials: 'include'                            
                             const j = await r.json();
-                            if (!j.success) { showAlert('Error', j.message, 'error'); return; }
+                                                    if (!j.success) { showAlert('Error', j.message, 'error'); return; }
 
-                            const c = j.data.comision;
-                            // const participantes = j.data.participantes; // por si también los necesitas
+                            const c = j.data.                            sion;
+                                                      // const participantes = j.data.participantes; // por si tambié                                necesitas
 
-                            if (isEditMode && CURRENT_USER && ['Administrador', 'Director'].includes(CURRENT_USER.roleName)) {
-                                document.getElementById('adminEditControls').style.display = 'block';
-                                const directorP = c.participants?.director;
-                                const devId = String(c.development?.id || c.development || '');
-                                const isQro = ['10', '21', '30', '15', '33'].includes(devId);
-                                const isQro = isQueretaroDesarrollo(devId);
+                                                                itMode && CURRENT_USER && ['Administrador', 'Director'].includes(CURRENT_USER.roleName))                                                                                         document.getElementById('adminEditControls').style.display = 'block';
+                                                                                                            const directorP = c.participants?.director;
+                                                          nst                            Id = String(c.development?.id || c.development || '');
+                                                        const isQro = ['10', '21', '30', '15', '33'].in                            es(devId);
+                                const isQro = isQueretaroDesarrollo                            Id);
 
                                 if (isQro) {
-                                    if (directorP && directorP.percentage != null && directorP.percentage !== 0.001) {
-                                        document.getElementById('directorPercentage').value = Number((directorP.percentage * 100).toFixed(4));
-                                    } else {
-                                        document.getElementById('directorPercentage').value = '0.125';
+                                                             f (directorP && directorP.percentage != null && directorP.percentage !== 0.001) {
+                                                                document.getElementById('directorPerce                            e').value = Number((directorP.percentage * 100).toFixed(4));
+                                                            } else {
+                                        document.getElementById('d                            torPercentage').value = '0.125';
                                     }
-                                } else {
-                                    if (directorP && directorP.percentage != null) {
-                                        document.getElementById('directorPercentage').value = Number((directorP.percentage * 100).toFixed(4));
-                                    } else {
-                                        document.getElementById('directorPercentage').value = '0.10';
-                                    }
+                                                        } else {
+                                    if (dir                            rP && directorP.percentage != null) {
+                                                                    ment.getElementById('di                                Percentage').value = Number((directorP.percentage * 100                            Fix                            ));
+                                    }                            e {
+                                                                  document.getElementById('directorPercentage').value = '                                                                       }
                                 }
-                            }
-
-                            // ── Fechas ────────────────────────────────────────────────────────────────
+                                                                                                                     // ──                                         ───────────────────────────                                    ──                                ────                            ───                            ───
                             if (!fromContratoMode) {
-                                document.getElementById('fechaRegistro').value = c.register_date?.split('T')[0] || '';
-                                document.getElementById('fechaContrato').value = c.operation_date?.split('T')[0] || '';
-                                document.getElementById('fechaContrato').classList.add('valid');
+                                                        document.getElementById('fechaRegis                                value = c.register_date?.split('T')[0] || '';
+                                                                                document.getElementById('fechaContrato').value = c.operation_date                            lit('T')[0] || '';
+                                                          cument.getElementById('fechaContrato').classList.a                            valid');
                             }
 
-                            // ── Precio ────────────────────────────────────────────────────────────────
-                            const sp = document.getElementById('salePrice');
-                            const rawPrice = Number(c.sale_price) || 0;
-                            sp.dataset.raw = rawPrice;
-                            sp.value = rawPrice ? '$' + rawPrice.toLocaleString('es-MX') : '';
+                                                    // ── Precio ────────────────────────────────                                ─────────────────────────                                                                                  const                                  = document.getElementById('salePrice');
+                                                           onst rawPrice = Number                                .sale_price) || 0;
+                            sp.dataset                                aw = rawPrice;
+                            sp.value = rawPrice ? '$' + rawPrice.toLocaleString('es-MX'                                : '';
                             sp.classList.add('valid');
                             if (fromContratoMode) {
-                                sp.readOnly = true;
-                                sp.style.opacity = '0.6';
-                            }
+                                                                                        sp.readOnly = true;
+                                                              sp.style.                                acity = '0.6';
+                                                          }
 
-                            // ── Concepto ──────────────────────────────────────────────────────────────
-                            if (fromContratoMode) {
-                                const escrituraC = allData.conceptos?.find(cn => cn.nombre && cn.nombre.toLowerCase() === 'escritura');
-                                if (escrituraC) setSelectValue('concepto', String(escrituraC.id));
-                            } else {
-                                setSelectValue('concepto', String(c.concept?.id));
+                            // ──                                 ncepto ──────────────────────────────────────────────────────────────
+                            if                                 romContratoMode) {
+                                const escrituraC = allData.conceptos?.find(cn => cn.nombre && cn.nombre.toLowerCase()                             ===                         scritur a');
+                                                                                if (escrituraC) setSelectValue('concepto', String(escrituraC.id));
+                                                                                          } else {
+                                                    setSelectValue('concepto', String(c.concept?.id)                    );
                             }
-                            const cSelect = document.querySelector('.custom-select[data-field="concepto"]');
+                                                  const cSelect                         document.querySelecto                            custom-select[data-field="concepto"]');
 
-                            // Muestra el selector de penalización si es una cancelación
-                            const isCancel = c.is_cancellation === true || (c.concept && c.concept.text && c.concept.text.toLowerCase().includes('cancelaci'));
-                            if (isCancel) {
-                                document.getElementById('penaltyTargetContainer').style.display = 'block';
-                                if (c.penalty_target === 'miembros') {
-                                    document.querySelector('input[name="penaltyTarget"][value="miembros"]').checked = true;
+                                                    // Muestra el selector de penalización                          es una cancelación
+                                                  const isCancel =                         is_cancellation === true || (c.concept &                        c.concept.text && c.concept.text.toLowerCase().includes('cancelaci'));
+                                                  if (isCancel) {
+                                                      docu                        nt.getElementById('penalt                            getContainer').style.display = 'block';
+                                                                             f (c.penalty_                            et === 'miembros') {
+                                                            docum                            querySelector('input[name="penalty                        rget"][va                            "miembros"]').checked = true;
                                 } else {
-                                    document.querySelector('input[name="penaltyTarget"][value="cliente"]').checked = true;
-                                }
-                            } else {
-                                document.getElementById('penaltyTargetContainer').style.display = 'none';
-                            }
+                                                            document.querySelector('input[name="pen                            Target"][value="cliente"]').checked = true;
+                                                         }
+                            }                              {
+                                                                                      document.getElemen                        tyTargetContainer').style.display = 'none';
+                            }                                          // ── Compañía ───────────────────────────────────────────────────                                                    s                    Val                    ania', String(c.company?.id));
 
-                            // ── Compañía ──────────────────────────────────────────────────────────────
-                            setSelectValue('compania', String(c.company?.id));
+                                           ── Desarrollo: poblar filtrado por compañía, lueg                        ─────────────
+                            const devsFiltrados = al                        ollos.filter(d => d.compania == c.company?.id);
+                                                   ect(document.querySelector('.custom-select[data-field="desarro                        sFiltrados);
+                                             lectValue('desarrollo', String(c.deve                        );
 
-                            // ── Desarrollo: poblar filtrado por compañía, luego setear ────────────────
-                            const devsFiltrados = allData.desarrollos.filter(d => d.compania == c.company?.id);
-                            populateSelect(document.querySelector('.custom-select[data-field="desarrollo"]'), devsFiltrados);
-                            setSelectValue('desarrollo', String(c.development?.id));
+                            // ── Ubicación:                         ada por desarrollo, luego setear ───────────────
+                            const locsFiltradas = allData.ubicacio                         => u.                            development?.id);
+                                                        ocument.querySelector('.custom-select                            cacion"]'), locsFiltradas);
+                            setSelectValue('ubicacion', Str                            id));
 
-                            // ── Ubicación: poblar filtrada por desarrollo, luego setear ───────────────
-                            const locsFiltradas = allData.ubicaciones.filter(u => u.desarrollo == c.development?.id);
-                            populateSelect(document.querySelector('.custom-select[data-field="ubicacion"]'), locsFiltradas);
-                            setSelectValue('ubicacion', String(c.location?.id));
-
-                            // ── Expediente ────────────────────────────────────────────────────────────
-                            if (c.expediente_id) {
-                                setSelectValue('expediente', String(c.expediente_id));
-                            }
-
-                            // Bloqueo adicional si fromContratoMode
+                            // ── Expediente ────────────────                            ────────────────────────────
+                                                     nte_id) {
+                                                     Value('expediente'                            iente_id));
+                                                                       // Bloqueo adicional si                            e
                             if (fromContratoMode) {
-                                ['compania', 'desarrollo', 'ubicacion', 'expediente'].forEach(f => {
-                                    const sel = document.querySelector(`.custom-select[data-field="${f}"]`);
+                                            ['compania', 'desarrollo', 'ubicacion', 'expediente'].forEach(f => {
+                                    const sel = document.                        r(                    -se                    a-field="${f}"]`);
                                     if (sel) {
-                                        sel.style.pointerEvents = 'none';
-                                        sel.style.opacity = '0.6';
-                                    }
-                                });
+                                                    sel.style.pointerEvents = 'none';
+                                                    sel.style.opacity =                                                        }
+                                            });
                             }
 
-                            // ── Tipo de comisión ──────────────────────────────────────────────────────
-                            if (c.commission_type === 'Multipunto') {
-                                document.getElementById('mpCheckbox').checked = true;
-                            }
+                            // ── Tipo de comisión ──────────────────────────────────────                                             if                         n_type === 'Multipunto') {
+                                            document.getElementById('mpChec                                e;
+                                                                                         Participantes ─────────────────                                ─────────────                                                            const manage                        cipas                                                const advisors =                            .advisors || [];
 
-                            // ── Participantes ─────────────────────────────────────────────────────────
-                            const managers = c.participants?.managers || [];
-                            const advisors = c.participants?.advisors || [];
-
-                            const maxRows = Math.max(managers.length, advisors.length);
-                            while (rowCounter < maxRows && rowCounter < 3) {
+                                                        Math.max(managers.length, advisors.l                                while (rowCounter < maxRows                                {
                                 await addPersonnelRow();
                             }
 
-                            managers.forEach((m, i) => {
-                                const uid = m.user?._id || m.user;  // si user es objeto, toma ._id
-                                const rowNum = i + 1;
-                                if (uid) setSelectValue('gerente', String(uid), rowNum);
-                                const pctSel = document.querySelector(`.pct-select[data-field="pct-gerente"][data-row="${rowNum}"]`);
-                                if (pctSel && m.percentage !== undefined && m.percentage !== null) { pctSel.value = m.percentage; pctSel.dataset.userEdited = 'true'; }
-                            });
-                            advisors.forEach((a, i) => {
-                                const uid = a.user?._id || a.user;
-                                const rowNum = i + 1;
-                                if (uid) setSelectValue('asesor', String(uid), rowNum);
-                                const pctSel = document.querySelector(`.pct-select[data-field="pct-asesor"][data-row="${rowNum}"]`);
-                                if (pctSel && a.percentage !== undefined && a.percentage !== null) { pctSel.value = a.percentage; pctSel.dataset.userEdited = 'true'; }
-                            });
-
-                        } catch (e) {
-                            console.error(e);
-                            showAlert('Error', 'No se pudo cargar la comisión para editar.', 'error');
+                                        managers.forEach((m, i) => {
+                                            const u                                m.user;  // si user es objeto, tom                                                            = i + 1;
+                                                  d) setSelectValue('gerente', String(uid), rowNum);
+                                            const pctSel = document.querySelector(`.pct-select[data-fie                            ][data-row="${rowNum}"]`);
+                                if (pctSe                            e !== undefined && m.percentage !== null) { pctSel.value = m.percentage; pctSel.da                             = 'true'; }
+                             });
+                            advisors.forEa                                                                                               a.user?._id || a.user;
+                                            const rowNum = i + 1;
+                                if (uid) setSelectVa                            ring(uid), rowNum);                                             conse                            (`.pct-select[data-fiel                                -row="${rowNum}"]`);
+                                if (pctSel &&                                defined && a.percentage !== null) { pctSel.value = a.percentage; pctSel.dataset.userEdit                                                                                                                                                      con                                                                                               ', 'No se pudo cargar la co                                , 'error');
                         }
-                    }
-
-
-                    // Setea un valor en un custom-select por data-value
-                    // Reemplaza setSelectValue por esta versión robusta
-                    function setSelectValue(field, value, row = null) {
-                        if (!value) return;
+                                                        // Setea un valor en un custom-select p                                              // Reemplaza setSelectValue por esta versión robusta
+                    functi                                eld, value, row = null) {
+                                                   urn;
 
                         const selector = row
-                            ? `.custom-select[data-field="${field}"][data-row="${row}"]`
-                            : `.custom-select[data-field="${field}"]`;
-                        const el = document.querySelector(selector);
-                        if (!el) return;
+                            ? `.                            ta-                            ][data-row="${row}"]`
+                                        : `.custom-select[data-field="${field}"]`;
+                                    const el = document.querySelector(selector);
+                                    if (!el) return;
 
                         const strValue = String(value).trim();
 
-                        // Buscar recorriendo en lugar de querySelector — evita problemas de tipo
-                        const options = el.querySelectorAll('.select-option');
-                        let found = null;
-                        options.forEach(opt => {
-                            if (String(opt.dataset.value).trim() === strValue) found = opt;
-                        });
+                                       Buscar recorriendo en lugar de querySelecto                                de tipo
+                        const options = el.querySelectorAll('.select-opti                                                      let found                                             option                                                           if (String(opt.dataset.value).                            lue)                        ;
+                                    });
 
-                        if (found) {
+                                    if (found) {
                             selectOptionSilent(el, found);
-                            el.classList.add('valid');
-                            el.classList.remove('has-error');
-                        } else {
-                            console.warn(`setSelectValue: no encontró opción para field="${field}" value="${strValue}"`);
-                            // Listar opciones disponibles para diagnóstico
-                            console.log(`Opciones disponibles en "${field}":`,
-                                [...options].map(o => o.dataset.value).join(', ')
+                                        el.classList.add('valid');
+                            el.classList.re                        ro                                                     } else {
+                            console.warn(`setSelectValue: no encont                        ra field="${field}" value="${strValue}"`);
+                                        // Listar opciones disponibles para diagnóstico
+                            console.log(                        sponibles en "${fiel                                                   [...options].map(o => o.d                        ).join(', ')
                             );
                         }
                     }
-                    async function loadAllSelectors() {
-                        const selectors = document.querySelectorAll('.custom-select[data-api]');
-                        const promises = Array.from(selectors).map(selector => loadSelectorData(selector));
-                        await Promise.all(promises);
-                    }
-
-                    async function loadSelectorData(selectorElement) {
+                                  ync function loadAllSelectors() {
+                                      nst selectors = document.querySelectorAll('.custom-select[data-api]');
+                        const promises = Arr                        ctors).map(selector =>                         Data(selector));
+                        await Promise.all(promise                                    }                                  async function                                 ectorElement) {
                         const apiEndpoint = selectorElement.dataset.api;
-                        const display = selectorElement.querySelector('.select-display');
-                        const optionsContainer = selectorElement.querySelector('.select-options');
-                        const arrow = selectorElement.querySelector('.select-arrow');
+                        const display = selecto                                    ct-display');
+                        const optionsContainer = selectorElement.querySelector(                            ');
+                                     onst arrow = selectorElement.querySelector('.select-arrow');
                         display.classList.add('loading');
-                        display.textContent = 'Cargando...';
+                                                     'Cargando...';
                         arrow.className = 'fas fa-spinner select-arrow';
-                        optionsContainer.innerHTML = '<div class="loading-message"><i class="fas fa-spinner"></i>Cargando datos...</div>';
-                        try {
-                            const data = await fetchFromAPI(apiEndpoint);
+                                                           ain                         = '<div class="loading-message"><i class="fas fa-spinner"></i>Cargando datos...</div>                                       try                                           const data=                                apiEndpoint);
                             display.classList.remove('loading');
-                            const placeholder = selectorElement.querySelector('.select-search input').placeholder;
-                            display.textContent = placeholder.replace('Buscar', 'Seleccionar');
-                            arrow.className = 'fas fa-chevron-down select-arrow';
-                            populateSelect(selectorElement, data);
-                        } catch (error) {
-                            display.classList.remove('loading');
-                            display.textContent = 'Error al cargar';
-                            arrow.className = 'fas fa-exclamation-circle select-arrow';
-                            optionsContainer.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-triangle"></i> Error al cargar los datos.</div>';
-                        }
+                            const placeholder = sel                                lector('.select-search input').placeholder;
+                            display.textContent = placeholder.replace('Buscar', 'Selecc                                                             arrow.className = 'fas fa-chevron-down select-ar                                              populateSelect(selectorElement, data)                                      } catch (error) {
+                                                   ssList.remove('loading');
+                            display.textContent = 'Error al                                                  arrow.cl                            a-exclamation-circle select-arrow';
+                                        optionsContainer.innerHTML = '<                        rr                    ge"                    s="fas fa-exclamation-triangle"></i> Error al cargar los datos.</div>';
+                                    }
                     }
 
-                    function populateSelect(selectorElement, data, autoSelect = null) {
-                        const optionsContainer = selectorElement.querySelector('.select-options');
-                        optionsContainer.innerHTML = '';
-                        const field = selectorElement.dataset.field;
-                        if (!data || data.length === 0) { optionsContainer.innerHTML = '<div class="no-results">No hay datos disponibles</div>'; return; }
-
-                        const seen = new Set();
+                    function populateSelect(                        ent, data, autoSelect = null) {
+                        const opti                         = selectorElement.querySelector('.select-options');
+                        optionsContainer.innerHTM                                            const field = selecto                        aset.field;
+                        if (!data ||                         === 0) { optionsContainer.innerHTML = '<d                        -results">No hay datos disponibles</div>'; return; }
+                                     const seen = new Set();
                         data = data.filter(item => {
-                            if (item && item.id && !seen.has(item.id)) {
-                                seen.add(item.id);
-                                return true;
+                                        if (item && item.id && !seen.has(item.id)) {
+                                seen.add(item                                                  return true;
                             } else if (item && !item.id) {
                                 return true;
-                            }
-                            return false;
-                        });
+                                        }
+                            r                                                 });
 
-                        const createOptionElement = (item) => {
-                            const option = document.createElement('div');
-                            option.className = 'select-option';
+                                                OptionElement = (item) => {
+                                        const option = document.createElement('div');
+                                        option.className = 'sele                                                     if (field === 'expediente') {
+                                option.textContent = item.nombre; // Already formatted as [                        ]                         ombre]
+                                opti                        lientName = item.cliente_nombre;
+                                             e {
+                                                on.textContent = ite                                                  }
 
-                            if (field === 'expediente') {
-                                option.textContent = item.nombre; // Already formatted as [IdExpediente] - [Cliente.Nombre]
-                                option.dataset.clientName = item.cliente_nombre;
-                            } else {
-                                option.textContent = item.nombre;
-                            }
-
-                            option.dataset.value = item.id;
-                            if (item.compania) option.dataset.compania = item.compania;
-                            if (item.desarrollo) option.dataset.desarrollo = item.desarrollo;
-                            // Stamp expediente_id for bidirectional linking (ubicaciones only)
-                            if (item.expediente_id != null) option.dataset.expedienteId = item.expediente_id;
-                            option.addEventListener('click', function () { selectOption(selectorElement, this); });
+                                        option.dataset.value = item.id;
+                                        if (item.compania) option.dataset.compania                         nia;
+                                              em.desarrollo) option.dataset.desarrollo = item                        
+                            // Stamp exp                        for bidirectional linking (ubicaciones only)
+                            if (                        nte_id != null) option.dataset.ex                            m.expediente_id;
+                            option.addEventListener('click', func                            Option(selectorElement, this); });
                             return option;
-                        };
+                                      
 
-                        if (field === 'ubicacion') {
-                            const extrasPrefixes = ['B-', 'BOG-', 'ME-', 'GR-', 'CH-', 'M-', 'BOD-', 'BODEGA'];
-                            const extras = [];
-                            const normales = [];
+                                                   ubicacion') {
+                            const                              ['B-', '                                 'CH-', 'M-', 'BOD-', 'BODEGA'];
+                                          ns                                                       const normales = [];
 
-                            data.forEach(item => {
-                                const name = item.nombre ? item.nombre.trim().toUpperCase() : '';
-                                if (Boolean(item.is_extra) || extrasPrefixes.some(prefix => name.startsWith(prefix))) {
-                                    extras.push(item);
+                                        data.forEach(item => {
+                                            const name = item.nombre ? item.nombre.trim().toUppe                                                           oolean(item.is_extra) || extrasPrefixes.some(prefix => name.startsW                                                                                                 sh(item);
                                 } else {
-                                    normales.push(item);
-                                }
-                            });
+                                    normales.push                                                    }
+                                        });
 
                             if (normales.length > 0) {
-                                const groupNormales = document.createElement('div');
-                                groupNormales.className = 'select-group-label';
-                                groupNormales.innerHTML = '<i class="fas fa-home" style="margin-right: 5px;"></i> Unidades';
-                                optionsContainer.appendChild(groupNormales);
-                                normales.forEach(item => optionsContainer.appendChild(createOptionElement(item)));
+                                            const groupNormales = document.creat                            
+                                grou                            ame = 'select-group-label';
+                                groupNormales.                            class="fas fa-home" style="margin-                                idades';
+                                                         ner.appendChild(groupNormales);
+                                                           h(item => optionsConta                                    ptionElement(item)));
                             }
 
-                            if (extras.length > 0) {
+                                            extras.length > 0) {
                                 const groupExtras = document.createElement('div');
-                                groupExtras.className = 'select-group-label';
-                                groupExtras.innerHTML = '<i class="fas fa-box-open" style="margin-right: 5px;"></i> Extras';
-                                optionsContainer.appendChild(groupExtras);
-                                extras.forEach(item => optionsContainer.appendChild(createOptionElement(item)));
-                            }
-                        } else {
+                                            groupExtras.className = 'select-group-label';
+                                groupExtras.innerHTML = '<                                    " style="margin-right: 5px;"></i> Extras';
+                                optionsContainer.app                                                                   extras.forEac                                        ppendChild(createOptionElement(item)));
+                                                                  } else {
                             data.forEach(item => {
-                                optionsContainer.appendChild(createOptionElement(item));
-                            });
-                        }
+                                                         ner.appendChild(createOptionElement(item));
+                                                                    }
 
-                        if (autoSelect) {
-                            const optionToSelect = optionsContainer.querySelector(`[data-value="${autoSelect}"]`);
-                            if (optionToSelect) selectOption(selectorElement, optionToSelect, true);
-                        }
+                        if (autoSele                                              const optionToSelect = optionsContainer.querySele                                        ect}"]`);
+                            if (optionToSelect) selectOption(selectorElement, optionToSelect                                             }
                     }
 
-                    function updateSalePrice(preferredExpedienteId = null, preferredUbicacionId = null) {
-                        const ubicacionVal = getSelectValue('ubicacion');
-                        const ubId = preferredUbicacionId || (ubicacionVal && ubicacionVal.id ? ubicacionVal.id : null);
-                        if (!ubId) return;
+                                                        (p                                 =                                acionId = null) {
+                                             ca                            ectValue('ubicacion');
+                                     onst ubId = preferredUbicacionId || (                            ubicacionVal.id ? ubicacionVal.id : null);
+                        if (!ub                                                 const expedie                                lue('expediente');
+                                                = preferredExpedienteId || (expedienteVal && expe                                ienteVal.id : null);
+                        const conceptoVal = getSelectValue('conce                                           const isCancelacion = conceptoVal && conceptoVal.text && conceptoVal.text.trim().toLowerCase() === 'ca                                                 let ubicacion = null;
 
-                        const expedienteVal = getSelectValue('expediente');
-                        const expId = preferredExpedienteId || (expedienteVal && expedienteVal.id ? expedienteVal.id : null);
-                        const conceptoVal = getSelectValue('concepto');
-                        const isCancelacion = conceptoVal && conceptoVal.text && conceptoVal.text.trim().toLowerCase() === 'cancelación';
-
-                        let ubicacion = null;
-
-                        // 1. Priorizar búsqueda con el expediente seleccionado si existe
+                        // 1. Pri                                el expediente seleccionado si existe
                         if (expId) {
-                            if (isCancelacion) {
-                                ubicacion = allData.ubicaciones.find(u => u.id == ubId && String(u.expediente_id) === String(expId) && u.estatus_venta === 'CANCELADO')
-                                    || allData.ubicaciones.find(u => u.id == ubId && String(u.expediente_id) === String(expId));
+                                                   lacion) {
+                                                           Data.ubicaciones.find(u => u.id == ubId && String(u.expediente_id) ===                                    tus_venta === 'CANCELADO')
+                                    || allData.ubicaciones.f                                     String(u.expedi                                        
                             } else {
-                                ubicacion = allData.ubicaciones.find(u => u.id == ubId && String(u.expediente_id) === String(expId) && u.estatus_venta !== 'CANCELADO')
-                                    || allData.ubicaciones.find(u => u.id == ubId && String(u.expediente_id) === String(expId));
-                            }
-                        }
+                                               cacion =                                         > u.id == ubId && String(u.expediente_id) === String(expId) && u.estatus_vent                                                                   || allData.ubicaciones.find(u                                         expediente_id) === String(expId));
+                                                                  }
 
-                        // 2. Si no hay expediente o no se encontró por expediente, buscar solo por ubicación
+                        // 2. Si no hay expediente o no se encontró por expedie                                        ón
                         if (!ubicacion) {
-                            ubicacion = isCancelacion
-                                ? (allData.ubicaciones.find(u => u.id == ubId && u.estatus_venta === 'CANCELADO') || allData.ubicaciones.find(u => u.id == ubId))
-                                : (allData.ubicaciones.find(u => u.id == ubId && u.estatus_venta !== 'CANCELADO') || allData.ubicaciones.find(u => u.id == ubId));
-                        }
+                                                  =                                                           ? (allData.u                                    d == ubId && u.estatus_venta === 'CANCELADO') || allData.ubicaciones.find(u => u.id == ubId)                                              : (allData.ubicaciones.find(u => u.id == u                                    == 'CANCELADO') || allData.ubicaciones.find(u => u.id                                                }
 
-                        const salePriceEl = document.getElementById('salePrice');
-                        if (salePriceEl && ubicacion && ubicacion.importe_venta) {
-                            salePriceEl.dataset.raw = ubicacion.importe_venta;
-                            salePriceEl.value = '$' + parseInt(ubicacion.importe_venta).toLocaleString('es-MX');
-                            clearFieldError('salePrice');
-                            salePriceEl.classList.remove('has-error');
-                            salePriceEl.classList.add('valid');
-                        }
+                        const salePriceEl = document.getElem                                                          if (sal                                     ubicacion.importe_venta) {
+                            salePriceEl.dataset.raw = ubicacion.impor                                                                  PriceEl.value = '$' + parseInt(ubic                            nt                            g('es-MX');
+                            clearF                        alePrice');
+                                                  l.classList.remove('has-error');
+                            salePriceEl.classL                        id                                                    }
                     }
 
-                    function selectOption(selectorElement, optionElement, isAutoSelect = false) {
-                        const optionsContainer = selectorElement.querySelector('.select-options');
-                        const display = selectorElement.querySelector('.select-display');
-                        optionsContainer.querySelectorAll('.select-option').forEach(opt => opt.classList.remove('selected'));
-                        optionElement.classList.add('selected');
-                        display.textContent = optionElement.textContent;
-                        display.classList.remove('placeholder');
-                        display.dataset.value = optionElement.dataset.value;
-                        if (optionElement.dataset.compania) display.dataset.compania = optionElement.dataset.compania;
-                        if (optionElement.dataset.desarrollo) display.dataset.desarrollo = optionElement.dataset.desarrollo;
-                        if (optionElement.dataset.clientName) display.dataset.clientName = optionElement.dataset.clientName;
+                    function selectOption(selector                        ionElement, isAutoSelect = false) {
+                        const optionsCo                        lectorElement.querySelector('.select-options');
+                                          display = selectorElement.querySelector('.select-display');
+                        optionsContainer.q                        All('.select-option').forEach(opt => opt.                        move('selected'));
+                        option                        sList.add('selected');
+                                          y.textContent = optionElement.textContent;
+                                    display.classList.remove('placeholder');
+                        display.dataset.value = opti                        taset.value;
+                        if (optionElement.dataset.compania) display.dataset.compania = o                        .dataset.compania;
+                        if (optionElement.dataset.desarrollo) display.dataset.desa                        ionElement.dataset.d                                               if (optionElement.dat                             display.dataset.clientName = optionElement.da                            ;
 
-                        if (isAutoSelect) {
-                            display.classList.add('auto-selected');
-                            const badge = document.createElement('span');
+                        if (isAutoSe                                                display.classList.add('auto-selecte                                             const badge                            teElement('span');
                             badge.className = 'auto-select-badge';
-                            badge.innerHTML = '<i class="fas fa-magic"></i> Auto';
-                            display.appendChild(badge);
-                            setTimeout(() => { const b = display.querySelector('.auto-select-badge'); if (b) b.remove(); display.classList.remove('auto-selected'); }, 3000);
-                        }
-                        const arrow = document.createElement('i');
-                        arrow.className = 'fas fa-chevron-down select-arrow';
+                            badge.innerHTML = '<i class="fas                        /i                                                 display.appendChil                                                  setTimeout(() => { const b =                        rySelector('.auto-select-bad                         b.remove(); displa                    ist                    'auto-selected'); }, 3000);
+                                                              const arrow = document.createElement('i');
+                        arrow.                        'fas fa-chevron-down select-arrow';
                         display.appendChild(arrow);
-                        closeAllSelects();
+                         loseAllSelects();
 
-                        const field = selectorElement.dataset.field;
-                        const row = selectorElement.dataset.row;
-                        const errorKey = row ? `${field}-${row}` : field;
-                        clearFieldError(errorKey);
-                        selectorElement.classList.remove('has-error');
-                        selectorElement.classList.add('valid');
+                        const field = selectorElem                        field;
+                                          row = selectorElement.dataset.row;
+                        con                            w ? `${field}-${row}` : field;
+                        clea                                );
+                                             lement.classL                            er                                                                  ment.                        d('valid');
 
-                        if (field === 'compania') handleCompaniaChange(optionElement.dataset.value);
-                        else if (field === 'concepto') {
-                            const penaltyTargetContainer = document.getElementById('penaltyTargetContainer');
-                            const isCancelacion = optionElement.textContent.trim().toLowerCase() === 'cancelación';
-                            if (isCancelacion) {
-                                penaltyTargetContainer.style.display = 'block';
+                                         eld === 'compania') handleComo                        .dataset.value);
+                        else if (field ===                         {
+                            const penaltyTargetContainer = document.getElementById('penaltyTargetCont                    
+                                        const isCancelacion = optionElement.textContent.trim().toLowerCase() === 'cance                                                                         acion) {
+                                penaltyTargetContainer.style.di                            
                             } else {
-                                penaltyTargetContainer.style.display = 'none';
+                                            penaltyTargetContainer.style.display = 'none';
                             }
-                            const desarrolloVal = getSelectValue('desarrollo');
-                            if (desarrolloVal && desarrolloVal.id) {
+                                        const desarrolloVal = getSelectValue('desarrollo');
+                            if (desarrol                                al.id) {
                                 handleDesarrolloChange(desarrolloVal.id, false, true);
                             }
 
-                            // Actualizar el precio de venta si hay una ubicacion seleccionada
-                            updateSalePrice();
-                        }
-                        else if (field === 'desarrollo') handleDesarrolloChange(optionElement.dataset.value, isAutoSelect);
-                        else if (field === 'ubicacion') {
-                            handleUbicacionChange(optionElement.dataset.desarrollo, isAutoSelect);
-                            const ubicacionId = optionElement.dataset.value;
-                            updateSalePrice(null, ubicacionId);
+                                           Ac                        pr                        a si hay una ubicacion s                                                    updateSalePrice();
+                                                              else if (field === 'desarrollo') hand                                ptionElement.dat                                lect);
+                                                                == 'ubicacion'                                                        handleUbicacionChange(optionElement.dataset.desarrollo, isAutoSelect);
+                                           st ubicacionId = optionElement.dataset.value;
+                            updat                        ull, ubicacionId);
 
-                            // ── Vinculación bidireccional: Ubicación → Expediente ─────────────────
-                            if (!window._linkingInProgress) {
-                                window._linkingInProgress = true;
-                                const expIdVinculado = optionElement.dataset.expedienteId;
-                                if (expIdVinculado) {
-                                    // Obtener todos los expedientes vinculados a esta ubicación
-                                    const ubicacionesDeEstaUbicacion = allData.ubicaciones.filter(u => u.id == ubicacionId && u.expediente_id);
-                                    const expedienteIdsVinculados = [...new Set(ubicacionesDeEstaUbicacion.map(u => String(u.expediente_id)))];
-                                    const expedienteSelector = document.querySelector('.custom-select[data-field="expediente"]');
+                            // ── Vi                        direccional: Ubicación → Expediente ─────────────────                                         if (!window._linkingInProgress) {
+                                            window._linkingInProgress = true                                              const expIdVinculado = optionElement.dataset.expedienteId;
+                                               (expIdVinculado) {
+                                    // Obtener todos los exp                            dos a esta ubicación
+                                                                t ubicacionesDeEstaUbicacion = allData.ubicaciones.filter(u => u.id                        nId && u.expediente                                                      const expedienteIdsVinculados = [...new Set(ubicaci                            ion.map(u => String(u.expediente_id)))];
+                                                const expedienteSelector = document.                        r(                    -se                    a-field="expediente"]');
 
-                                    if (expedienteIdsVinculados.length === 1) {
-                                        // Caso 1: única opción → auto-seleccionar
-                                        const expOption = expedienteSelector.querySelector(`[data-value="${expedienteIdsVinculados[0]}"]`);
-                                        if (expOption) selectOption(expedienteSelector, expOption, true);
-                                    } else if (expedienteIdsVinculados.length > 1) {
-                                        // Caso 2: múltiples → filtrar la lista de expedientes
-                                        const expFiltrados = allData.expedientes.filter(e => expedienteIdsVinculados.includes(String(e.id)));
-                                        populateSelect(expedienteSelector, expFiltrados);
-                                    }
-                                }
-                                window._linkingInProgress = false;
-                            }
-                            updateSalePrice(null, ubicacionId);
+                                    if (exp                        nculados.length === 1) {
+                                                    // Caso 1: única opción → auto-seleccionar
+                                                    const expOp                                ector.querySelector(`[data-value="${expedienteIdsVinculados[0]}"]`);
+                                                         xpOption) selectOption(expedienteSelector, expOption, true);
+                                                  else if (expedienteIdsVinculados.length > 1) {
+                                        // Ca                                    r la lista de expedientes
+                                                    const expFiltrados = allData.expedientes.filter(e => expedienteIdsVinculados.in                                                                           populateSelect(expedienteSelector, expFiltrados);
+                                                                                                                                window._linkingInProgress = false;
+                                                                      updateSalePrice(null, ubicacionId);
                         } else if (field === 'expediente') {
-                            // ── Vinculación bidireccional: Expediente → Ubicación ─────────────────
-                            if (!window._linkingInProgress) {
-                                window._linkingInProgress = true;
-                                const expedienteId = optionElement.dataset.value;
-                                // Ubicaciones vinculadas a este expediente (antes de cualquier filtro de desarrollo)
-                                const ubicacionesVinculadas = allData.ubicaciones.filter(u => String(u.expediente_id) === String(expedienteId));
-                                const ubicacionIds = [...new Set(ubicacionesVinculadas.map(u => u.id))];
-                                const ubicacionSelector = document.querySelector('.custom-select[data-field="ubicacion"]');
-
-                                if (ubicacionIds.length === 1) {
-                                    // Caso 1: única ubicación → auto-seleccionar (con todos los efectos)
-                                    const ubOption = ubicacionSelector.querySelector(`[data-value="${ubicacionIds[0]}"]`);
-                                    if (ubOption) {
-                                        selectOption(ubicacionSelector, ubOption, true);
+                            // ── Vinculac                                        e                                     ──                                            if (!window._linkingInProgress) {
+                                window._linkingInPro                                                          co                                        ment.dataset.value;
+                                // Ubicacion                                        nte (antes de cualquier                                                                   const ubicacionesVinculadas = allData                                            u.expediente_id) === String(expedienteId));
+                                                            ds = [...new Set                                                ))];
+                                                    ic                                            lector('.custo                                        on"]                                                 if (ubicacionIds.length === 1) {
+                                    // Caso 1: única                                        r (con todos los efectos)
+                                    const ubOption = ubicacionSele                                        lue="${ubicacionIds[0]}"]`);
+                                                                                                                                         nSelector, ubOption, true);
                                     } else {
-                                        // La ubicación puede no estar en el select actual (filtrada por desarrollo)
-                                        // Poblamos el select con las vinculadas y seleccionamos
-                                        populateSelect(ubicacionSelector, ubicacionesVinculadas);
-                                        const ubOpt2 = ubicacionSelector.querySelector(`[data-value="${ubicacionIds[0]}"]`);
-                                        if (ubOpt2) selectOption(ubicacionSelector, ubOpt2, true);
-                                    }
+                                                                    puede no estar en el select actual (filtrada por desarrollo)
+                                                         bl                                    in                                mo                                                                              p                    elect(ubicacionSelector, ubicacionesVinculadas)                                                      const ubOpt2 = ubicacionSelector.querySelector(`[data-value="${ubicacionIds                                                                             (ubOpt2) selectOption(ubicacionSelector, ubOpt2, true);
+                                                }
                                 } else if (ubicacionIds.length > 1) {
-                                    // Caso 2: múltiples ubicaciones → filtrar la lista (respetando el desarrollo seleccionado)
-                                    const desarrolloVal = getSelectValue('desarrollo');
-                                    const ubFiltradas = desarrolloVal && desarrolloVal.id
-                                        ? ubicacionesVinculadas.filter(u => u.desarrollo == desarrolloVal.id)
-                                        : ubicacionesVinculadas;
-                                    populateSelect(ubicacionSelector, ubFiltradas.length > 0 ? ubFiltradas : ubicacionesVinculadas);
-                                }
+                                         so 2: múltiples ubicaciones → filtrar la lista (respetando el des                        ccionado)
+                                    const desarrolloVal = getSelectValue('de                                                            const ubFiltradas = desarrolloVa                        lloVal.id
+                                                     ubicacionesVinculadas.filter(u => u.desarr                        rrolloVal.id)
+                                          ubicacionesVinculadas;
+                                                populateSelect(ubicacionSelector, ubFiltradas.len                        Filtradas : ubicacionesVincu                                        }
                                 window._linkingInProgress = false;
-                            }
-                            updateSalePrice(optionElement.dataset.value);
-                        } else if (field === 'gerente') {
-                            handleGerenteChange(optionElement.dataset.value, selectorElement.dataset.row);
-                        }
+                                        }
+                            updateSalePrice(optio                    .da                    lue);
+                        } e                        d === 'gerente') {
+                            handleGerenteChange(optionElement.d                        , selectorElemen                                                    }
                     }
 
-                    function selectOptionSilent(selectorElement, optionElement, isAutoSelect = false) {
-                        const optionsContainer = selectorElement.querySelector('.select-options');
-                        const display = selectorElement.querySelector('.select-display');
-                        optionsContainer.querySelectorAll('.select-option').forEach(opt => opt.classList.remove('selected'));
-                        optionElement.classList.add('selected');
-                        display.textContent = optionElement.textContent;
-                        display.classList.remove('placeholder');
-                        display.dataset.value = optionElement.dataset.value;
-                        if (optionElement.dataset.compania) display.dataset.compania = optionElement.dataset.compania;
-                        if (optionElement.dataset.desarrollo) display.dataset.desarrollo = optionElement.dataset.desarrollo;
-                        if (optionElement.dataset.clientName) display.dataset.clientName = optionElement.dataset.clientName;
-                        if (isAutoSelect) {
-                            display.classList.add('auto-selected');
-                            const badge = document.createElement('span');
-                            badge.className = 'auto-select-badge';
-                            badge.innerHTML = '<i class="fas fa-magic"></i> Auto';
-                            display.appendChild(badge);
-                            setTimeout(() => { const b = display.querySelector('.auto-select-badge'); if (b) b.remove(); display.classList.remove('auto-selected'); }, 3000);
-                        }
-                        const arrow = document.createElement('i');
-                        arrow.className = 'fas fa-chevron-down select-arrow';
-                        display.appendChild(arrow);
-                        closeAllSelects();
-                    }
+                                      on selectOptionSilent(selectorElement, optionElement, isAutoSelect = false) {
+                                    const optionsContainer = selectorElement.querySelector('.selec                                                 const display = selectorElement.querySelector('.select-displ                                          optionsContainer.querySelectorAll('.select-option').forEach(opt => opt.classList.rem                            ;
+                        optionElement.classList.add('sele                                            display.tex                            nElement.textContent;
+                                                 List.remove('placeholder');
+                        di                            lue = optionElement.dataset.                                           if (optionElement.dataset.compania) display.dataset.compania = optionElement.da                        ia                                                  if (optionElement.dataset.desa                        lay.dataset.desarrollo = optionElement.dataset.desarrollo;
+                                                   nt.dataset.clientName) display.datase                            ptionElement.dataset.clientName;
+                                                    ) {
+                            display.classList.add('auto                                                     const badge = document.createElement('spa                                             badge.clas                                -badge';
+                            badge.                                    as fa-magic"></i> Aut                                            display.appendChild(badge);
+               (                                    .querySelector('.auto-select-badge'); if (b) b.remove();                                    e('auto-selected');                                                 const                                         nt('i');
+                        a                                        vron-down select-arrow';
+                                                ndChild(arrow);
+                                                                      function handleCompaniaChange(compan                                            const desarro                                            ector('.custom-select[data-field="desarrollo"]');
+                                             arrollosFiltrados = allData.desar                                             companiaId);
 
-                    function handleCompaniaChange(companiaId) {
-                        const desarrollosSelector = document.querySelector('.custom-select[data-field="desarrollo"]');
-                        const desarrollosFiltrados = allData.desarrollos.filter(d => d.compania == companiaId);
-
-                        const desarrollosIds = new Set(desarrollosFiltrados.map(d => d.id));
-                        const seen = new Set();
-                        const ubicacionesFiltradas = allData.ubicaciones.filter(u => {
-                            if (desarrollosIds.has(u.desarrollo) && !seen.has(u.id)) {
+                                                                et=                                              const seen = new Set();
+                        const ubicacionesFiltradas = allD                                        {
+                                                              (u.desarrollo) && !seen.has(u.id)) {
+                                                                                            retur                                                }
+                            return f                                                                                   ;
+                        clearSelecti                                                                      late                            os                            ollosFiltrados);
+                                    populateSelect(document.querySelector('.cust om-se                                    on"]'), ubicacionesFiltradas);
+                                                       function handleDesarrolloChange(desarrolloId, isAutoSe                                    icacion = false) {
+                                         isAutoSelect) {
+                                                    ollo = allData.desarrollos.find(d => d.id == desarrollo                                             if (desarrollo && desarrollo.compania) {
+                                            const companiaSelector = document.querySelector('.custom-select[data-field="compania"]                                                const companiaOption = compan                                    (`[dc                                                          if (companiaOption && !companiaSelec                                    ct-display').dataset.value) selectOption(companiaSelector, comp                                                           }
+                                                              const seen = new                                            const ubicacionesFil                                        .filt er(u => {
+                            if (u.desarrollo == d                                            {
                                 seen.add(u.id);
-                                return true;
-                            }
-                            return false;
-                        });
-
-                        clearSelection('desarrollo');
-                        clearSelection('ubicacion');
-
-                        populateSelect(desarrollosSelector, desarrollosFiltrados);
-                        populateSelect(document.querySelector('.custom-select[data-field="ubicacion"]'), ubicacionesFiltradas);
-                    }
-
-                    function handleDesarrolloChange(desarrolloId, isAutoSelect = false, preserveUbicacion = false) {
-                        if (!isAutoSelect) {
-                            const desarrollo = allData.desarrollos.find(d => d.id == desarrolloId);
-                            if (desarrollo && desarrollo.compania) {
-                                const companiaSelector = document.querySelector('.custom-select[data-field="compania"]');
-                                const companiaOption = companiaSelector.querySelector(`[data-value="${desarrollo.compania}"]`);
-                                if (companiaOption && !companiaSelector.querySelector('.select-display').dataset.value) selectOption(companiaSelector, companiaOption, true);
-                            }
-                        }
-                        const seen = new Set();
-                        const ubicacionesFiltradas = allData.ubicaciones.filter(u => {
-                            if (u.desarrollo == desarrolloId && !seen.has(u.id)) {
-                                seen.add(u.id);
-                                return true;
-                            }
-                            return false;
-                        });
-                        const ubicacionesSelector = document.querySelector('.custom-select[data-field="ubicacion"]');
-                        const ubicacionDisplay = ubicacionesSelector.querySelector('.select-display');
-                        const ubicacionActual = ubicacionDisplay.dataset.value;
-                        if (!preserveUbicacion) clearSelection('ubicacion');
-                        populateSelect(ubicacionesSelector, ubicacionesFiltradas);
-                        if (preserveUbicacion && ubicacionActual) {
+                                retu                                                 }
+                                                                                                                      const ubicacionesSel                                        or                                        "ubicacion"]');
+                                              acionDisplay = ubicacionesSelec                                        isplay');                                            bicacionActual = ubicacionDisp                                                                              veUbi                                    ubicacion');
+                        populateSelect(u                                    acionesFiltradas);
+                                                      ion && ubicacionActual) {
                             const ubicacionOption = ubicacionesSelector.querySelector(`[data-value="${ubicacionActual}"]`);
-                            if (ubicacionOption) selectOptionSilent(ubicacionesSelector, ubicacionOption);
-                            else clearSelection('ubicacion');
-                        }
+                            if (ubicacionOption) selectOptionSilen                                    bicacionOption);
+                                                         on('                                                             }
 
-                        const dirPctInput = document.getElementById('directorPercentage');
-                        if (dirPctInput) {
-                            const isQro = ['10', '21', '30', '15', '33'].includes(String(desarrolloId));
-                            const isQro = isQueretaroDesarrollo(desarrolloId);
-                            dirPctInput.value = isQro ? '0.125' : '0.10';
-                        }
-                    }
+                        const dirPctInput = document.getElementById('dir                        age'                                       if (dirPctInput) {
+                                              isQro = ['10', '21', '30', '15', '33'].includes(Strin                    oll                                               co                        isQueretaroDesarrollo(desarrolloId);
+                            dirPctInpu                            ? '0.125' : '0.10';
+                                                          }
 
-                    function handleUbicacionChange(desarrolloId, isAutoSelect = false) {
-                        if (!isAutoSelect && desarrolloId) {
-                            const desarrollo = allData.desarrollos.find(d => d.id == desarrolloId);
-                            if (desarrollo) {
-                                const desarrolloSelector = document.querySelector('.custom-select[data-field="desarrollo"]');
-                                const desarrolloDisplay = desarrolloSelector.querySelector('.select-display');
-                                if (!desarrolloDisplay.dataset.value || desarrolloDisplay.dataset.value != desarrollo.id) {
-                                    if (desarrollo.compania) {
-                                        const companiaSelector = document.querySelector('.custom-select[data-field="compania"]');
-                                        const companiaOption = companiaSelector.querySelector(`[data-value="${desarrollo.compania}"]`);
-                                        if (companiaOption) {
-                                            selectOptionSilent(companiaSelector, companiaOption, true);
-                                            populateSelect(document.querySelector('.custom-select[data-field="desarrollo"]'), allData.desarrollos.filter(d => d.compania == desarrollo.compania));
+                    function handleUbicacionChange(desarrolloId, isAutoSelect = f                             f (!isAutoSelect && desarrolloId) {
+                                           st desarrollo = allData.desarrollos.find(d => do                                             if (desarrollo) {
+                                co                                or = document.querySelector('.custom-select[dat                                ]');
+                                                  desarrolloDisplay = desarrolloSelector.querySelector('.select-displa                                                             isplay.dataset.value || desarrolloDisplay.dataset.value != desarroll                                                        if (desarrollo.compania) {
+                                        const companiaSelector = document.querySel                            elect[data-field="compania"]');
+                                                     onst companiaOption = companiaSelec                        ecto                    -va                    esarrollo.compania}"]`);
+                                                       (companiaOption) {
+                                                        selectOptionSilent(companiaSelector, companiaOptio                                                                  populateS                        nt.querySelector('.custom-select[data-field="desarrollo"                        .desarrollos.filter(d => d.compan                        ollo.compania));
                                         }
-                                    }
-                                    const desarrolloOption = desarrolloSelector.querySelector(`[data-value="${desarrollo.id}"]`);
-                                    if (desarrolloOption) {
-                                        selectOptionSilent(desarrolloSelector, desarrolloOption, true);
-                                        const seen = new Set();
-                                        const ubicacionesFiltradas = allData.ubicaciones.filter(u => {
-                                            if (u.desarrollo == desarrollo.id && !seen.has(u.id)) {
-                                                seen.add(u.id);
+                                                }
+                                    const desarrolloOption = desarrolloSelector.querySelector(`[data-value="${desarrollo.id}"]                                                                if (desarr                        {
+                                        selectOptionSilent(desarroll                        esarrolloOption, true);
+                                                                const seen = new Set();                                                     const ubicacionesFiltradas = allData.ubic                        er(u => {
+                                                                         .desarrollo == desarrollo.                        has(u.id)) {
+                                                                               d(u.id);
                                                 return true;
-                                            }
+                                                        }
                                             return false;
-                                        });
-                                        const ubicacionesSelector = document.querySelector('.custom-select[data-field="ubicacion"]');
-                                        const ubicacionActual = ubicacionesSelector.querySelector('.select-display').dataset.value;
-                                        populateSelect(ubicacionesSelector, ubicacionesFiltradas);
-                                        if (ubicacionActual) {
-                                            const ubicacionOption = ubicacionesSelector.querySelector(`[data-value="${ubicacionActual}"]`);
-                                            if (ubicacionOption) selectOptionSilent(ubicacionesSelector, ubicacionOption);
-                                        }
-                                    }
+                                                    });
+                                        con                            lector = document.querySelector('.custom-s                                icacion"]');
+                                                    const ubicacionActual = ubicacionesSelector.querySelector('.select-display                                                                                                     eSele                        esSelector, ubicacionesFiltradas);
+                                                     f (ubicacionActual) {
+                                                        const ubica                            cacionesSelector.querySelector(`[data-valu                            tual}"]`);
+                                                                  ionOption) sele                        nt(                        elector, ubicacionOption);
+                                                                                          }
                                 }
-                            }
-                        }
-                    }
+                                        }
+                                                          }
 
-                    function handleGerenteChange(gerenteId, row) {
-                        const asesorSelector = document.querySelector(`.custom-select[data-field="asesor"][data-row="${row}"]`);
-                        if (!asesorSelector) return;
-                        const asesoresAll = apiCache['/api/users/by-role/Asesor'] || [];
-                        const asesoresFiltrados = asesoresAll.filter(a => a.manager_ids && a.manager_ids.includes(gerenteId));
+                    funct                            eChange(gerenteId, row) {
+                                                 elector = docum                        ect                        select[data-field="asesor"][data-row="${row}"]`);
+                                                elector) return;
+                                     onst asesoresAll = apiCache['/api                            sesor'] || [];
+                                    const asesoresFiltrados = asesoresAll.fi                                    && a.manager_ids.includes(gerenteId));
 
-                        const display = asesorSelector.querySelector('.select-display');
-                        const placeholder = asesorSelector.querySelector('.select-search input').placeholder;
-                        display.textContent = placeholder.replace('Buscar', 'Seleccionar');
+                        const di                                    uerySelector('.select-display');
+                        const plac                                    .querySelector('.select-search input').pla                                              display.textContent = placeholde                                        onar');
                         display.classList.add('placeholder');
-                        display.classList.remove('auto-selected');
-                        delete display.dataset.value;
+                                                      remove('auto-se                                                                      ay.d                                                                     arrow = document.createElement('i');
+                                        w.className = 'fas fa-chevron-down select-arrow';
+                                                          row);
 
-                        const arrow = document.createElement('i');
-                        arrow.className = 'fas fa-chevron-down select-arrow';
-                        display.appendChild(arrow);
-
-                        asesorSelector.querySelectorAll('.select-option').forEach(opt => opt.classList.remove('selected'));
-                        populateSelect(asesorSelector, asesoresFiltrados);
+                        asesorSelector.querySelectorAll('.select-option').forEac                                st.r                            ))                                                     ulateSelect(asesorSelector, as                            ;
                     }
 
-                    function clearSelection(field) {
-                        const selector = document.querySelector(`.custom-select[data-field="${field}"]`);
-                        if (selector) {
-                            const display = selector.querySelector('.select-display');
-                            const placeholder = selector.querySelector('.select-search input').placeholder;
-                            display.textContent = placeholder.replace('Buscar', 'Seleccionar');
-                            display.classList.add('placeholder'); display.classList.remove('auto-selected');
-                            delete display.dataset.value; delete display.dataset.compania; delete display.dataset.desarrollo;
+                    function clearSelection(f                                                        const sel                    doc                    erySelector(`.custom-                    ata-field="${field}"]`);
+                        if (selec                                               const display = sel ector.querySelector('.select-display');
+                            const placeholder = selector.que                    or('.select-search input').placehol                                             display.                        = placeholder.                        car', 'Seleccionar');
+                            display.cl                        'placeholder'); display.classList.remove('auto                        
+                            delete                         set.value; delete display.dataset.compania; delete display.dataset.desarrollo;
                             const badge = display.querySelector('.auto-select-badge');
                             if (badge) badge.remove();
                             const arrow = document.createElement('i');
@@ -2503,166 +2306,133 @@
                                     // Handle group labels visibility based on search results
                                     const groups = select.querySelectorAll('.select-group-label');
                                     groups.forEach(group => {
-                                        let next = group.nextElementSibling;
-                                        let hasVisible = false;
-                                        while (next && !next.classList.contains('select-group-label')) {
-                                            if (next.classList.contains('select-option') && !next.classList.contains('hidden')) {
-                                                hasVisible = true;
+                                                      t next = group.nextElementSibli                                                                           Visible = false;
+                                        while (next && !n                        t.contains('select-group-label')) {
+                                                           (next.classList.contains('select-option') && !next.classList.contains('hid                                                                     hasVisible = true;
                                             }
-                                            next = next.nextElementSibling;
-                                        }
-                                        if (hasVisible) {
-                                            group.style.display = 'block';
-                                        } else {
-                                            group.style.display = 'none';
-                                        }
+                                                        next = next.nextElementSib                                                                      }
+                                                    if (hasVisible) {
+                                                        group.style.display = 'block';
+                                                    } else {
+                                            gro                        play = 'none';
+                                                                }
                                     });
 
-                                    let noResults = select.querySelector('.no-results');
-                                    if (!hasResults && searchTerm) {
-                                        if (!noResults) { noResults = document.createElement('div'); noResults.className = 'no-results'; noResults.innerHTML = '<i class="fas fa-search"></i> No se encontraron resultados'; dropdown.appendChild(noResults); }
-                                    } else if (noResults) noResults.remove();
-                                });
-                            }
-                            if (dropdown) dropdown.addEventListener('click', (e) => e.stopPropagation());
-                        });
-                        document.removeEventListener('click', closeAllSelects);
-                        document.addEventListener('click', closeAllSelects);
+                                    let n                     = select.querySelector('.no-re                                                         if (!hasResults &&                         {
+                                        if (!noResults) { noResu                        nt.createElement('div'); noResults.className = 'no-results'; noResults.innerHTML = '<i cl                        search"></i> No se encontraron resultados'; dropdown.appendChild(noResults); }
+                                                } else if (noResults) noResults.remove();
+                                }                                           }
+                            if (dropdown) dro                            stener('click', (e) => e.stopPropagation());
+                                    });
+                                    document.removeEventListener('click', closeAllSelects);
+                                            .addEventListener('click', closeAllSelects);
                     }
 
-                    function closeAllSelects() {
-                        document.querySelectorAll('.select-dropdown.active').forEach(dropdown => {
-                            dropdown.classList.remove('active');
-                            if (dropdown.previousElementSibling) dropdown.previousElementSibling.classList.remove('active');
+                                function closeAllSelects() {
+                        document.querySelectorAl                            own.active').forEach(dropdown                                              dropdown.classList.remove(                                                   if (dropdown.previousElementSib                            reviousElementSibling.classL                        acti                                               const select = dropdown.closest('.custom-select');
+                            if                        lect.classList.remove('active');
 
-                            const select = dropdown.closest('.custom-select');
-                            if (select) select.classList.remove('active');
-
-                            document.querySelectorAll('.active-dropdown-parent').forEach(el => {
-                                el.classList.remove('active-dropdown-parent');
-                                el.style.zIndex = '';
-                                if (!el.classList.contains('personnel-row')) el.style.position = '';
-                            });
-
-                            const searchInput = dropdown.querySelector('.select-search input');
-                            if (searchInput) { searchInput.value = ''; dropdown.querySelectorAll('.select-option').forEach(opt => opt.classList.remove('hidden')); }
-                            const noResults = dropdown.querySelector('.no-results');
-                            if (noResults) noResults.remove();
-                        });
+                            document.querySelectorAll('.active-dropdo                    t')                    (el => {
+                                                 assList.remove('active-dropdown-parent');
+                                            el.style.                        
+                                            if (!el.classList.contains('personnel-r                            osition = '';
+                                        });
+                                         const                         =                    n.qu                    tor('.select-search input');
+                                        if (searchInput)                         t.value = ''; dropdown.querySelectorAll('.select-                        Each(o                            ist.remove('hidden')); }
+                                                      s = dropdown.querySelector('.no-results');
+                                           (noResults) noResults.remove();
+                                       
                     }
 
-                    function getSelectValue(fieldName, rowNumber = null) {
+                                function get                            dName, rowNumber = null) {
                         const selector = rowNumber
-                            ? `.custom-select[data-field="${fieldName}"][data-row="${rowNumber}"]`
-                            : `.custom-select[data-field="${fieldName}"]`;
-                        const selectElement = document.querySelector(selector);
-                        if (!selectElement) return null;
-                        const display = selectElement.querySelector('.select-display');
-                        return { id: display.dataset.value || '', text: display.classList.contains('placeholder') ? '' : display.textContent.replace('Auto', '').trim() };
+                            ? `.custom-select[da                            dName}"][data                        um                                                            : `.custom-select[data-fiel                        me}"]`;
+                        const selectEl                        ment.querySelector(selector);
+                 s                        ) return null;
+                        const display = sel                        uerySelector('.select-display');
+                        return { id: display.dataset.valu                        t: display.classList.contains('placeholder') ? 't                        eplace('Auto', '').trim() };
                     }
 
-                    function showFieldError(key) {
-                        const el = document.querySelector(`.field-error[data-for="${key}"]`);
-                        if (el) el.classList.add('visible');
+                                              ieldError(key) {
+                                     onst el = document.querySelector(`.fiel                            ="${key}"]`);
+                        ii                            );
                     }
                     function clearFieldError(key) {
-                        const el = document.querySelector(`.field-error[data-for="${key}"]`);
-                        if (el) el.classList.remove('visible');
+                                                    ent.querySelector(`.field-error[data-for="${key}"]`);
+                        if (el) e                                visible');
                     }
 
-                    function validateForm() {
-                        let valid = true;
+                                fuo                                           let valid = true;
                         let firstInvalid = null;
 
-                        ['compania', 'desarrollo', 'ubicacion', 'concepto', 'expediente'].forEach(field => {
-                            const sel = document.querySelector(`.custom-select[data-field="${field}"]`);
-                            const display = sel ? sel.querySelector('.select-display') : null;
-                            if (!display || !display.dataset.value) {
-                                showFieldError(field);
-                                if (sel) { sel.classList.add('has-error'); if (!firstInvalid) firstInvalid = sel; }
+                                            ia', 'desarrollo', 'ubicacion', 'concepto', 'expediente'].forEach(field => {
+                                        const sel = document.querySelector(`.                            ta                        eld}                                                  const display = sel ? sel.querySelector('.select-display')                                                 if (!display || !                        set.value) {
+                                show                            );
+                                if                             sList.add('has-error'); if (!first                            valid = sel; }
                                 valid = false;
-                            }
-                        });
+                            }                                     });
 
                         const fechaContrato = document.getElementById('fechaContrato');
-                        if (!fechaContrato.value) {
-                            showFieldError('fechaContrato');
-                            fechaContrato.classList.add('has-error');
-                            if (!firstInvalid) firstInvalid = fechaContrato;
-                            valid = false;
-                        }
+                                                    to.value) {
+                                        showFieldError('fechaContrato');
+                                        fechaContrato.classList.add('has-e                                                if (!firs                                id = fech                                                   valid = false;
+                                      
+                                                       al                     = do                    etElementById('salePrice');
+                                    if (!s ceEl.dataset.raw || parseInt(s                        ataset.raw) <= 0                             show                        salePrice');
+                        salePriceE                        add('has-error');
+                            if (!firstInvalid) first                        lePriceEl;
+                       valid = fal                                        }
 
-                        const salePriceEl = document.getElementById('salePrice');
-                        if (!salePriceEl.dataset.raw || parseInt(salePriceEl.dataset.raw) <= 0) {
-                            showFieldError('salePrice');
-                            salePriceEl.classList.add('has-error');
-                            if (!firstInvalid) firstInvalid = salePriceEl;
-                            valid = false;
-                        }
-
-                        document.querySelectorAll('.personnel-row').forEach((row, index) => {
+                        document.querySelectorAll('                        ow').forEach((r ndex) => {
                             const rowNum = index + 1;
-                            const isFirstRow = rowNum === 1;
-                            if (isFirstRow) {
-                                ['gerente', 'asesor'].forEach(field => {
-                                    const sel = row.querySelector(`.custom-select[data-field="${field}"]`);
-                                    const display = sel ? sel.querySelector('.select-display') : null;
+                                      irstRow = rowNum === 1;
+                         s                                                    ['gerente', 'asesor'].forEach(field => {
+                                    con                        .querySelector(`.custom-select[data-field="${field}"]`);
+                                    const display = sel ?                        lector('.select-display') : null;
                                     if (!display || !display.dataset.value) {
-                                        showFieldError(`${field}-${rowNum}`);
-                                        if (sel) { sel.classList.add('has-error'); if (!firstInvalid) firstInvalid = sel; }
-                                        valid = false;
-                                    }
-                                });
-                            } else {
-                                ['gerente', 'asesor'].forEach(field => {
-                                    const sel = row.querySelector(`.custom-select[data-field="${field}"]`);
-                                    if (sel) { sel.classList.remove('has-error'); clearFieldError(`${field}-${rowNum}`); }
-                                });
-                            }
+                                                    showFieldError(`${field}-${rowNum}`);
+                                        i                        l.classList.add('has-error'); if (!f                         firstInvalid = sel; }
+                                        valid =                                                                                                      });
+                                                                                 ['gerente', 'asesor'].fo
+                                                const sel = row.querySelector(`.custom-select[data-field="${field}"]`);
+                                                if (sel) { sel.classList.remove('has-error'); clearFieldError(`${field}-${rowNum}`); }
+                                                            }
                         });
 
-                        if (!valid && firstInvalid) {
-                            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        }
-
-                        return valid;
+                                       (!valid && firstInvalid) {
+                            firstInval                            w({ behavior: 'smooth', block: 'center' });
+                                                               return valid;
                     }
 
                     let rowCounter = 1;
 
-                    const mpCheckbox = document.getElementById('mpCheckbox');
-                    mpCheckbox.addEventListener('change', function () { if (mpCheckbox.checked && rowCounter == 1) addPersonnelRow(); updatePercentageDefaults(); });
+                                                   document.getElementById('mpCheckbox');
+                    mpCheckbox.addEventListene                            ti                            eckbox.checked && rowCounter == 1) addPersonnelRow(); u                                lts(); });
 
                     async function addPersonnelRow() {
-                        if (rowCounter == 3) return;
-                        rowCounter++;
-                        const container = document.getElementById('personnelRows');
-                        const newRow = document.createElement('div');
-                        newRow.className = 'personnel-row';
-                        newRow.innerHTML = `
-                <div class="row-number"><i class="fas fa-hashtag"></i> Fila ${rowCounter} <span style="font-size:0.75rem;color:#666;font-weight:400;margin-left:6px;">(campos opcionales)</span></div>
+                        if (rowCounter == 3) re                                          rowCounter++;
+                        const container = document.getElement                            ows                                        const newRow = document.createElement('div');
+                         newRow.className = 'personnel-row';
+                                             nerHTML = `
+                <div class="row-number"><i class="fas  fa-hashtag"></i> Fila ${rowCounter} <span style="font-size:0.75rem;co                        t-we                        gin-left:6px;">(campos opcionales)</span></div>
                 <div class="form-group">
-                    <label><i class="fas fa-user-tie"></i> Gerente <span style="font-size:0.72rem;color:#555;font-weight:500;text-transform:none;letter-spacing:0;">Opcional</span></label>
-                    <div class="participant-group">
-                        <div class="custom-select" data-field="gerente" data-row="${rowCounter}" data-api="/api/users/by-role/Gerente">
-                            <div class="select-display placeholder">Seleccionar gerente<i class="fas fa-chevron-down select-arrow"></i></div>
-                            <div class="select-dropdown"><div class="select-search"><input type="text" placeholder="Buscar gerente..."><i class="fas fa-search"></i></div><div class="select-options"></div></div>
+                                  abel><i class="fas fa-user                        erente <span style="fo                            color:#555;font-weight:500;text-transform:none;letter-spacing:0;">Opcional</span></                                       <div class="participant-group">
+                                          las                        lect" dat                            " data-row="${rowCounter}" data-api="/api/users/by-role/Gerente">                                         <div class="select-display placeholder">Seleccionar                             "fas fa-chevron-down select-arrow"></i></div>
+                                                       ect-dropdown"><div class="select-search"><input type="te                            "Buscar gerente..."><i class="fas fa-search"></i></div><div                            ptions"></div></div>
                         </div>
-                        <select class="pct-select" data-field="pct-gerente" data-row="${rowCounter}">
-                            <option value="0.012">1.2%</option><option value="0.01">1%</option><option value="0.009">0.9%</option><option value="0.008">0.8%</option><option value="0.006">0.6%</option><option value="0.005">0.5%</option><option value="0.0042">0.42%</option><option value="0.0036">0.36%</option><option value="0.0035">0.35%</option><option value="0.003">0.3%</option><option value="0.0028">0.28%</option><option value="0.0025">0.25%</option><option value="0.0024">0.24%</option><option value="0.0015">0.15%</option><option value="0.00125">0.125%</option><option value="0.001">0.1%</option><option value="0.00075">0.075%</option><option value="0.0005">0.05%</option><option value="0">0.0%</option><option value="custom">Otro...</option>
-                        </select>
-                        <input type="number" class="pct-custom-input" data-field="pct-custom-gerente" data-row="${rowCounter}" style="display:none;" placeholder="%" step="0.01" min="0">
-                    </div>
+                                        ect class="pct-select" data-field="pct-gerente" data-row="${rowCounter}">
+                            <option value="0.012">1.2%</o                            lue="0.01">1%</option><option value="0.009">0.9%</option><option value="0.008">0.8%</option><option value="0.006">0.6%</option><option value="0.005">0.5                            n value="0.0042">0.42%</option><option value="0                        </o                    pti                    ="0.0035">0.35%</option><option value="0.003">0.3%</option><option value="0.0028">0.28%                    ><option value="0.0025">0.2                    on><option value="0.0024">0.24%</opt                    ion value="0.0015">0.15%</option><option v                    00125">0.125%</option><opt                    e="0.001">0.1%</option><option                     .00075"                    /option><option value="0.0005">0.05%</option><option v                    alue="0">0.0%</option><option value="custom">Otro...</option>
+                                              </select>
+                                              <input type="numb                        " class="pct-custom-input" data-fie                        ="pct-custom-gerente                        " data-row="${rowCounte                        r}" style="display:none;" placeholder="%" step="0.01" min="0">
+                                            </div>
                 </div>
-                <div class="form-group">
-                    <label><i class="fas fa-user"></i> Asesor <span style="font-size:0.72rem;color:#555;font-weight:500;text-transform:none;letter-spacing:0;">Opcional</span></label>
-                    <div class="participant-group">
-                        <div class="custom-select" data-field="asesor" data-row="${rowCounter}" data-api="/api/users/by-role/Asesor">
-                            <div class="select-display placeholder">Seleccionar asesor<i class="fas fa-chevron-down select-arrow"></i></div>
-                            <div class="select-dropdown"><div class="select-search"><input type="text" placeholder="Buscar asesor..."><i class="fas fa-search"></i></div><div class="select-options"></div></div>
-                        </div>
-                        <select class="pct-select" data-field="pct-asesor" data-row="${rowCounter}">
-                            <option value="0.012">1.2%</option><option value="0.01">1%</option><option value="0.009">0.9%</option><option value="0.008">0.8%</option><option value="0.006">0.6%</option><option value="0.005">0.5%</option><option value="0.0042">0.42%</option><option value="0.0036">0.36%</option><option value="0.0035">0.35%</option><option value="0.003">0.3%</option><option value="0.0028">0.28%</option><option value="0.0025">0.25%</option><option value="0.0024">0.24%</option><option value="0.0015">0.15%</option><option value="0.00125">0.125%</option><option value="0.001">0.1%</option><option value="0.00075">0.075%</option><option value="0.0005">0.05%</option><option value="0">0.0%</option><option value="custom">Otro...</option>
+                <div class="f                        orm-group">
+                    <label><i class="fas fa-user"></i> Asesor                         <span style="font-size:0.72rem;color:#555;font                        -weight:500;text-transform:non                        e;letter-s                        pacing:0                        pcional</span></label>
+                                                          <div class="participant-group">
+                                                                      <div class="custom-select" data-field="asesor" data-row="${row                                r}" dat "/api/use                                role/Ase 
+                            <div class=                                t-display placeholder">S                                onar   class="fas fa-chevron                            n se                            -arrow"></i></div>
+                                                    <div class="select-dropdown"><div class="select-sear                            <input type="text" placeholder="Busc                                sor..."><i class="fas fa-search"></i></div><div class="select-options"></div></di                                                                             </div>
+                        <sel                            class="pct-select" data-field="pct-asesor" data-row="                        rowCoun ter}">                                                     <option value="0.012">1.2%</option><option value="0.01">                        </                    op><oplue="0.009">0.9%</option><option value="0.008">0.8%</option><option value="0.006">0.6%</option><option value="0.005">0.5%</option><option value="0.0042">0.42%</option><option value="0.0036">0.36%</option><option value="0.0035">0.35%</option><option value="0.003">0.3%</option><option value="0.0028">0.28%</option><option value="0.0025">0.25%</option><option value="0.0024">0.24%</option><option value="0.0015">0.15%</option><option value="0.00125">0.125%</option><option value="0.001">0.1%</option><option value="0.00075">0.075%</option><option value="0.0005">0.05%</option><option value="0">0.0%</option><option value="custom">Otro...</option>
                         </select>
                         <input type="number" class="pct-custom-input" data-field="pct-custom-asesor" data-row="${rowCounter}" style="display:none;" placeholder="%" step="0.01" min="0">
                     </div>
