@@ -120,7 +120,15 @@ router.get('/companias', authenticate, async (req, res) => {
 // Consulta genérica
 router.get('/desarrollos', authenticate, async (req, res) => {
   try {
-    const recordset = await queryWithFallback('SELECT Id as id, Descripcion as nombre, IdCompania as compania FROM scv_Desarrollos', 'ek_desarrollos', 15000, req);
+    const query = `
+      SELECT d.Id as id, d.Descripcion as nombre, d.IdCompania as compania,
+             lre.Clave as estado_clave, lre.Descripcion as estado_nombre
+      FROM scv_Desarrollos d
+      LEFT JOIN Asentamientos asn ON d.IdLocalidad = asn.Id
+      LEFT JOIN Localidades l ON asn.IdLocalidad = l.Id
+      LEFT JOIN Localidades lre ON l.Relacion = lre.Id
+    `;
+    const recordset = await queryWithFallback(query, 'ek_desarrollos', 15000, req);
 
     res.status(200).json({
       success: true,

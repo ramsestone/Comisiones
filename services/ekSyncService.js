@@ -16,7 +16,14 @@ async function syncEKData(pool, db) {
         console.log(`✅ Compañías sincronizadas: ${res.recordset.length}`);
       })(),
       (async () => {
-        const res = await pool.request().query('SELECT Id as id, Descripcion as nombre, IdCompania as compania FROM scv_Desarrollos');
+        const res = await pool.request().query(`
+          SELECT d.Id as id, d.Descripcion as nombre, d.IdCompania as compania,
+                 lre.Clave as estado_clave, lre.Descripcion as estado_nombre
+          FROM scv_Desarrollos d
+          LEFT JOIN Asentamientos asn ON d.IdLocalidad = asn.Id
+          LEFT JOIN Localidades l ON asn.IdLocalidad = l.Id
+          LEFT JOIN Localidades lre ON l.Relacion = lre.Id
+        `);
         await upsertToMongo(db, 'ek_desarrollos', res.recordset);
         console.log(`✅ Desarrollos sincronizados: ${res.recordset.length}`);
       })(),
