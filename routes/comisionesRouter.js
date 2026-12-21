@@ -1800,7 +1800,6 @@ router.post('/', authenticate, async (req, res) => {
     // Desarrollos de Querétaro: Directora María Begoña Urien (b.urien) cobra 0.125% en Contrato y 0.125% en Escritura (0% en Bono).
     // Otros desarrollos (CDMX, etc.): Director general cobra 0.10% (0.001) o Bono (0%).
     const developmentId = String(development?.id ?? '');
-    const isQueretaroDesarrollo = QUERETARO_DEVELOPMENT_IDS.includes(developmentId);
     const isQueretaroDesarrollo = await isQueretaroDevelopment(req.app.locals.mongoClient, developmentId, development);
 
     const conceptText = String(concept?.text ?? concept ?? '').toLowerCase();
@@ -1808,7 +1807,6 @@ router.post('/', authenticate, async (req, res) => {
     const isContratoOEscritura = conceptText.includes('contrato') || conceptText.includes('escritura');
 
     if ((participants.managers && participants.managers.length > 0) || isBono) {
-      const directorIds = await getDirectorIdsForDevelopment(db, developmentId);
       const directorIds = await getDirectorIdsForDevelopment(db, developmentId, isQueretaroDesarrollo, req.app.locals.mongoClient);
       for (const directorId of directorIds) {
         let pctDirector = 0.001; // Default 0.10% para otros desarrollos (CDMX)
@@ -2281,7 +2279,6 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
     // Desarrollos de Querétaro: Directora María Begoña Urien (b.urien) cobra 0.125% en Contrato y 0.125% en Escritura (0% en Bono).
     // Otros desarrollos (CDMX, etc.): Director general cobra 0.10% (0.001) o Bono (0%).
     const developmentId = String(development?.id ?? '');
-    const isQueretaroDesarrollo = QUERETARO_DEVELOPMENT_IDS.includes(developmentId);
     const isQueretaroDesarrollo = await isQueretaroDevelopment(req.app.locals.mongoClient, developmentId, development);
 
     const conceptText = String(concept?.text ?? concept ?? '').toLowerCase();
@@ -2289,7 +2286,6 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
     const isContratoOEscritura = conceptText.includes('contrato') || conceptText.includes('escritura');
 
     if ((participants.managers && participants.managers.length > 0) || isBono) {
-      const directorIds = await getDirectorIdsForDevelopment(db, developmentId);
       const directorIds = await getDirectorIdsForDevelopment(db, developmentId, isQueretaroDesarrollo, req.app.locals.mongoClient);
       for (const directorId of directorIds) {
         let pctDirector = 0.001; // 0.10% default
