@@ -856,6 +856,23 @@ async function init() {
 
   populateFilters(ALL_DATA);
   applyFilters();
+  enfocarComisionDeUrl();
+}
+
+// Abre la comisión indicada por una notificación (?comision=<id>)
+function enfocarComisionDeUrl() {
+  const id = new URLSearchParams(window.location.search).get('comision');
+  if (!id) return;
+  history.replaceState(null, '', window.location.pathname);
+  const loc = ALL_DATA.find(d =>
+    [d.contrato, d.escritura, d.bono].some(fases => (fases || []).some(f => f._id === id))
+  );
+  if (!loc) {
+    showToast('Esta comisión ya no está disponible.');
+    return;
+  }
+  toggleLoc(loc.id);
+  document.getElementById(`loc-${loc.id}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 // ── Filtros ────────────────────────────────────────────────────────────────────

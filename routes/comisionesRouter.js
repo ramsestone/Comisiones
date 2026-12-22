@@ -7,6 +7,7 @@ const {
   authenticate,
   authorize
 } = require('../JWT/authCookies');
+const { isQueretaroDevelopment, getDirectorIdsForDevelopment } = require('../services/directoresPlaza');
 
 
 const DB_NAME = 'roles_usuarios';
@@ -102,12 +103,168 @@ function applyHierarchyPrivacy(comisiones, roleName) {
 const hideDirectorData = applyHierarchyPrivacy;
 
 // ── Helpers de notificaciones ─────────────────────────────────────────────────
-async function notify(db, userIds, message, now = new Date()) {
-  const ids = (Array.isArray(userIds) ? userIds : [userIds]).filter(Boolean);
+// Envía un solo aviso por persona, aunque aparezca con más de un rol.
+async function notify(db, userIds, message, now = new Date(), link = '/comisiones') {
+  const ids = [...new Map(
+    (Array.isArray(userIds) ? userIds : [userIds])
+      .filter(Boolean)
+      .map(uid => [uid.toString(), uid])
+  ).values()];
   if (!ids.length) return;
   await db.collection('notificaciones').insertMany(
-    ids.map(uid => ({ user_id: uid, message, read: false, created_at: now }))
+    ids.map(uid => ({ user_id: uid, message, link, read: false, created_at: now }))
   );
+}
+
+const enlaceComision = (comisionId) => `/comisiones?comision=${comisionId}`;
+
+const excluirUsuarios = (ids, excluidos) => {
+  const fuera = new Set(excluidos.filter(Boolean).map(String));
+  return ids.filter(uid => !fuera.has(uid.toString()));
+};
+
+// Dirección asignada a la plaza de la comisión.
+const getPlazaDirectorIds = (db, mongoClient, comision) =>
+  getDirectorIdsForDevelopment(
+    db, comision.development?.id ?? comision.development?.value, null, mongoClient
+  );
+
+// Nombre de la comisión en los avisos: una ubicación puede tener varios conceptos.
+const nombreComision = (c) => {
+  const concepto = c.concept?.text ?? c.concept;
+  return `${c.location?.text || 'Sin ubicación'}${concepto ? ` (${concepto})` : ''}`;
+};
+
+// ── Avisos de edición ─────────────────────────────────────────────────────────
+// Compara la comisión antes y después de editarla y avisa a cada persona con el
+// detalle que su rol puede ver: Dirección y Administración, todo; Gerente, todo
+// menos Dirección; Asesor, solo su propia participación.
+async function notificarEdicion(db, mongoClient, { antes, despues, partsAntes, partsDespues, reinicio, editor, now }) {
+  const texto = v => String(v?.text ?? v ?? '').trim() || '—';
+  const fecha = v => {
+    const d = v ? new Date(v) : null;
+    return d && !isNaN(d) ? d.toLocaleDateString('es-MX', { timeZone: 'UTC' }) : '—';
+  };
+  const monto = p => Math.abs(parseFloat((p.adjusted_commission ?? p.commission_amount ?? 0).toString()));
+  const parte = p => `${Number((Number(p.percentage || 0) * 100).toFixed(4))}% (${formatMXN(monto(p))})`;
+  const penaliza = c => !c.is_cancellation ? '—' : (c.penalty_target === 'miembros' ? 'Miembros' : 'Cliente');
+
+  // 1. Datos generales
+  const generales = [
+    ['Empresa', texto(antes.company), texto(despues.company)],
+    ['Desarrollo', texto(antes.development), texto(despues.development)],
+    ['Ubicación', texto(antes.location), texto(despues.location)],
+    ['Concepto', texto(antes.concept), texto(despues.concept)],
+    ['Tipo', texto(antes.commission_type), texto(despues.commission_type)],
+    ['Cliente', texto(antes.client_name), texto(despues.client_name)],
+    ['Precio de venta', formatMXN(antes.sale_price), formatMXN(despues.sale_price)],
+    ['Fecha de operación', fecha(antes.operation_date), fecha(despues.operation_date)],
+    ['Penalización a', penaliza(antes), penaliza(despues)],
+  ].filter(([, a, b]) => a !== b).map(([campo, a, b]) => `${campo}: ${a} → ${b}`);
+
+  // 2. Participantes
+  const clave = p => `${p.user}|${p.role_in_comision}`;
+  const mapaAntes = new Map(partsAntes.map(p => [clave(p), p]));
+  const mapaDespues = new Map(partsDespues.map(p => [clave(p), p]));
+  const idsAntes = new Set(partsAntes.map(p => p.user.toString()));
+  const idsDespues = new Set(partsDespues.map(p => p.user.toString()));
+
+  const todosIds = [...new Set([...idsAntes, ...idsDespues, antes.created_by?.toString()].filter(Boolean))];
+  const usuarios = await db.collection('usuarios').aggregate([
+    { $match: { _id: { $in: todosIds.map(uid => new ObjectId(uid)) } } },
+    { $lookup: { from: 'roles', localField: 'role', foreignField: '_id', as: 'r' } },
+    { $project: { name: 1, rol: { $first: '$r.name' } } },
+  ]).toArray();
+  const usuarioPorId = new Map(usuarios.map(u => [u._id.toString(), u]));
+  const nombre = p => usuarioPorId.get(p.user.toString())?.name || 'Desconocido';
+
+  const cambiosParts = [];
+  for (const [k, p] of mapaDespues) {
+    const previo = mapaAntes.get(k);
+    if (!previo) {
+      cambiosParts.push({ p, detalle: `${nombre(p)} se agregó como ${p.role_in_comision}: ${parte(p)}` });
+    } else if (parte(previo) !== parte(p)) {
+      cambiosParts.push({ p, detalle: `${nombre(p)}: ${parte(previo)} → ${parte(p)}` });
+    }
+  }
+  for (const [k, p] of mapaAntes) {
+    if (!mapaDespues.has(k)) cambiosParts.push({ p, detalle: `${nombre(p)} se retiró como ${p.role_in_comision}` });
+  }
+
+  if (!generales.length && !cambiosParts.length && !reinicio) return;
+
+  const detallePara = (uid, rol) => [
+    ...generales,
+    ...cambiosParts.filter(({ p }) => {
+      if (['Director', 'Administrador'].includes(rol)) return true;
+      if (rol === 'Gerente') return p.role_in_comision !== 'director';
+      return p.user.toString() === uid;
+    }).map(c => c.detalle),
+  ];
+
+  // 3. Destinatarios: participantes, quien la registró y, si ya estaba aprobada y
+  //    cambiaron montos o participantes, Dirección de plaza y Administración.
+  const roles = new Map();
+  for (const uid of [...idsDespues, antes.created_by?.toString()].filter(Boolean)) {
+    roles.set(uid, usuarioPorId.get(uid)?.rol);
+  }
+  const estabaAprobada = antes.statusObj?.order === 5;
+  if (estabaAprobada && cambiosParts.length) {
+    const [dirIds, adminIds] = await Promise.all([
+      getPlazaDirectorIds(db, mongoClient, despues),
+      getUserIdsByRole(db, 'Administrador'),
+    ]);
+    dirIds.forEach(uid => roles.set(uid.toString(), 'Director'));
+    adminIds.forEach(uid => roles.set(uid.toString(), 'Administrador'));
+  }
+
+  const editorId = editor.id.toString();
+  const titulo = nombreComision(despues);
+  const link = enlaceComision(antes._id);
+  const avisoReinicio = reinicio ? ' Requiere nueva verificación.' : '';
+  const envios = [];
+
+  for (const [uid, rol] of roles) {
+    if (uid === editorId) continue;
+    if (idsDespues.has(uid) && !idsAntes.has(uid)) {
+      const propias = partsDespues.filter(p => p.user.toString() === uid)
+        .map(p => `${p.role_in_comision} ${parte(p)}`).join(', ');
+      envios.push([uid, `${editor.name} te incluyó en la comisión de ${titulo}. Tu participación: ${propias}.${avisoReinicio}`, link]);
+      continue;
+    }
+    // Se atiende abajo si salió de la comisión; quien la registró sigue enterado aquí.
+    const detalle = detallePara(uid, rol);
+    if (!detalle.length && !reinicio) continue;
+    const veAprobacion = estabaAprobada && ['Director', 'Administrador'].includes(rol);
+    envios.push([uid,
+      `${veAprobacion ? '⚠️ ' : ''}${editor.name} editó la comisión${veAprobacion ? ' ya aprobada' : ''} de ${titulo}.` +
+      `${detalle.length ? ` Cambios: ${detalle.join('; ')}.` : ''}${avisoReinicio}`,
+      link]);
+  }
+  for (const uid of idsAntes) {
+    if (idsDespues.has(uid) || roles.has(uid) || uid === editorId) continue;
+    envios.push([uid, `${editor.name} te retiró de la comisión de ${titulo}.`, '/comisiones']);
+  }
+
+  await Promise.all(envios.map(([uid, msg, l]) => notify(db, [new ObjectId(uid)], msg, now, l)));
+}
+
+// ── Helpers de concurrencia ───────────────────────────────────────────────────
+// La comisión cambió entre que se leyó y se intentó guardar.
+class ComisionModificadaError extends Error {}
+
+// Ejecuta fn dentro de una transacción. Un MongoDB standalone (entorno local) no
+// soporta transacciones: ahí se ejecuta sin sesión.
+async function runInTransaction(client, fn) {
+  const hello = await client.db('admin').command({ hello: 1 });
+  if (!hello.setName && hello.msg !== 'isdbgrid') return fn(undefined);
+
+  const session = client.startSession();
+  try {
+    return await session.withTransaction(() => fn(session));
+  } finally {
+    await session.endSession();
+  }
 }
 
 async function getUserIdsByRole(db, roleName) {
@@ -121,7 +278,7 @@ async function getUserIdsByRole(db, roleName) {
 }
 
 // ── Helpers de Cartera / Saldo y Cancelaciones ────────────────────────────────
-const netBalanceHelper = async (db, userId) => {
+const netBalanceHelper = async (db, userId, session = undefined) => {
   if (!userId || !ObjectId.isValid(userId)) return 0;
   const userOid = new ObjectId(userId);
   const resultado = await db.collection('walletTransactions').aggregate([
@@ -132,7 +289,7 @@ const netBalanceHelper = async (db, userId) => {
         total: { $sum: { $toDouble: '$amount' } },
       },
     },
-  ]).toArray();
+  ], { session }).toArray();
 
   const credits = resultado.find(r => r._id === 'credit')?.total ?? 0;
   const debits = resultado.find(r => r._id === 'debit')?.total ?? 0;
@@ -272,54 +429,6 @@ async function enrichCancellationDebts(db, comisiones, mongoClient = null, curre
   }
 }
 
-
-const QUERETARO_FALLBACK_IDS = ['10', '21', '30', '15', '33', '36'];
-
-async function isQueretaroDevelopment(mongoClient, developmentId, developmentObj = null) {
-  const devIdStr = String(developmentId ?? '');
-  if (developmentObj?.estado_clave) {
-    return String(developmentObj.estado_clave).toUpperCase() === 'QT';
-  }
-  if (mongoClient && devIdStr) {
-    const numericId = Number(devIdStr);
-    const ekDev = await mongoClient
-      .db('Commission-Management')
-      .collection('ek_desarrollos')
-      .findOne({
-        $or: [
-          ...(Number.isFinite(numericId) ? [{ id: numericId }] : []),
-          { id: devIdStr },
-        ],
-      });
-    if (ekDev?.estado_clave) {
-      return String(ekDev.estado_clave).toUpperCase() === 'QT';
-    }
-  }
-  return QUERETARO_FALLBACK_IDS.includes(devIdStr);
-}
-
-async function getDirectorIdsForDevelopment(db, developmentId, isQueretaroOverride = null, mongoClient = null) {
-  const isQueretaro = isQueretaroOverride !== null
-    ? Boolean(isQueretaroOverride)
-    : await isQueretaroDevelopment(mongoClient, developmentId);
-  const directors = await db.collection('usuarios').aggregate([
-    { $lookup: { from: 'roles', localField: 'role', foreignField: '_id', as: 'r' } },
-    { $unwind: '$r' },
-    { $match: { 'r.name': 'Director', active: true } },
-    { $project: { _id: 1, username: 1 } },
-  ]).toArray();
-
-  if (isQueretaro) {
-    const qroDirector = directors.find(d => d.username === 'b.urien');
-    if (qroDirector) return [qroDirector._id];
-    // Si aún no está creado con ese rol o username en BD, buscar por username directamente
-    const userFallback = await db.collection('usuarios').findOne({ username: 'b.urien' });
-    return userFallback ? [userFallback._id] : [];
-  } else {
-    // Para CDMX y otros desarrollos, excluir a la directora de Querétaro (b.urien)
-    return directors.filter(d => d.username !== 'b.urien').map(d => d._id);
-  }
-}
 
 // ── Helpers para Parcialidades de Cancelación ─────────────────────────────────
 function formatMXN(value) {
@@ -1146,15 +1255,15 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
         ),
       ]);
 
-      await notify(db, allParticipants.map(p => p.user),
+      const directorIds = await getPlazaDirectorIds(db, client, comision);
+      await notify(db, excluirUsuarios(allParticipants.map(p => p.user), directorIds),
         `Todos los participantes fueron verificados por Administrador (Modo Dev) para la comisión de ${locationText}. Ahora está en Pendiente de Aprobación.`,
-        now);
+        now, enlaceComision(comisionId));
 
-      const directorIds = await getUserIdsByRole(db, 'Director');
       if (directorIds.length > 0) {
         await notify(db, directorIds,
           `La comisión de ${locationText} fue verificada (Modo Dev) y está lista para aprobación.`,
-          now);
+          now, enlaceComision(comisionId));
       }
 
       return res.status(200).json({
@@ -1229,10 +1338,18 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
     }
 
     // ── Marcar verificación del participante ──────────────────────────────────
-    await db.collection('comisiones-participantes').updateOne(
+    const verifUpdate = await db.collection('comisiones-participantes').updateOne(
       { _id: participante._id },
       { $set: { verification: true, updated_at: now } }
     );
+    if (verifUpdate.matchedCount === 0) {
+      return res.status(409).json({
+        success: false,
+        data: null,
+        message: 'La comisión fue editada mientras verificabas. Recarga la página y vuelve a verificar.',
+        error: null,
+      });
+    }
 
     // ── Revisar si todos los participantes ya verificaron ─────────────────────
     const pendientes = await db
@@ -1253,7 +1370,7 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
 
       await notify(db, otrosParticipantes.map(p => p.user),
         `${verifierName} verificó su parte de la comisión de ${locationText}. Faltan ${pendientes} verificaciones.`,
-        now);
+        now, enlaceComision(comisionId));
 
       return res.status(200).json({
         success: true,
@@ -1269,16 +1386,24 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
       db.collection('estatus').findOne({ order: 3 }),
     ]);
 
-    await Promise.all([
-      db.collection('comisiones-ubicaciones').updateOne(
-        { _id: comisionId },
-        { $set: { status: statusPendienteAprobacion._id, updated_at: now } }
-      ),
-      db.collection('comisiones-participantes').updateMany(
-        { comision_id: comisionId },
-        { $set: { status: statusPendienteAprobacion._id, updated_at: now } }
-      ),
-    ]);
+    // Solo avanza si sigue en el estatus leído: una solicitud repetida no debe
+    // regresar a Pendiente Aprobación una comisión que ya fue aprobada.
+    const avance = await db.collection('comisiones-ubicaciones').updateOne(
+      { _id: comisionId, status: comision.status },
+      { $set: { status: statusPendienteAprobacion._id, updated_at: now } }
+    );
+    if (avance.matchedCount === 0) {
+      return res.status(200).json({
+        success: true,
+        data: { todos_verificaron: true },
+        message: 'Verificación registrada',
+        error: null,
+      });
+    }
+    await db.collection('comisiones-participantes').updateMany(
+      { comision_id: comisionId },
+      { $set: { status: statusPendienteAprobacion._id, updated_at: now } }
+    );
 
     // ── Notificar a todos los participantes ───────────────────────────────────
     const todosParticipantes = await db
@@ -1287,16 +1412,17 @@ router.patch('/:id/verificar', authenticate, async (req, res) => {
       .project({ user: 1 })
       .toArray();
 
-    await notify(db, todosParticipantes.map(p => p.user),
+    // Dirección recibe solo el aviso de que ya puede aprobar.
+    const directorIds = await getPlazaDirectorIds(db, client, comision);
+    await notify(db, excluirUsuarios(todosParticipantes.map(p => p.user), directorIds),
       `Todos verificaron la comisión de ${locationText}. Ahora está en Pendiente de Aprobación.`,
-      now);
+      now, enlaceComision(comisionId));
 
     // ── Notificar a Director ───────────────────────────────────────────────
-    const directorIds = await getUserIdsByRole(db, 'Director');
     if (directorIds.length > 0) {
       await notify(db, directorIds,
         `La comisión de ${locationText} fue verificada y está lista para aprobación.`,
-        now);
+        now, enlaceComision(comisionId));
     }
 
     return res.status(200).json({
@@ -1463,7 +1589,15 @@ router.patch('/:id/aprobar', authenticate, authorize(['Administrador', 'Director
       ? `Tu comisión de ${comisionLocation} fue aprobada y está en Pendiente de Pago.`
       : `Tu comisión de ${comisionLocation} fue enviada a corrección: ${correction_comments}`;
 
-    await notify(db, participantes.map(p => p.user), msgParticipantes, now);
+    await notify(db, participantes.map(p => p.user), msgParticipantes, now, enlaceComision(comisionId));
+
+    // Quien registró la comisión debe corregirla, aunque no participe en ella
+    if (accion === 'correccion' && comision.created_by) {
+      const creador = excluirUsuarios([comision.created_by], participantes.map(p => p.user));
+      await notify(db, creador,
+        `La comisión de ${comisionLocation}, que registraste, fue enviada a corrección: ${correction_comments}`,
+        now, enlaceComision(comisionId));
+    }
 
     // ── Insertar crédito o deuda en wallet al aprobar ────────────────────────
     if (accion === 'aprobar') {
@@ -1534,7 +1668,7 @@ router.patch('/:id/aprobar', authenticate, authorize(['Administrador', 'Director
       const adminIds = await getUserIdsByRole(db, 'Administrador');
       await notify(db, adminIds,
         `La comisión de ${comisionLocation} fue aprobada y está lista para pago.`,
-        now);
+        now, enlaceComision(comisionId));
     }
 
     return res.status(200).json({
@@ -1705,11 +1839,13 @@ router.patch('/:id/pagar', authenticate, authorize(['Administrador']), async (re
         .project({ user: 1, commission_amount: 1, adjusted_commission: 1 })
         .toArray();
 
-      const directorIds = await getUserIdsByRole(db, 'Director');
-      const usersToNotify = [...new Set([...participantes.map(p => p.user.toString()), ...directorIds.map(id => id.toString())])];
+      const partIds = participantes.map(p => p.user);
+      await notify(db, partIds,
+        `¡Tu comisión de ${locationPago} ha sido pagada!`, now, enlaceComision(comisionId));
 
-      await notify(db, usersToNotify.map(id => new ObjectId(id)),
-        `¡Tu comisión de ${locationPago} ha sido pagada!`, now);
+      const directorIds = await getPlazaDirectorIds(db, client, comision);
+      await notify(db, excluirUsuarios(directorIds, partIds),
+        `La comisión de ${locationPago} fue pagada.`, now, enlaceComision(comisionId));
 
       // Solo comisiones normales generan débito en wallet; cancelaciones con penalización al cliente nunca acreditaron wallet
       if (!comision.is_cancellation) {
@@ -1882,11 +2018,9 @@ router.patch('/:id/revertir-pago', authenticate, authorize(['Administrador', 'Di
     };
     const locationPago = txt(comision?.location);
 
-    const directorIds = await getUserIdsByRole(db, 'Director');
-    const usersToNotify = [...new Set([...participantes.map(p => p.user.toString()), ...directorIds.map(id => id.toString())])];
-
-    await notify(db, usersToNotify.map(id => new ObjectId(id)),
-      `La comisión de ${locationPago} ha sido retornada a Pendiente por Pagar.`, now);
+    const directorIds = await getPlazaDirectorIds(db, client, comision);
+    await notify(db, [...participantes.map(p => p.user), ...directorIds],
+      `La comisión de ${locationPago} ha sido retornada a Pendiente por Pagar.`, now, enlaceComision(comisionId));
 
     return res.status(200).json({
       success: true,
@@ -1947,15 +2081,13 @@ router.patch('/:id/sugerencia-descomision', authenticate, authorize(['Administra
     // Notificar a Administradores y Directores si la sugerencia fue cargada por un Gerente
     if (req.user.roleName === 'Gerente') {
       const locText = comision.location?.text || 'Sin ubicación';
-      const adminAndDirIds = await db.collection('usuarios').aggregate([
-        { $lookup: { from: 'roles', localField: 'role', foreignField: '_id', as: 'r' } },
-        { $unwind: '$r' },
-        { $match: { 'r.name': { $in: ['Administrador', 'Director'] }, active: true } },
-        { $project: { _id: 1 } }
-      ]).toArray();
+      const [adminIds, directorIds] = await Promise.all([
+        getUserIdsByRole(db, 'Administrador'),
+        getPlazaDirectorIds(db, client, comision),
+      ]);
 
       const notifMsg = `💬 El Gerente ${req.user.name} sugirió descomisión para ${locText}: ${sugerenciaDoc.monto ? (sugerenciaDoc.tipo === 'porcentaje' ? sugerenciaDoc.monto + '%' : '$' + Number(sugerenciaDoc.monto).toLocaleString('es-MX')) : ''} "${sugerenciaDoc.comentario}"`;
-      await notify(db, adminAndDirIds.map(u => u._id), notifMsg, now);
+      await notify(db, [...adminIds, ...directorIds], notifMsg, now, enlaceComision(comisionId));
     }
 
     return res.status(200).json({
@@ -2166,7 +2298,8 @@ router.post('/:id/parcialidades', authenticate, authorize(['Administrador', 'Dir
         db,
         [...recipientsMap.values()],
         `Nueva parcialidad #${nextNumber} registrada para la cancelación ${locText} por ${req.user.name} (${formatMXN(validated.totalAmount)}). Pendiente de autorización.`,
-        now
+        now,
+        enlaceComision(comisionId)
       );
     }
 
@@ -2340,7 +2473,8 @@ router.patch('/:id/parcialidades/:instId', authenticate, authorize(['Administrad
           db,
           [...dirAdminMap.values()],
           `⚠️ Cambio en parcialidad #${inst.installment_number} de ${locText} por ${req.user.name}.${verificationsReset ? ' Se reinició el estatus de verificación.' : ''} Cambios: ${fullDiffText}.`,
-          now
+          now,
+          enlaceComision(comisionId)
         );
       }
 
@@ -2352,7 +2486,8 @@ router.patch('/:id/parcialidades/:instId', authenticate, authorize(['Administrad
           db,
           gerenteIds,
           `⚠️ Cambio en parcialidad #${inst.installment_number} de ${locText} por ${req.user.name}.${verificationsReset ? ' Se reinició el estatus de verificación para revisión.' : ''}${gerenteDiffText ? ' Cambios: ' + gerenteDiffText + '.' : ''}`,
-          now
+          now,
+          enlaceComision(comisionId)
         );
       }
 
@@ -2367,7 +2502,8 @@ router.patch('/:id/parcialidades/:instId', authenticate, authorize(['Administrad
           db,
           [new ObjectId(p.user_id)],
           `⚠️ Cambio en parcialidad #${inst.installment_number} de ${locText} por ${req.user.name}.${verificationsReset ? ' Se reinició tu verificación para que revises y verifiques nuevamente.' : ''}${ownText}`,
-          now
+          now,
+          enlaceComision(comisionId)
         );
       }
     } else if (approvalsReset) {
@@ -2383,7 +2519,8 @@ router.patch('/:id/parcialidades/:instId', authenticate, authorize(['Administrad
           db,
           [...priorApprovers.values()],
           `⚠️ Cambio en parcialidad #${inst.installment_number} de ${locText} por ${req.user.name}. Se reinició el estatus de validación. Cambios: ${fullDiffText}.`,
-          now
+          now,
+          enlaceComision(comisionId)
         );
       }
     } else if (wasCorrection) {
@@ -2399,7 +2536,8 @@ router.patch('/:id/parcialidades/:instId', authenticate, authorize(['Administrad
           db,
           [...recipientsMap.values()],
           `✅ Parcialidad #${inst.installment_number} de ${locText} corregida por ${req.user.name}. Pendiente de autorización.${fullDiffText ? ' Cambios: ' + fullDiffText : ''}`,
-          now
+          now,
+          enlaceComision(comisionId)
         );
       }
     } else if (changes.length > 0) {
@@ -2415,7 +2553,8 @@ router.patch('/:id/parcialidades/:instId', authenticate, authorize(['Administrad
           db,
           [...recipientsMap.values()],
           `✏️ Parcialidad #${inst.installment_number} de ${locText} editada por ${req.user.name}. Cambios: ${fullDiffText}.`,
-          now
+          now,
+          enlaceComision(comisionId)
         );
       }
     }
@@ -2563,7 +2702,8 @@ router.patch('/:id/parcialidades/:instId/aprobar', authenticate, authorize(['Adm
         db,
         otherRecipients.filter(oid => oid.toString() !== req.user.id.toString()),
         `La parcialidad #${inst.installment_number} de la cancelación ${locText} fue aprobada por ${req.user.name} (${approverSlot === 'director' ? 'Dirección' : 'Administración'}). Falta tu autorización.`,
-        now
+        now,
+        enlaceComision(comisionId)
       );
 
       return res.status(200).json({
@@ -2746,7 +2886,8 @@ router.patch('/:id/parcialidades/:instId/aprobar', authenticate, authorize(['Adm
         db,
         [...notifySet.values()],
         `✅ La parcialidad #${inst.installment_number} de la cancelación ${locText} fue autorizada y aplicada en cartera.`,
-        now
+        now,
+        enlaceComision(comisionId)
       );
     }
 
@@ -2756,7 +2897,8 @@ router.patch('/:id/parcialidades/:instId/aprobar', authenticate, authorize(['Adm
         db,
         adminIds,
         `✅ La cancelación ${locText} ha quedado cubierta al 100%. Ya puedes aprobar el cierre final para marcarla como Pagada.`,
-        now
+        now,
+        enlaceComision(comisionId)
       );
     }
 
@@ -2943,7 +3085,8 @@ router.patch('/:id/parcialidades/:instId/corregir', authenticate, authorize(['Ad
       db,
       gerenteIds,
       `🔧 La parcialidad #${inst.installment_number} de la cancelación ${locText} fue enviada a corrección por ${req.user.name}: "${comments}".${wasApproved ? ' Los abonos aplicados en cartera fueron revertidos automáticamente.' : ''}`,
-      now
+      now,
+      enlaceComision(comisionId)
     );
 
     // Notificar a la otra parte aprobadora si venía de pending_approval o approved
@@ -2959,7 +3102,8 @@ router.patch('/:id/parcialidades/:instId/corregir', authenticate, authorize(['Ad
         db,
         [...otherApprovers.values()],
         `🔧 La parcialidad #${inst.installment_number} de la cancelación ${locText} fue enviada a corrección por ${req.user.name}: "${comments}".${wasApproved ? ' Los abonos en cartera fueron revertidos.' : ''}`,
-        now
+        now,
+        enlaceComision(comisionId)
       );
     }
 
@@ -3032,7 +3176,8 @@ router.delete('/:id/parcialidades/:instId', authenticate, authorize(['Administra
         db,
         priorApprovers,
         `La parcialidad #${inst.installment_number} de la cancelación ${locText} fue descartada por ${req.user.name}.`,
-        now
+        now,
+        enlaceComision(comisionId)
       );
     }
 
@@ -3116,7 +3261,8 @@ router.patch('/:id/cerrar-cancelacion', authenticate, authorize(['Administrador'
       db,
       [...notifyIds.values()],
       `✅ La cancelación de ${locText} ha sido liquidada al 100% y cerrada como Pagada.`,
-      now
+      now,
+      enlaceComision(comisionId)
     );
 
     return res.status(200).json({
@@ -3609,7 +3755,7 @@ router.post('/', authenticate, async (req, res) => {
 
     // ── 7. Notificar a cada participante ──────────────────────────────────────
     await notify(db, participantesConId.map(p => p.user),
-      `Fuiste incluido en una nueva comisión de ${location.text}.`, now);
+      `Fuiste incluido en una nueva comisión de ${location.text}.`, now, enlaceComision(comisionId));
 
     // ── 8. Respuesta ──────────────────────────────────────────────────────────
     return res.status(201).json({
@@ -4058,243 +4204,296 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
 
     const finalStatus = (reset_verifications === false) ? comision.status : statusInicial._id;
 
-    // ── 4. Actualizar comisiones-ubicaciones ──────────────────────────────────
-    await db.collection('comisiones-ubicaciones').updateOne(
-      { _id: new ObjectId(id) },
-      {
-        $set: {
-          company, development, location, concept,
-          commission_type, sale_price, total_commission,
-          client_name: client_name ?? null,
-          operation_date: new Date(operation_date),
-          register_date: new Date(register_date),
-          status: finalStatus,
-          correction_comments: null,
-          is_cancellation,
-          penalty_target,
-          updated_at: now,
+    // Comisión, participantes y cartera se guardan juntos: o todo, o nada.
+    await runInTransaction(req.app.locals.mongoClient, async (session) => {
+      // ── 4. Actualizar comisiones-ubicaciones ──────────────────────────────────
+      // Solo se guarda si nadie cambió la comisión desde que se leyó (p. ej. la
+      // Dirección la aprobó mientras tanto); si no, se perdería ese cambio.
+      const ubiUpdate = await db.collection('comisiones-ubicaciones').updateOne(
+        { _id: new ObjectId(id), status: comision.status, updated_at: comision.updated_at ?? null },
+        {
+          $set: {
+            company, development, location, concept,
+            commission_type, sale_price, total_commission,
+            client_name: client_name ?? null,
+            operation_date: new Date(operation_date),
+            register_date: new Date(register_date),
+            status: finalStatus,
+            correction_comments: null,
+            is_cancellation,
+            penalty_target,
+            updated_at: now,
+          },
         },
+        { session }
+      );
+      if (ubiUpdate.matchedCount === 0) throw new ComisionModificadaError();
+
+      // ── 5. Sincronizar participantes ──────────────────────────────────────────
+      // Los que siguen se actualizan en su lugar y conservan su _id. Sin reinicio, no
+      // se escriben verification ni status: así no se pisa una verificación simultánea.
+      const participantesCol = db.collection('comisiones-participantes');
+      const sobrantes = await participantesCol
+        .find({ comision_id: new ObjectId(id) }, { session }).toArray();
+      const nuevos = [];
+
+      for (const doc of participanteDocs) {
+        const idx = sobrantes.findIndex(op =>
+          op.user.toString() === doc.user.toString() && op.role_in_comision === doc.role_in_comision
+        );
+        if (idx === -1) {
+          nuevos.push({ ...doc });
+          continue;
+        }
+        const [actual] = sobrantes.splice(idx, 1);
+        const cambios = {
+          percentage: doc.percentage,
+          commission_amount: doc.commission_amount,
+          adjusted_commission: null,
+          correction_comments: null,
+          updated_at: now,
+        };
+        if (reset_verifications !== false) {
+          cambios.verification = false;
+          cambios.status = statusInicial._id;
+        }
+        await participantesCol.updateOne({ _id: actual._id }, { $set: cambios }, { session });
       }
-    );
 
-    // ── 5. Borrar participantes anteriores y reinsertar ───────────────────────
-    await db.collection('comisiones-participantes')
-      .deleteMany({ comision_id: new ObjectId(id) });
+      if (sobrantes.length > 0) {
+        await participantesCol.deleteMany({ _id: { $in: sobrantes.map(p => p._id) } }, { session });
+      }
+      if (nuevos.length > 0) {
+        await participantesCol.insertMany(nuevos, { session });
+      }
 
-    await db.collection('comisiones-participantes')
-      .insertMany(participanteDocs);
+      // ── 5.5 Sincronizar Cartera y Billetera ───────────────────────────────────
+      // 1. Obtener deudas previas para respaldar pagos ya hechos
+      const oldDebts = await db.collection('debts').find({
+        $or: [
+          { comision_id: new ObjectId(id) },
+          { description: `Penalización por cancelación - ${comision.location?.text || comision.location?.id}` }
+        ]
+      }, { session }).toArray();
 
-    // ── 5.5 Sincronizar Cartera y Billetera ───────────────────────────────────
-    // 1. Obtener deudas previas para respaldar pagos ya hechos
-    const oldDebts = await db.collection('debts').find({
-      $or: [
-        { comision_id: new ObjectId(id) },
-        { description: `Penalización por cancelación - ${comision.location?.text || comision.location?.id}` }
-      ]
-    }).toArray();
+      const userPaymentsMap = new Map();
+      for (const debt of oldDebts) {
+        const payments = await db.collection('walletTransactions').find({ debt_id: debt._id }, { session }).toArray();
+        const totalPaid = payments.reduce((sum, p) => sum + parseFloat(p.amount.toString()), 0);
+        userPaymentsMap.set(debt.user_id.toString(), {
+          totalPaid,
+          transactions: payments
+        });
+      }
 
-    const userPaymentsMap = new Map();
-    for (const debt of oldDebts) {
-      const payments = await db.collection('walletTransactions').find({ debt_id: debt._id }).toArray();
-      const totalPaid = payments.reduce((sum, p) => sum + parseFloat(p.amount.toString()), 0);
-      userPaymentsMap.set(debt.user_id.toString(), {
-        totalPaid,
-        transactions: payments
-      });
-    }
+      // 2. Borrar solo transacciones directas de la comisión (debt_id: null),
+      // preservando los abonos a deudas/parcialidades que se re-asocian a la nueva deuda.
+      await db.collection('walletTransactions').deleteMany({ comision_id: new ObjectId(id), debt_id: null }, { session });
 
-    // 2. Borrar solo transacciones directas de la comisión (debt_id: null),
-    // preservando los abonos a deudas/parcialidades que se re-asocian a la nueva deuda.
-    await db.collection('walletTransactions').deleteMany({ comision_id: new ObjectId(id), debt_id: null });
+      // 3. Borrar deudas viejas
+      await db.collection('debts').deleteMany({
+        $or: [
+          { comision_id: new ObjectId(id) },
+          { description: `Penalización por cancelación - ${comision.location?.text || comision.location?.id}` }
+        ]
+      }, { session });
 
-    // 3. Borrar deudas viejas
-    await db.collection('debts').deleteMany({
-      $or: [
-        { comision_id: new ObjectId(id) },
-        { description: `Penalización por cancelación - ${comision.location?.text || comision.location?.id}` }
-      ]
-    });
+      // 4. Si sigue siendo cancelación a miembros, regenerar las deudas con los nuevos montos y re-asociar pagos
+      if (is_cancellation && penalty_target === 'miembros') {
+        for (const p of participanteDocs) {
+          if (p.commission_amount < 0) {
+            const absAmount = Math.abs(p.commission_amount);
+            const userIdStr = p.user.toString();
+            const paymentData = userPaymentsMap.get(userIdStr) || { totalPaid: 0, transactions: [] };
+            const alreadyPaid = paymentData.totalPaid;
 
-    // 4. Si sigue siendo cancelación a miembros, regenerar las deudas con los nuevos montos y re-asociar pagos
-    if (is_cancellation && penalty_target === 'miembros') {
-      for (const p of participanteDocs) {
-        if (p.commission_amount < 0) {
-          const absAmount = Math.abs(p.commission_amount);
-          const userIdStr = p.user.toString();
-          const paymentData = userPaymentsMap.get(userIdStr) || { totalPaid: 0, transactions: [] };
-          const alreadyPaid = paymentData.totalPaid;
+            const remaining = Math.max(0, absAmount - alreadyPaid);
+            const status = remaining === 0 ? 'paid' : 'active';
 
-          const remaining = Math.max(0, absAmount - alreadyPaid);
-          const status = remaining === 0 ? 'paid' : 'active';
+            const newDebtDoc = {
+              user_id: p.user,
+              comision_id: new ObjectId(id),
+              type: 'penalty',
+              description: `Penalización por cancelación - ${location.text}`,
+              total_amount: toDecimal(absAmount),
+              remaining_balance: toDecimal(remaining),
+              status: status,
+              created_by: new ObjectId(req.user.id),
+              created_at: now,
+              updated_at: now,
+            };
 
-          const newDebtDoc = {
-            user_id: p.user,
-            comision_id: new ObjectId(id),
-            type: 'penalty',
-            description: `Penalización por cancelación - ${location.text}`,
-            total_amount: toDecimal(absAmount),
-            remaining_balance: toDecimal(remaining),
-            status: status,
-            created_by: new ObjectId(req.user.id),
-            created_at: now,
+            const { insertedId: newDebtId } = await db.collection('debts').insertOne(newDebtDoc, { session });
+
+            // Re-asociar transacciones de pago existentes a la nueva deuda
+            if (paymentData.transactions.length > 0) {
+              const txIds = paymentData.transactions.map(t => t._id);
+              await db.collection('walletTransactions').updateMany(
+                { _id: { $in: txIds } },
+                {
+                  $set: {
+                    debt_id: newDebtId,
+                    description: `Pago a deuda — Penalización por cancelación - ${location.text}`
+                  }
+                },
+                { session }
+              );
+            }
+
+            // Si el asesor pagó de más, le reembolsamos la diferencia como crédito en su wallet
+            if (alreadyPaid > absAmount) {
+              const refundAmount = parseFloat((alreadyPaid - absAmount).toFixed(2));
+              await db.collection('walletTransactions').insertOne({
+                user_id: p.user,
+                type: 'credit',
+                amount: toDecimal(refundAmount),
+                concept: 'payment',
+                description: `Ajuste por saldo a favor - Penalización por cancelación - ${location.text}`,
+                debt_id: newDebtId,
+                comision_id: null,
+                reference_date: now,
+                created_by: new ObjectId(req.user.id),
+                created_at: now
+              }, { session });
+            }
+          }
+        }
+
+        // Sincronizar parcialidad abierta (si existe) con los nuevos participantes / montos
+        const openInst = await db.collection('cancellation_installments').findOne({
+          comision_id: { $in: getIdMatches(new ObjectId(id)) },
+          status: { $in: ['pending_approval', 'correction'] },
+        }, { session });
+        if (openInst) {
+          const partUserIds = participanteDocs.map(p => p.user);
+          const userDocs = await db.collection('usuarios')
+            .find({ _id: { $in: partUserIds } }, { session })
+            .project({ _id: 1, name: 1 })
+            .toArray();
+          const userNameMap = new Map(userDocs.map(u => [u._id.toString(), u.name || 'Desconocido']));
+          const prevItemsMap = new Map((openInst.items || []).map(i => [i.user_id.toString(), i]));
+          const bodyInstMap = new Map();
+          if (Array.isArray(req.body.initial_installment)) {
+            for (const row of req.body.initial_installment) {
+              if (row && row.user_id) bodyInstMap.set(row.user_id.toString(), row);
+            }
+          }
+
+          const syncedItems = [];
+          let syncedTotal = 0;
+          let changed = false;
+
+          for (const p of participanteDocs) {
+            const uidStr = p.user.toString();
+            const uName = userNameMap.get(uidStr) || 'Desconocido';
+            const initialPenalty = parseFloat(Math.abs(p.commission_amount || 0).toFixed(2));
+            const prevIt = prevItemsMap.get(uidStr);
+            const inp = bodyInstMap.get(uidStr);
+
+            let pct = prevIt ? parseFloat(prevIt.percentage || 0) : 0;
+            let amt = parseFloat(((initialPenalty * pct) / 100).toFixed(2));
+
+            if (p.role_in_comision === 'director' && req.user.roleName === 'Gerente') {
+              pct = prevIt ? parseFloat(prevIt.percentage || 0) : 0;
+              amt = prevIt ? parseFloat(prevIt.amount || 0) : 0;
+            } else if (inp !== undefined) {
+              const hasPct = inp.percentage !== undefined && inp.percentage !== null && inp.percentage !== '';
+              const hasAmt = inp.amount !== undefined && inp.amount !== null && inp.amount !== '';
+              if (hasPct) {
+                pct = Math.max(0, Math.min(100, parseFloat(inp.percentage) || 0));
+                amt = parseFloat(((initialPenalty * pct) / 100).toFixed(2));
+              } else if (hasAmt) {
+                amt = Math.max(0, Math.min(initialPenalty, parseFloat(inp.amount) || 0));
+                pct = initialPenalty > 0 ? parseFloat(((amt / initialPenalty) * 100).toFixed(2)) : 0;
+              }
+            }
+
+            if (amt > 0) {
+              const walletBal = Math.max(0, await netBalanceHelper(db, p.user, session));
+              if (amt > walletBal + 0.01) {
+                amt = walletBal;
+                pct = initialPenalty > 0 ? parseFloat(((amt / initialPenalty) * 100).toFixed(2)) : 0;
+              }
+            }
+
+            amt = parseFloat(amt.toFixed(2));
+            pct = parseFloat(pct.toFixed(2));
+            if (!prevIt || Math.abs((prevIt.amount || 0) - amt) > 0.009 || Math.abs((prevIt.percentage || 0) - pct) > 0.01) {
+              changed = true;
+            }
+
+            syncedItems.push({
+              user_id: p.user,
+              user_name: uName,
+              role_in_comision: p.role_in_comision,
+              initial_penalty: initialPenalty,
+              percentage: pct,
+              amount: amt,
+            });
+            syncedTotal += amt;
+          }
+
+          const updateInstSet = {
+            items: syncedItems,
+            total_amount: parseFloat(syncedTotal.toFixed(2)),
             updated_at: now,
           };
-
-          const { insertedId: newDebtId } = await db.collection('debts').insertOne(newDebtDoc);
-
-          // Re-asociar transacciones de pago existentes a la nueva deuda
-          if (paymentData.transactions.length > 0) {
-            const txIds = paymentData.transactions.map(t => t._id);
-            await db.collection('walletTransactions').updateMany(
-              { _id: { $in: txIds } },
-              {
-                $set: {
-                  debt_id: newDebtId,
-                  description: `Pago a deuda — Penalización por cancelación - ${location.text}`
-                }
-              }
-            );
+          if (changed) {
+            updateInstSet.approvals = {
+              director: { approved: false, user_id: null, user_name: null, approved_at: null },
+              admin: { approved: false, user_id: null, user_name: null, approved_at: null },
+            };
           }
-
-          // Si el asesor pagó de más, le reembolsamos la diferencia como crédito en su wallet
-          if (alreadyPaid > absAmount) {
-            const refundAmount = parseFloat((alreadyPaid - absAmount).toFixed(2));
-            await db.collection('walletTransactions').insertOne({
-              user_id: p.user,
-              type: 'credit',
-              amount: toDecimal(refundAmount),
-              concept: 'payment',
-              description: `Ajuste por saldo a favor - Penalización por cancelación - ${location.text}`,
-              debt_id: newDebtId,
-              comision_id: null,
-              reference_date: now,
-              created_by: new ObjectId(req.user.id),
-              created_at: now
-            });
-          }
+          await db.collection('cancellation_installments').updateOne(
+            { _id: openInst._id },
+            { $set: updateInstSet },
+            { session }
+          );
         }
       }
 
-      // Sincronizar parcialidad abierta (si existe) con los nuevos participantes / montos
-      const openInst = await db.collection('cancellation_installments').findOne({
-        comision_id: { $in: getIdMatches(new ObjectId(id)) },
-        status: { $in: ['pending_approval', 'correction'] },
-      });
-      if (openInst) {
-        const partUserIds = participanteDocs.map(p => p.user);
-        const userDocs = await db.collection('usuarios')
-          .find({ _id: { $in: partUserIds } })
-          .project({ _id: 1, name: 1 })
-          .toArray();
-        const userNameMap = new Map(userDocs.map(u => [u._id.toString(), u.name || 'Desconocido']));
-        const prevItemsMap = new Map((openInst.items || []).map(i => [i.user_id.toString(), i]));
-        const bodyInstMap = new Map();
-        if (Array.isArray(req.body.initial_installment)) {
-          for (const row of req.body.initial_installment) {
-            if (row && row.user_id) bodyInstMap.set(row.user_id.toString(), row);
-          }
-        }
-
-        const syncedItems = [];
-        let syncedTotal = 0;
-        let changed = false;
-
-        for (const p of participanteDocs) {
-          const uidStr = p.user.toString();
-          const uName = userNameMap.get(uidStr) || 'Desconocido';
-          const initialPenalty = parseFloat(Math.abs(p.commission_amount || 0).toFixed(2));
-          const prevIt = prevItemsMap.get(uidStr);
-          const inp = bodyInstMap.get(uidStr);
-
-          let pct = prevIt ? parseFloat(prevIt.percentage || 0) : 0;
-          let amt = parseFloat(((initialPenalty * pct) / 100).toFixed(2));
-
-          if (p.role_in_comision === 'director' && req.user.roleName === 'Gerente') {
-            pct = prevIt ? parseFloat(prevIt.percentage || 0) : 0;
-            amt = prevIt ? parseFloat(prevIt.amount || 0) : 0;
-          } else if (inp !== undefined) {
-            const hasPct = inp.percentage !== undefined && inp.percentage !== null && inp.percentage !== '';
-            const hasAmt = inp.amount !== undefined && inp.amount !== null && inp.amount !== '';
-            if (hasPct) {
-              pct = Math.max(0, Math.min(100, parseFloat(inp.percentage) || 0));
-              amt = parseFloat(((initialPenalty * pct) / 100).toFixed(2));
-            } else if (hasAmt) {
-              amt = Math.max(0, Math.min(initialPenalty, parseFloat(inp.amount) || 0));
-              pct = initialPenalty > 0 ? parseFloat(((amt / initialPenalty) * 100).toFixed(2)) : 0;
-            }
-          }
-
-          if (amt > 0) {
-            const walletBal = Math.max(0, await netBalanceHelper(db, p.user));
-            if (amt > walletBal + 0.01) {
-              amt = walletBal;
-              pct = initialPenalty > 0 ? parseFloat(((amt / initialPenalty) * 100).toFixed(2)) : 0;
-            }
-          }
-
-          amt = parseFloat(amt.toFixed(2));
-          pct = parseFloat(pct.toFixed(2));
-          if (!prevIt || Math.abs((prevIt.amount || 0) - amt) > 0.009 || Math.abs((prevIt.percentage || 0) - pct) > 0.01) {
-            changed = true;
-          }
-
-          syncedItems.push({
+      // 5. Si la comisión no es cancelación y ya estaba aprobada (en Pendiente Pago), reinsertar créditos de wallet
+      if (!is_cancellation && reset_verifications === false && comision.statusObj && comision.statusObj.order === 5) {
+        const txs = participanteDocs.map(p => {
+          const monto = parseFloat((p.adjusted_commission ?? p.commission_amount ?? 0).toString());
+          return {
             user_id: p.user,
-            user_name: uName,
-            role_in_comision: p.role_in_comision,
-            initial_penalty: initialPenalty,
-            percentage: pct,
-            amount: amt,
-          });
-          syncedTotal += amt;
-        }
-
-        const updateInstSet = {
-          items: syncedItems,
-          total_amount: parseFloat(syncedTotal.toFixed(2)),
-          updated_at: now,
-        };
-        if (changed) {
-          updateInstSet.approvals = {
-            director: { approved: false, user_id: null, user_name: null, approved_at: null },
-            admin: { approved: false, user_id: null, user_name: null, approved_at: null },
+            type: 'credit',
+            amount: Decimal128.fromString(monto.toFixed(2)),
+            concept: 'commission',
+            description: `Comisión aprobada - ${location?.text || comision.location?.text || 'Sin ubicación'}`,
+            debt_id: null,
+            comision_id: new ObjectId(id),
+            reference_date: now,
+            created_by: comision.created_by,
+            created_at: now
           };
+        }).filter(t => parseFloat(t.amount.toString()) !== 0);
+
+        if (txs.length > 0) {
+          await db.collection('walletTransactions').insertMany(txs, { session });
         }
-        await db.collection('cancellation_installments').updateOne(
-          { _id: openInst._id },
-          { $set: updateInstSet }
-        );
       }
+    });
+
+    // ── 6. Notificar los cambios ──────────────────────────────────────────────
+    // La edición ya se guardó: si falla el aviso, no se reporta como error.
+    try {
+      await notificarEdicion(db, req.app.locals.mongoClient, {
+        antes: comision,
+        despues: {
+          company, development, location, concept, commission_type, sale_price,
+          client_name, operation_date, is_cancellation, penalty_target,
+        },
+        partsAntes: oldParticipantes,
+        partsDespues: participanteDocs,
+        reinicio: reset_verifications !== false,
+        editor: req.user,
+        now,
+      });
+    } catch (notifError) {
+      console.error('[PATCH /api/comisiones/editar] No se pudo notificar la edición:', notifError);
     }
-
-    // 5. Si la comisión no es cancelación y ya estaba aprobada (en Pendiente Pago), reinsertar créditos de wallet
-    if (!is_cancellation && reset_verifications === false && comision.statusObj && comision.statusObj.order === 5) {
-      const txs = participanteDocs.map(p => {
-        const monto = parseFloat((p.adjusted_commission ?? p.commission_amount ?? 0).toString());
-        return {
-          user_id: p.user,
-          type: 'credit',
-          amount: Decimal128.fromString(monto.toFixed(2)),
-          concept: 'commission',
-          description: `Comisión aprobada - ${location?.text || comision.location?.text || 'Sin ubicación'}`,
-          debt_id: null,
-          comision_id: new ObjectId(id),
-          reference_date: now,
-          created_by: comision.created_by,
-          created_at: now
-        };
-      }).filter(t => parseFloat(t.amount.toString()) !== 0);
-
-      if (txs.length > 0) {
-        await db.collection('walletTransactions').insertMany(txs);
-      }
-    }
-
-    // ── 6. Notificar a cada participante ──────────────────────────────────────
-    const notifMsg = (reset_verifications === false)
-      ? `La comisión de ${location.text} fue actualizada.`
-      : `La comisión de ${location.text} fue editada y requiere nueva verificación.`;
-    await notify(db, participanteDocs.map(p => p.user), notifMsg, now);
 
     return res.status(200).json({
       success: true,
@@ -4306,6 +4505,13 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
     });
 
   } catch (error) {
+    if (error instanceof ComisionModificadaError) {
+      return res.status(409).json({
+        success: false, data: null,
+        message: 'La comisión cambió mientras la editabas (por ejemplo, fue verificada o aprobada). No se guardó nada; recarga la página y vuelve a intentarlo.',
+        error: null,
+      });
+    }
     console.error('[PATCH /api/comisiones/:id]', error);
     return res.status(500).json({
       success: false, data: null,
@@ -4520,6 +4726,9 @@ router.delete('/eliminar/:id', authenticate, async (req, res) => {
       });
     }
 
+    const participantes = await db.collection('comisiones-participantes')
+      .find({ comision_id: new ObjectId(id) }).project({ user: 1 }).toArray();
+
     // ── 3. Eliminar participantes, parcialidades y ubicación ─────────────────
     await db.collection('comisiones-participantes')
       .deleteMany({ comision_id: new ObjectId(id) });
@@ -4529,6 +4738,14 @@ router.delete('/eliminar/:id', authenticate, async (req, res) => {
 
     await db.collection('comisiones-ubicaciones')
       .deleteOne({ _id: new ObjectId(id) });
+
+    // La comisión ya se eliminó: si falla el aviso, no se reporta como error.
+    try {
+      await notify(db, excluirUsuarios(participantes.map(p => p.user), [userId]),
+        `${req.user.name} eliminó la comisión de ${nombreComision(comision)}.`);
+    } catch (notifError) {
+      console.error('[DELETE /api/comisiones/eliminar] No se pudo notificar:', notifError);
+    }
 
     return res.status(200).json({
       success: true,

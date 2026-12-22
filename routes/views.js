@@ -58,6 +58,10 @@ router.get('/historial-comisiones', checkRole(), (req, res) => {
   res.render('historial-comisiones', { title: 'Historial de Comisiones', currentPage: 'historial' });
 });
 
+router.get('/notificaciones', checkRole(), (req, res) => {
+  res.render('notificaciones', { title: 'Notificaciones', currentPage: 'notificaciones' });
+});
+
 // Solo Gerente, Director, Administrador
 router.get('/cartera-deudores', checkRole(['Gerente', 'Director', 'Administrador']), (req, res) => {
   res.render('cartera-deudores', { title: 'Cartera de Deudores', currentPage: 'cartera-deudores' });

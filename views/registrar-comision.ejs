@@ -3605,7 +3605,7 @@
                             if (!j.success) { showAlert('Error', j.message, 'error'); return; }
 
                             showAlert('¡Comisión actualizada!',
-                                'Los cambios fueron guardados. El estatus y verificaciones fueron reiniciados.',
+                                j.message,
                                 'success');
 
                             // Regresar al listado después de 1.5s

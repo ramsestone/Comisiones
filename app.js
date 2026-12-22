@@ -10,6 +10,7 @@ const { injectUserLocals } = require('./JWT/authCookies');
 const cron = require('node-cron');
 const { syncEKData } = require('./services/ekSyncService');
 const { checkAndNotifyCancellationReminders } = require('./services/cancellationReminderService');
+const { checkAndNotifyPendingReminders } = require('./services/pendingReminderService');
 
 
 const app = express();
@@ -111,6 +112,15 @@ connectDatabase().then(() => {
         }
       } catch (err) {
         console.error('Error en cron job de recordatorio de descomisiones:', err);
+      }
+    });
+
+    // Recordatorio de comisiones con 24 horas sin actividad (revisa cada hora)
+    cron.schedule('0 * * * *', async () => {
+      try {
+        await checkAndNotifyPendingReminders(app.locals.mongoClient);
+      } catch (err) {
+        console.error('Error en cron job de recordatorio de pendientes:', err);
       }
     });
   });

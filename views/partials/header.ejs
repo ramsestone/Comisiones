@@ -19,11 +19,11 @@
       <div class="notif-panel" id="notifPanel">
         <div class="notif-panel-head">
           <span class="notif-panel-title">Notificaciones</span>
-          <button class="notif-mark-all" onclick="markAllRead()">Marcar leídas</button>
         </div>
         <div class="notif-list" id="notifList">
           <div class="notif-loading"><i class="fas fa-circle-notch fa-spin"></i></div>
         </div>
+        <a class="notif-show-all" href="/notificaciones">Mostrar Todas</a>
       </div>
     </div>
 
@@ -63,6 +63,19 @@
   }
 
   // ── Render ───────────────────────────────────────────────────────
+  window.notifUtils = { escapeHtml: escapeHtml, safeLink: safeLink };
+
+  function escapeHtml(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  // Solo se permiten rutas internas
+  function safeLink(link) {
+    return /^\/(?![\/\\])/.test(link || '') ? link : '/comisiones';
+  }
+
   function renderNotifs(notifs) {
     const list  = document.getElementById('notifList');
     const badge = document.getElementById('notifBadge');
@@ -77,11 +90,11 @@
     }
 
     list.innerHTML = notifs.map(function(n) {
-      const link = n.link || '/comisiones';
+      const link = escapeHtml(safeLink(n.link));
       return '<div class="notif-item' + (n.read ? ' read' : '') + '" data-id="' + n._id + '" data-link="' + link + '" onclick="handleNotifClick(this)">' +
         '<span class="notif-dot"></span>' +
         '<div class="notif-body">' +
-          '<p class="notif-msg">' + n.message + '</p>' +
+          '<p class="notif-msg">' + escapeHtml(n.message) + '</p>' +
           '<span class="notif-time">' + timeAgo(n.created_at) + '</span>' +
         '</div>' +
       '</div>';
@@ -94,16 +107,35 @@
       const r = await fetch('/api/notificaciones', { credentials: 'include' });
       if (!r.ok) return;
       const j = await r.json();
-      if (j.success) renderNotifs(j.data || []);
+      if (!j.success) return;
+      renderNotifs(j.data || []);
+      return j.data || [];
     } catch(e) {}
   }
+
+  // Marca como leídas todas hasta la más reciente que se mostró. En pantalla se
+  // siguen distinguiendo las nuevas hasta la próxima vez que se abra.
+  window.markNotifsRead = async function(notifs) {
+    if (!notifs || !notifs.length) return;
+    try {
+      const r = await fetch('/api/notificaciones/read-all', {
+        method: 'PATCH', credentials: 'include', keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hasta: notifs[0].created_at })
+      });
+      if (!r.ok) return;
+      const badge = document.getElementById('notifBadge');
+      badge.textContent = '';
+      badge.classList.remove('visible');
+    } catch(e) {}
+  };
 
   // ── Panel toggle ─────────────────────────────────────────────────
   window.toggleNotifPanel = function() {
     const panel = document.getElementById('notifPanel');
     const isOpen = panel.classList.contains('open');
     panel.classList.toggle('open', !isOpen);
-    if (!isOpen) loadNotifs();
+    if (!isOpen) loadNotifs().then(markNotifsRead);
   };
 
   // ── Cerrar al hacer click fuera ──────────────────────────────────
@@ -114,34 +146,9 @@
     }
   });
 
-  // ── Marcar una como leída ────────────────────────────────────────
-  window.handleNotifClick = async function(el) {
-    if (!el.classList.contains('read')) {
-      el.classList.add('read');
-      var badge = document.getElementById('notifBadge');
-      var unread = document.querySelectorAll('.notif-item:not(.read)').length;
-      badge.textContent = unread > 9 ? '9+' : (unread || '');
-      badge.classList.toggle('visible', unread > 0);
-      try {
-        await fetch('/api/notificaciones/' + el.dataset.id + '/read', {
-          method: 'PATCH', credentials: 'include'
-        });
-      } catch(e) {}
-    }
-    
-    if (el.dataset.link) {
-      window.location.href = el.dataset.link;
-    }
-  };
-
-  // ── Marcar todas como leídas ─────────────────────────────────────
-  window.markAllRead = function() {
-    document.querySelectorAll('.notif-item:not(.read)').forEach(function(el) {
-      el.classList.add('read');
-    });
-    document.getElementById('notifBadge').textContent = '';
-    document.getElementById('notifBadge').classList.remove('visible');
-    fetch('/api/notificaciones/read-all', { method: 'PATCH', credentials: 'include' });
+  // ── Abrir la comisión de una notificación ────────────────────────
+  window.handleNotifClick = function(el) {
+    if (el.dataset.link) window.location.href = el.dataset.link;
   };
 
   // ── Sincronizar DB V10 ───────────────────────────────────────────
@@ -178,7 +185,7 @@
   };
 
   // ── Carga inicial (sólo badge) ───────────────────────────────────
-  loadNotifs();
+  if (window.location.pathname !== '/notificaciones') loadNotifs();
 })();
 </script>
 <script>

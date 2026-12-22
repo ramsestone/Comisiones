@@ -254,25 +254,27 @@
   text-transform: uppercase;
   letter-spacing: 0.07em;
 }
-.notif-mark-all {
-  font-size: 11px;
-  font-weight: 500;
-  color: #60e61a;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  font-family: inherit;
-  transition: color 0.15s;
-}
-.notif-mark-all:hover { color: #7af028; }
-
 .notif-list {
   max-height: 340px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(96,230,26,0.2) transparent;
 }
+
+.notif-show-all {
+  display: block;
+  padding: 11px 14px;
+  border-top: 1px solid rgba(97,166,14,0.25);
+  background: rgba(97,166,14,0.12);
+  color: #ffffff;
+  font-family: 'Montserrat', Helvetica, Arial, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.notif-show-all:hover,
+.notif-show-all:focus-visible { background: rgba(97,166,14,0.25); }
 
 .notif-loading,
 .notif-empty {

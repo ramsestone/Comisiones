@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" type="image/svg+xml" href="/img/bill-icon.svg">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Notificaciones</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="/styles/layout.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f1e1e; --surface: #162828;
+      --verde: #61a60e; --borde: rgba(97,166,14,0.25); --borde-suave: rgba(97,166,14,0.14); --tinte: rgba(97,166,14,0.12);
+      --texto: #ffffff; --texto-2: #8fada0;
+    }
+    body { font-family: 'Montserrat', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--texto); min-height: 100vh; }
+    .main-area { background: var(--bg); }
+    .app-header { background: rgba(15,30,30,0.98); }
+
+    .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .star { position: absolute; border-radius: 50%; opacity: 0.1; animation: twinkle var(--dur) ease-in-out infinite alternate; }
+    @keyframes twinkle { from { opacity: 0.1; } to { opacity: 0.7; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hn-content { position: relative; z-index: 1; max-width: 1020px; width: 92%; margin: 0 auto; padding: 2rem 0 3rem; }
+    .hn-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 1.6rem; }
+    .hn-head h1 { font-size: 1.25rem; font-weight: 600; }
+    .hn-total { font-size: 0.8rem; font-weight: 600; color: var(--texto-2); }
+
+    .hn-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 1.4rem; padding: 12px 14px; background: var(--surface); border: 1px solid var(--borde); border-radius: 12px; }
+    .hn-filtros input, .hn-filtros select { height: 36px; padding: 0 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--bg); color: var(--texto); font: 500 0.8rem 'Montserrat', Helvetica, Arial, sans-serif; color-scheme: dark; transition: border-color 0.15s; }
+    .hn-filtros input:hover, .hn-filtros select:hover { border-color: var(--verde); }
+    .hn-filtros input:focus-visible, .hn-filtros select:focus-visible { outline: 2px solid var(--verde); outline-offset: 1px; }
+    .hn-filtros select { flex: 1 1 170px; min-width: 0; cursor: pointer; }
+    .hn-buscar { position: relative; flex: 1 1 100%; }
+    .hn-buscar i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.8rem; color: var(--texto-2); pointer-events: none; }
+    .hn-buscar input { width: 100%; padding-left: 34px; }
+    .hn-buscar input::placeholder { color: var(--texto-2); }
+    .hn-fecha { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 500; color: var(--texto-2); }
+    .hn-limpiar { height: 36px; margin-left: auto; padding: 0 14px; border: 1px solid var(--borde); border-radius: 8px; background: transparent; color: var(--texto); font: 600 0.78rem 'Montserrat', Helvetica, Arial, sans-serif; cursor: pointer; }
+    .hn-limpiar:hover { background: var(--tinte); }
+    .hn-limpiar:focus-visible { outline: 2px solid var(--verde); outline-offset: 1px; }
+    #hnGrupos.cargando { opacity: 0.5; }
+
+    .hn-dia { background: var(--surface); border: 1px solid var(--borde); border-radius: 18px; margin-bottom: 14px; overflow: hidden; animation: fadeUp 0.4s ease both; }
+    .hn-dia-head { display: flex; align-items: center; gap: 14px; padding: 1rem 1.4rem; border-bottom: 1px solid var(--borde-suave); }
+    .hn-dia-icono { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--borde); background: var(--tinte); color: var(--verde); font-size: 0.85rem; }
+    .hn-dia-head h2 { font-size: 0.95rem; font-weight: 700; }
+    .hn-dia-head h2::first-letter { text-transform: uppercase; }
+
+    .hn-lista { list-style: none; }
+    .hn-item + .hn-item { border-top: 1px solid var(--borde-suave); }
+    .hn-item a { display: grid; grid-template-columns: 8px 1fr auto; gap: 14px; align-items: start; padding: 0.9rem 1.4rem; color: inherit; text-decoration: none; transition: background 0.15s; }
+    .hn-item a:hover { background: var(--tinte); }
+    .hn-item a:focus-visible { outline: 2px solid var(--verde); outline-offset: -2px; }
+    .hn-punto { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; }
+    .hn-item.nueva a { background: rgba(97,166,14,0.07); }
+    .hn-item.nueva a:hover { background: var(--tinte); }
+    .hn-item.nueva .hn-punto { background: var(--verde); }
+    .hn-msg { font-size: 0.85rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .hn-item.nueva .hn-msg { font-weight: 600; }
+    .hn-hora { font-size: 0.75rem; font-weight: 500; color: var(--texto-2); white-space: nowrap; margin-top: 2px; }
+
+    .hn-estado { padding: 4rem 1rem; text-align: center; color: var(--texto-2); font-size: 0.9rem; font-weight: 600; }
+    .hn-mas { display: block; margin: 1.4rem auto 0; padding: 0.6rem 1.4rem; border: 1px solid var(--verde); border-radius: 100px; background: transparent; color: var(--texto); font: 600 0.82rem 'Montserrat', Helvetica, Arial, sans-serif; cursor: pointer; transition: background 0.15s; }
+    .hn-mas:hover { background: var(--tinte); }
+    .hn-mas:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+    .hn-mas:disabled { opacity: 0.6; cursor: default; }
+    [hidden] { display: none !important; }
+
+    .hn-marca { display: flex; align-items: center; gap: 12px; margin-top: 3rem; }
+    .hn-marca .u { width: 40px; height: 40px; background: var(--verde); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 21px; }
+    .hn-marca .nombre { font-weight: 800; font-size: 0.95rem; }
+    .hn-marca .lema { font-weight: 500; font-size: 0.75rem; color: var(--texto-2); }
+
+    @media (max-width: 680px) {
+      .hn-item a, .hn-dia-head { padding-left: 0.9rem; padding-right: 0.9rem; }
+      .hn-item a { grid-template-columns: 8px 1fr; }
+      .hn-hora { grid-column: 2; }
+      .hn-fecha { flex: 1 1 100%; flex-direction: column; align-items: stretch; min-width: 0; }
+      .hn-fecha input { width: 100%; min-width: 0; }
+      .hn-limpiar { flex: 1 1 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { .star, .hn-dia { animation: none; } }
+  </style>
+</head>
+<body>
+
+<div class="stars" id="stars" aria-hidden="true"></div>
+
+<%- include('partials/sidebar') %>
+<div class="main-area">
+<%- include('partials/header') %>
+
+<main class="hn-content">
+  <div class="hn-head">
+    <h1>Todas las notificaciones</h1>
+    <span class="hn-total" id="hnTotal"></span>
+  </div>
+  <form class="hn-filtros" id="hnFiltros" role="search" autocomplete="off">
+    <div class="hn-buscar">
+      <i class="fas fa-search"></i>
+      <input type="text" name="q" maxlength="100" aria-label="Buscar en las notificaciones" placeholder="Buscar expediente, cliente, participante, ubicación, desarrollo…">
+    </div>
+    <select name="tipo" aria-label="Tipo de notificación"><option value="">Todos los tipos</option></select>
+    <select name="empresa" aria-label="Empresa"><option value="">Todas las empresas</option></select>
+    <select name="desarrollo" aria-label="Desarrollo"><option value="">Todos los desarrollos</option></select>
+    <label class="hn-fecha">Desde <input type="date" name="desde"></label>
+    <label class="hn-fecha">Hasta <input type="date" name="hasta"></label>
+    <button class="hn-limpiar" id="hnLimpiar" type="button" hidden>Limpiar filtros</button>
+  </form>
+
+  <div id="hnGrupos"></div>
+  <p class="hn-estado" id="hnEstado" role="status">Cargando notificaciones…</p>
+  <button class="hn-mas" id="hnMas" type="button" hidden>Cargar más</button>
+
+  <div class="hn-marca">
+    <div class="u">U</div>
+    <div>
+      <div class="nombre">GRUPO URBANIA</div>
+      <div class="lema">La llave de tu hogar®</div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+(function () {
+  const { escapeHtml, safeLink } = window.notifUtils;
+  const grupos = document.getElementById('hnGrupos');
+  const estado = document.getElementById('hnEstado');
+  const btnMas = document.getElementById('hnMas');
+  let ultimoId = null;
+  let ultimoDia = null;
+  let consulta = 0;
+  let abierta = false;
+  const nuevas = new Set(); // siguen resaltadas durante la visita aunque ya estén leídas
+
+  const form = document.getElementById('hnFiltros');
+  const CAMPOS = ['q', 'tipo', 'empresa', 'desarrollo', 'desde', 'hasta'];
+  // Los filtros viven en la dirección para conservarlos al volver de una comisión
+  const inicial = new URLSearchParams(window.location.search);
+  let filtros = Object.fromEntries(CAMPOS.map(c => [c, inicial.get(c) || '']));
+  let desarrollos = [];
+
+  function mostrarEstado(texto) {
+    estado.textContent = texto;
+    estado.hidden = !texto;
+  }
+
+  function agregar(notifs) {
+    notifs.forEach(n => {
+      if (!n.read) nuevas.add(n._id);
+      const nueva = nuevas.has(n._id);
+      const fecha = new Date(n.created_at);
+      const dia = fecha.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      if (dia !== ultimoDia) {
+        ultimoDia = dia;
+        grupos.insertAdjacentHTML('beforeend', `
+          <section class="hn-dia">
+            <div class="hn-dia-head">
+              <div class="hn-dia-icono"><i class="fas fa-calendar-day"></i></div>
+              <h2>${dia}</h2>
+            </div>
+            <ul class="hn-lista"></ul>
+          </section>`);
+      }
+      grupos.lastElementChild.querySelector('.hn-lista').insertAdjacentHTML('beforeend', `
+        <li class="hn-item${nueva ? ' nueva' : ''}">
+          <a href="${escapeHtml(safeLink(n.link))}">
+            <span class="hn-punto"${nueva ? ' role="img" aria-label="Nueva"' : ''}></span>
+            <span class="hn-msg">${escapeHtml(n.message)}</span>
+            <time class="hn-hora" datetime="${fecha.toISOString()}">${fecha.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}</time>
+          </a>
+        </li>`);
+      ultimoId = n._id;
+    });
+  }
+
+  function llenar(campo, opciones, todos) {
+    const sel = form.elements[campo];
+    sel.innerHTML = `<option value="">${todos}</option>` + opciones
+      .map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.nombre)}</option>`).join('');
+    sel.value = filtros[campo];
+    if (sel.selectedIndex < 0) sel.value = '';
+  }
+
+  function llenarDesarrollos() {
+    llenar('desarrollo', desarrollos.filter(d => !filtros.empresa || d.empresa === filtros.empresa), 'Todos los desarrollos');
+  }
+
+  function parametros() {
+    const p = new URLSearchParams();
+    ['q', 'tipo', 'empresa', 'desarrollo'].forEach(c => { if (filtros[c]) p.set(c, filtros[c]); });
+    // Las fechas se toman en el horario de quien consulta
+    if (filtros.desde) p.set('desde', new Date(filtros.desde + 'T00:00:00').toISOString());
+    if (filtros.hasta) {
+      const fin = new Date(filtros.hasta + 'T00:00:00');
+      fin.setDate(fin.getDate() + 1);
+      p.set('hasta', fin.toISOString());
+    }
+    return p;
+  }
+
+  async function cargar(primera) {
+    const esta = ++consulta;
+    btnMas.disabled = true;
+    if (primera) grupos.classList.add('cargando');
+    try {
+      const p = parametros();
+      if (!primera && ultimoId) p.set('antes', ultimoId);
+      const r = await fetch('/api/notificaciones/historial?' + p, { credentials: 'include' });
+      const j = await r.json();
+      if (esta !== consulta) return; // ya se pidió otra búsqueda
+      if (!j.success) throw new Error(j.message);
+      const d = j.data;
+      if (primera) {
+        grupos.innerHTML = '';
+        ultimoId = ultimoDia = null;
+        const n = v => v.toLocaleString('es-MX');
+        const filtrando = Object.values(filtros).some(Boolean);
+        document.getElementById('hnTotal').textContent = !d.total_general ? ''
+          : filtrando ? `${n(d.total)} de ${n(d.total_general)}` : `${n(d.total)} en total`;
+        mostrarEstado(d.total ? '' : filtrando && d.total_general
+          ? 'Ninguna notificación coincide con los filtros.' : 'Aún no tienes notificaciones.');
+      } else {
+        mostrarEstado('');
+      }
+      agregar(d.notificaciones);
+      btnMas.textContent = 'Cargar más';
+      btnMas.hidden = !d.hay_mas;
+      if (!abierta) {
+        abierta = true;
+        desarrollos = d.opciones.desarrollos;
+        llenar('tipo', d.opciones.tipos, 'Todos los tipos');
+        llenar('empresa', d.opciones.empresas, 'Todas las empresas');
+        llenarDesarrollos();
+        if (d.mas_reciente) window.markNotifsRead([{ created_at: d.mas_reciente }]);
+      }
+    } catch (e) {
+      if (esta !== consulta) return;
+      if (primera) {
+        grupos.innerHTML = '';
+        ultimoId = ultimoDia = null;
+        document.getElementById('hnTotal').textContent = '';
+      }
+      mostrarEstado('No se pudieron cargar las notificaciones. Intenta de nuevo.');
+      btnMas.textContent = 'Reintentar';
+      btnMas.hidden = false;
+    } finally {
+      if (esta === consulta) {
+        btnMas.disabled = false;
+        grupos.classList.remove('cargando');
+      }
+    }
+  }
+
+  function aplicar() {
+    clearTimeout(espera);
+    const antes = filtros;
+    filtros = Object.fromEntries(CAMPOS.map(c => [c, form.elements[c].value.trim()]));
+    if (filtros.empresa !== antes.empresa) {
+      llenarDesarrollos();
+      filtros.desarrollo = form.elements.desarrollo.value;
+    }
+    document.getElementById('hnLimpiar').hidden = !Object.values(filtros).some(Boolean);
+    if (CAMPOS.every(c => filtros[c] === antes[c])) return;
+    const p = new URLSearchParams(CAMPOS.filter(c => filtros[c]).map(c => [c, filtros[c]]));
+    history.replaceState(null, '', window.location.pathname + (p.size ? '?' + p : ''));
+    cargar(true);
+  }
+
+  let espera;
+  form.elements.q.addEventListener('input', () => {
+    clearTimeout(espera);
+    espera = setTimeout(aplicar, 300);
+  });
+  form.addEventListener('change', aplicar);
+  form.addEventListener('submit', e => { e.preventDefault(); aplicar(); });
+  document.getElementById('hnLimpiar').addEventListener('click', () => {
+    CAMPOS.forEach(c => { form.elements[c].value = ''; });
+    aplicar();
+  });
+  ['q', 'desde', 'hasta'].forEach(c => { form.elements[c].value = filtros[c]; });
+  // El navegador descarta fechas mal escritas en la dirección
+  ['desde', 'hasta'].forEach(c => { filtros[c] = form.elements[c].value; });
+  document.getElementById('hnLimpiar').hidden = !Object.values(filtros).some(Boolean);
+
+  const stars = document.getElementById('stars');
+  const colores = ['#ffffff', '#61a60e', '#e8f5d8'];
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const t = Math.random() * 2 + 0.4;
+    s.style.cssText = `width:${t}px;height:${t}px;top:${Math.random() * 100}%;left:${Math.random() * 100}%;background:${colores[i % colores.length]};--dur:${1.5 + Math.random() * 3}s;animation-delay:${Math.random() * 3}s`;
+    stars.appendChild(s);
+  }
+
+  btnMas.addEventListener('click', () => cargar(!ultimoId));
+  cargar(true);
+})();
+</script>
+</body>
+</html>

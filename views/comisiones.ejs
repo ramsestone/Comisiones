@@ -339,6 +339,7 @@
     .btn-purple:hover { background: rgba(139, 92, 246, 0.22); color: #fff; }
 
     /* ── Filtros ── */
+    .card.card-destacada { outline: 2px solid #61a60e; outline-offset: 2px; }
     .filter-bar {
       display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
       margin-bottom: 1.25rem;
@@ -1013,6 +1014,7 @@ async function init() {
   const isLimitado = ['Asesor', 'Gerente'].includes(USER.roleName);
   $('page-title').textContent = isLimitado ? 'Mis comisiones' : 'Todas las comisiones';
   await loadComisiones(isLimitado);
+  enfocarComisionDeUrl();
 }
 
 // ── Logout ─────────────────────────────────────────────────────────────────────
@@ -1250,7 +1252,7 @@ function cardHTML(c) {
   }).join('');
 
   const corrBanner = c.correction_comments
-    ? `<div class="corr-banner"><i class="ti ti-alert-triangle"></i><span>${c.correction_comments}</span></div>`
+    ? `<div class="corr-banner"><i class="ti ti-alert-triangle"></i><span>${escParcHtml(c.correction_comments)}</span></div>`
     : '';
 
   let cancellationProgressHtml = '';
@@ -1477,10 +1479,10 @@ function cardHTML(c) {
             <i class="ti ti-bulb"></i>
             <div class="manager-sugg-content">
               <div>
-                <strong>Recomendación de Gerencia (${ms.updated_by?.name || 'Gerente'}):</strong>
+                <strong>Recomendación de Gerencia (${escParcHtml(ms.updated_by?.name || 'Gerente')}):</strong>
                 ${montoStr ? `<span class="manager-sugg-badge"><i class="ti ti-arrow-down-right"></i>Sugerido: ${montoStr}</span>` : ''}
               </div>
-              ${ms.comentario ? `<div style="margin-top:4px; font-style:italic; color:var(--text-1);">"${ms.comentario}"</div>` : ''}
+              ${ms.comentario ? `<div style="margin-top:4px; font-style:italic; color:var(--text-1);">"${escParcHtml(ms.comentario)}"</div>` : ''}
               <div class="manager-sugg-date">Registrado el ${fmtDate(ms.updated_at || c.updated_at)}</div>
             </div>
           </div>
@@ -2705,6 +2707,22 @@ async function doPedirCorreccion(comisionId) {
   }
   await aprobar(comisionId, 'correccion', comentario);
   closeCorrectionModal();
+}
+
+// Abre la comisión indicada por una notificación (?comision=<id>). Si ya no está
+// en la lista, se busca en el historial.
+function enfocarComisionDeUrl() {
+  const id = new URLSearchParams(window.location.search).get('comision');
+  if (!id || !$('filterBar') || $('filterBar').style.display === 'none') return;
+  const card = document.getElementById('card-' + id);
+  if (!card) {
+    window.location.replace('/historial-comisiones?comision=' + encodeURIComponent(id));
+    return;
+  }
+  history.replaceState(null, '', window.location.pathname);
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  card.classList.add('card-destacada');
+  setTimeout(() => card.classList.remove('card-destacada'), 4000);
 }
 
 async function reloadComision(comisionIdToFocus = null) {
