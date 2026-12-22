@@ -624,6 +624,221 @@
       color: var(--text-3);
       margin-top: 3px;
     }
+
+    /* ── Parcialidades de Cancelación ── */
+    .inst-mini-list {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .inst-mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+    .inst-mini-title {
+      font-weight: 700;
+      color: var(--text-1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .inst-mini-pills {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .sig-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-2);
+    }
+    .sig-pill.ok {
+      border-color: rgba(34,197,94,0.4);
+      background: rgba(34,197,94,0.12);
+      color: var(--green-tx);
+    }
+    .sig-pill.wait {
+      border-color: rgba(245,158,11,0.4);
+      background: rgba(245,158,11,0.1);
+      color: var(--amber-tx);
+    }
+    .sig-pill.corr {
+      border-color: rgba(239,68,68,0.45);
+      background: rgba(239,68,68,0.12);
+      color: var(--red-tx);
+    }
+    .parc-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 0 6px;
+    }
+    .parc-history-card {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .parc-history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .parc-history-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-2);
+    }
+    .parc-item-chip {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-1);
+    }
+    .parc-pct-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-2, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+    }
+    .parc-pct-wrap input {
+      width: 78px;
+      background: transparent;
+      border: none;
+      color: var(--text-1);
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+    }
+    .parc-wallet-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+    }
+    .parc-wallet-tag.ok {
+      background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.35);
+      color: #38bdf8;
+    }
+    .parc-wallet-tag.empty {
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.35);
+      color: var(--red-tx);
+    }
+    .parc-slider-unified {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .parc-slider-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-3);
+      font-family: 'Space Mono', monospace;
+    }
+    .parc-slider-fields {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .parc-manual-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .parc-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      cursor: pointer;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      outline: none;
+    }
+    .parc-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #60e61a;
+      border: 2px solid #0b1208;
+      box-shadow: 0 0 0 2px rgba(96,230,26,0.35);
+      cursor: pointer;
+    }
+    .parc-range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #60e61a;
+      border: 2px solid #0b1208;
+      box-shadow: 0 0 0 2px rgba(96,230,26,0.35);
+      cursor: pointer;
+    }
+    .parc-range:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .slider-limit-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #15803d;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
   </style>
 </head>
 <body>
@@ -1041,6 +1256,36 @@ function cardHTML(c) {
   let cancellationProgressHtml = '';
   if (isCancelacion && c.penalty_target === 'miembros' && c.cancellation_summary && c.cancellation_summary.total_debt > 0) {
     const cs = c.cancellation_summary;
+    let instMiniHtml = '';
+    if (Array.isArray(c.installments) && c.installments.length > 0) {
+      instMiniHtml = `
+        <div class="inst-mini-list">
+          ${c.installments.map(inst => {
+            const dirOk = Boolean(inst.approvals?.director?.approved);
+            const admOk = Boolean(inst.approvals?.admin?.approved);
+            let statusPills = '';
+            if (inst.status === 'approved') {
+              statusPills = `<span class="sig-pill ok"><i class="ti ti-circle-check"></i> Aprobada${inst.approved_at ? ' · ' + fmtDate(inst.approved_at) : ''}</span>`;
+            } else if (inst.status === 'correction') {
+              statusPills = `<span class="sig-pill corr"><i class="ti ti-alert-triangle"></i> En corrección</span>`;
+            } else {
+              statusPills = `
+                <span class="sig-pill ${dirOk ? 'ok' : 'wait'}">${dirOk ? '✓' : '⏳'} Dirección</span>
+                <span class="sig-pill ${admOk ? 'ok' : 'wait'}">${admOk ? '✓' : '⏳'} Admin</span>
+              `;
+            }
+            return `
+              <div class="inst-mini-row">
+                <span class="inst-mini-title">
+                  Parcialidad #${inst.installment_number}
+                  <span style="font-family:'Space Mono',monospace; color:var(--text-2); font-weight:600;">${fmt(inst.total_amount)}</span>
+                </span>
+                <span class="inst-mini-pills">${statusPills}</span>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
     cancellationProgressHtml = `
       <div class="cancellation-progress-box">
         <div class="cpb-header">
@@ -1055,20 +1300,15 @@ function cardHTML(c) {
           <span>Cobrado: <strong style="color:var(--green-tx);">${fmt(cs.total_paid)}</strong></span>
           <span>Por cobrar: <strong style="${cs.total_remaining > 0 ? 'color:var(--amber-tx);' : 'color:var(--green-tx);'}">${fmt(cs.total_remaining)}</strong></span>
         </div>
+        ${instMiniHtml}
       </div>
     `;
   }
 
   let actions = '';
   const sName = c.status?.name;
-
-  // Botón para que el Gerente (y Admin/Director) pueda sugerir/proponer el descuento de la cancelación
-  if (isCancelacion && ['Gerente', 'Administrador', 'Director'].includes(USER.roleName)) {
-    actions += `
-      <button class="btn btn-outline" style="border-color:rgba(14, 165, 233, 0.4); color:#38bdf8;" onclick="abrirModalSugerenciaDescomision('${c._id}')" title="Sugerir importe o fecha de descuento para esta cancelación">
-        <i class="ti ti-bulb"></i>${c.manager_suggestion ? 'Editar Sugerencia' : 'Sugerir Descomisión'}
-      </button>`;
-  }
+  const isMemberCancel = isCancelacion && c.penalty_target === 'miembros' && sName !== 'Pagada' && sName !== 'Cancelada';
+  const isMemberCancelPendPago = isMemberCancel && sName === 'Pendiente Pago';
 
   if (IS_DEV && USER.roleName === 'Administrador' && sName === 'Pendiente Verificacion') {
     actions += `
@@ -1076,7 +1316,7 @@ function cardHTML(c) {
         <i class="ti ti-bolt"></i>Verificar todos (Dev)
       </button>`;
   }
-  if (USER.roleName === 'Director' && sName === 'Pendiente Aprobacion') {
+  if (USER.roleName === 'Director' && sName === 'Pendiente Aprobacion' && c.is_my_plaza !== false) {
     actions += `
       <button class="btn btn-green" onclick="aprobar('${c._id}','aprobar')"><i class="ti ti-circle-check"></i>Aprobar</button>
       <button class="btn btn-amber" onclick="pedirCorreccion('${c._id}')"><i class="ti ti-alert-circle"></i>Corregir</button>`;
@@ -1086,29 +1326,115 @@ function cardHTML(c) {
       <button class="btn btn-purple" onclick="aprobar('${c._id}','aprobar')" title="Aprobar como Director (Modo Dev)"><i class="ti ti-bolt"></i>Aprobar (Dev)</button>
       <button class="btn btn-purple" style="opacity:.75" onclick="pedirCorreccion('${c._id}')" title="Pedir corrección como Director (Modo Dev)"><i class="ti ti-alert-circle"></i>Corregir (Dev)</button>`;
   }
-  if (USER.roleName === 'Administrador' && sName === 'Pendiente Pago') {
-    if (isCancelacion) {
-      if (!c.cancellation_summary?.all_paid) {
+
+  if (isMemberCancel) {
+    const openInst = c.open_installment || null;
+    const hasInsts = Array.isArray(c.installments) && c.installments.length > 0;
+    const creatorId = (c.created_by?._id || c.created_by)?.toString();
+    const isCreator = creatorId && creatorId === USER.id?.toString();
+    const isPartGerente = (c.participantes || []).some(
+      p => p.role_in_comision === 'gerente' && (p.usuario?._id || p.user)?.toString() === USER.id?.toString()
+    );
+    const hasApprovedInst = hasInsts && c.installments.some(i => i.status === 'approved');
+    const openHasAmount = Number(openInst?.total_amount || 0) > 0;
+
+    if (USER.roleName === 'Gerente') {
+      if (openInst) {
+        const isCorr = openInst.status === 'correction';
         actions += `
-          <button class="btn btn-purple" id="btn-cobro-${c._id}" onclick="abrirModalCobroCancelacion('${c._id}')">
-            <i class="ti ti-wallet"></i>Gestionar Cobro
-          </button>
-          <button class="btn btn-amber" onclick="pedirCorreccion('${c._id}')"><i class="ti ti-alert-circle"></i>Corregir</button>`;
+          <button class="btn ${isCorr ? 'btn-amber' : 'btn-purple'}" onclick="abrirModalParcialidades('${c._id}')">
+            <i class="ti ${isCorr ? 'ti-alert-triangle' : 'ti-edit'}"></i>${isCorr ? 'Corregir' : 'Editar'} Parcialidad #${openInst.installment_number}
+          </button>`;
+      } else if (!c.cancellation_summary?.all_paid && (isCreator || isPartGerente)) {
+        actions += `
+          <button class="btn btn-purple" onclick="abrirModalParcialidades('${c._id}')">
+            <i class="ti ti-percentage"></i>Registrar Parcialidad
+          </button>`;
+      } else if (hasInsts) {
+        actions += `
+          <button class="btn btn-outline" onclick="abrirModalParcialidades('${c._id}')">
+            <i class="ti ti-list-details"></i>Ver Parcialidades
+          </button>`;
       }
-    } else {
+    } else if (USER.roleName === 'Director') {
+      if (c.is_my_plaza !== false) {
+        if (openInst) {
+          const needsDirApproval = isMemberCancelPendPago && openHasAmount && openInst.status === 'pending_approval' && !openInst.approvals?.director?.approved;
+          actions += `
+            <button class="btn ${needsDirApproval ? 'btn-green' : 'btn-outline'}" onclick="abrirModalParcialidades('${c._id}')">
+              <i class="ti ${needsDirApproval ? 'ti-signature' : 'ti-list-details'}"></i>${isMemberCancelPendPago ? 'Revisar' : 'Ver/Editar'} Parcialidad #${openInst.installment_number}
+            </button>`;
+        } else {
+          actions += `
+            <button class="btn ${!c.cancellation_summary?.all_paid ? 'btn-purple' : 'btn-outline'}" onclick="abrirModalParcialidades('${c._id}')">
+              <i class="ti ti-percentage"></i>${!c.cancellation_summary?.all_paid ? 'Parcialidades' : 'Ver Parcialidades'}
+            </button>`;
+        }
+      } else if (hasInsts) {
+        actions += `
+          <button class="btn btn-outline" onclick="abrirModalParcialidades('${c._id}')">
+            <i class="ti ti-list-details"></i>Ver Parcialidades
+          </button>`;
+      }
+    } else if (USER.roleName === 'Administrador') {
+      if (openInst) {
+        const needsAdmApproval = isMemberCancelPendPago && openHasAmount && openInst.status === 'pending_approval' && !openInst.approvals?.admin?.approved;
+        actions += `
+          <button class="btn ${needsAdmApproval ? 'btn-green' : 'btn-purple'}" onclick="abrirModalParcialidades('${c._id}')">
+            <i class="ti ${needsAdmApproval ? 'ti-signature' : 'ti-list-details'}"></i>${isMemberCancelPendPago ? 'Revisar' : 'Ver/Editar'} Parcialidad #${openInst.installment_number}
+          </button>`;
+      } else if (!c.cancellation_summary?.all_paid) {
+        actions += `
+          <button class="btn btn-purple" id="btn-cobro-${c._id}" onclick="abrirModalParcialidades('${c._id}')">
+            <i class="ti ti-percentage"></i>Parcialidades
+          </button>`;
+      } else if (isMemberCancelPendPago) {
+        actions += `
+          <button class="btn btn-green" onclick="cerrarCancelacion('${c._id}')">
+            <i class="ti ti-circle-check"></i>Aprobar Cierre (100%)
+          </button>
+          <button class="btn btn-outline" onclick="abrirModalParcialidades('${c._id}')">
+            <i class="ti ti-list-details"></i>Ver Parcialidades
+          </button>`;
+      }
+      if (isMemberCancelPendPago && !hasApprovedInst) {
+        actions += `<button class="btn btn-amber" onclick="pedirCorreccion('${c._id}')"><i class="ti ti-alert-circle"></i>Corregir</button>`;
+      }
+    } else if (USER.roleName === 'Asesor' && hasInsts) {
       actions += `
-        <button class="btn btn-green" onclick="pagar('${c._id}')"><i class="ti ti-cash"></i>Marcar como pagada</button>
-        <button class="btn btn-amber" onclick="pedirCorreccion('${c._id}')"><i class="ti ti-alert-circle"></i>Corregir</button>`;
+        <button class="btn btn-outline" onclick="abrirModalParcialidades('${c._id}')">
+          <i class="ti ti-list-details"></i>Ver Parcialidades
+        </button>`;
     }
+  } else if (USER.roleName === 'Administrador' && sName === 'Pendiente Pago') {
+    actions += `
+      <button class="btn btn-green" onclick="pagar('${c._id}')"><i class="ti ti-cash"></i>Marcar como pagada</button>
+      <button class="btn btn-amber" onclick="pedirCorreccion('${c._id}')"><i class="ti ti-alert-circle"></i>Corregir</button>`;
   }
 
   let badgeHtml = `<span class="badge ${st.cls}">${st.label}</span>`;
-  if (isCancelacion && (c.cancellation_summary?.all_paid || sName === 'Pagada')) {
+  if (sName === 'Pagada') {
     badgeHtml = `
       <span class="badge b-ap">
         <i class="ti ti-circle-check"></i> Pagada (100% saldada)
       </span>
     `;
+  } else if (isCancelacion && sName === 'Pendiente Pago' && c.cancellation_summary?.all_paid) {
+    if (['Administrador', 'Director'].includes(USER.roleName)) {
+      badgeHtml = `
+        <span class="badge b-ap" title="Todas las parcialidades cubren el 100%; falta cierre final de Administración">
+          <i class="ti ti-circle-check"></i> 100% cubierto (lista para cierre)
+        </span>
+        <span class="badge ${st.cls}">${st.label}</span>
+      `;
+    } else {
+      badgeHtml = `
+        <span class="badge b-partial" title="Esperando cierre final de Administración">
+          <i class="ti ti-clock-check"></i> 100% cubierto (pendiente cierre)
+        </span>
+        <span class="badge ${st.cls}">${st.label}</span>
+      `;
+    }
   } else if (isCancelacion && sName === 'Pendiente Pago' && c.cancellation_summary?.is_partial) {
     badgeHtml = `
       <span class="badge b-partial" title="Cobrado ${c.cancellation_summary.percent_paid}% de penalizaciones">
@@ -1291,14 +1617,8 @@ async function aprobar(comisionId, accion, correction_comments = null) {
 async function pagar(comisionId) {
   const c = DATA.find(x => x._id === comisionId);
   const isCancel = c && ((c.concept?.text || c.concept || '').toString().toLowerCase().includes('cancelaci') || Boolean(c.is_cancellation));
-  if (isCancel) {
-    const btn = document.querySelector(`#card-${comisionId} #btn-cobro-${comisionId}, #card-${comisionId} .btn-green, #card-${comisionId} .btn-purple`);
-    if (btn) {
-      btn.className = 'btn btn-purple';
-      btn.innerHTML = '<i class="ti ti-wallet"></i>Gestionar Cobro';
-      btn.onclick = () => abrirModalCobroCancelacion(comisionId);
-    }
-    abrirModalCobroCancelacion(comisionId);
+  if (isCancel && c.penalty_target !== 'cliente') {
+    abrirModalParcialidades(comisionId);
     return;
   }
 
@@ -1308,6 +1628,729 @@ async function pagar(comisionId) {
     toast(j.message);
     if (j.success) await reloadComision(comisionId);
   } catch(e) { toast('Error al marcar como pagada'); }
+}
+
+// ── Modal Parcialidades de Cancelación ───────────────────────────────────────
+let CURRENT_PARC = null;
+
+function escParcHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function abrirModalParcialidades(comisionId) {
+  const existing = document.getElementById('parcialidadesModal');
+  if (existing) existing.remove();
+
+  try {
+    const r = await fetch(`/api/comisiones/${comisionId}/parcialidades`, { credentials: 'include' });
+    const j = await r.json();
+    if (!j.success) {
+      toast(j.message || 'Error al cargar parcialidades');
+      return;
+    }
+    CURRENT_PARC = j.data;
+    renderParcialidadesModal(comisionId);
+  } catch (e) {
+    console.error('Error al cargar parcialidades:', e);
+    toast('Error de conexión al consultar parcialidades.');
+  }
+}
+
+function closeParcialidadesModal() {
+  const m = document.getElementById('parcialidadesModal');
+  if (m) m.remove();
+  CURRENT_PARC = null;
+}
+
+function renderParcialidadesModal(comisionId) {
+  const data = CURRENT_PARC;
+  if (!data) return;
+
+  const old = document.getElementById('parcialidadesModal');
+  if (old) old.remove();
+
+  const c = data.comision;
+  const s = data.summary;
+  const parts = data.participants || [];
+  const openInst = data.open_installment || null;
+  const perms = data.permissions || {};
+  const approvedInsts = (data.installments || []).filter(i => i.status === 'approved');
+
+  const openItemsMap = new Map();
+  if (openInst && Array.isArray(openInst.items)) {
+    openInst.items.forEach(it => openItemsMap.set(it.user_id?.toString(), it));
+  }
+
+  const showActiveForm = Boolean(openInst) || Boolean(perms.can_create);
+  const canSubmitForm = openInst ? Boolean(perms.can_edit) : Boolean(perms.can_create);
+
+  const dirApproved = Boolean(openInst?.approvals?.director?.approved);
+  const admApproved = Boolean(openInst?.approvals?.admin?.approved);
+  const anyPrevApproved = dirApproved || admApproved;
+
+  let activeSectionHtml = '';
+  if (showActiveForm) {
+    const formHeaderHtml = openInst
+      ? `
+        <div class="parc-section-title">
+          <span>
+            <i class="ti ti-file-invoice"></i> Parcialidad #${openInst.installment_number}
+            <span class="sig-pill ${openInst.status === 'correction' ? 'corr' : 'wait'}" style="margin-left:6px;">
+              ${openInst.status === 'correction' ? 'En corrección' : 'Pendiente de autorización'}
+            </span>
+          </span>
+          <span class="inst-mini-pills">
+            <span class="sig-pill ${dirApproved ? 'ok' : 'wait'}">
+              ${dirApproved ? '✓ Dirección: ' + escParcHtml(openInst.approvals.director.user_name || 'Aprobado') : '⏳ Dirección pendiente'}
+            </span>
+            <span class="sig-pill ${admApproved ? 'ok' : 'wait'}">
+              ${admApproved ? '✓ Admin: ' + escParcHtml(openInst.approvals.admin.user_name || 'Aprobado') : '⏳ Admin pendiente'}
+            </span>
+          </span>
+        </div>
+        ${openInst.status === 'correction' && openInst.correction_comments ? `
+          <div class="corr-banner" style="margin:0 0 8px;">
+            <i class="ti ti-alert-triangle"></i>
+            <span><strong>Corrección solicitada${openInst.correction_by_name ? ' por ' + escParcHtml(openInst.correction_by_name) : ''}:</strong> ${escParcHtml(openInst.correction_comments)}</span>
+          </div>` : ''}
+        ${c.status?.order !== 5 ? `
+          <div class="corr-banner" style="margin:0 0 8px; background:rgba(56,189,248,0.1); border-color:rgba(56,189,248,0.35); color:#38bdf8;">
+            <i class="ti ti-info-circle" style="color:#38bdf8;"></i>
+            <span>Esta cancelación está en estatus <strong>${escParcHtml(c.status?.name || '')}</strong>. Si editas los porcentajes/montos, se <strong>reiniciará la verificación</strong> de los participantes (regresando a <strong>Pendiente Verificación</strong>) y se enviará notificación. Una vez verificada por todos, la <strong>Dirección</strong> deberá aprobarla para pasar a <strong>Pendiente Pago</strong>.</span>
+          </div>` : ''}
+        ${c.status?.order === 5 && openInst && !(Number(openInst.total_amount) > 0) ? `
+          <div class="corr-banner" style="margin:0 0 8px; background:rgba(245,158,11,0.1); border-color:rgba(245,158,11,0.35); color:var(--amber-tx);">
+            <i class="ti ti-alert-circle" style="color:var(--amber-tx);"></i>
+            <span>Esta parcialidad tiene <strong>0% ($0.00)</strong> asignado. Edítala para asignar un porcentaje o monto mayor a $0 antes de autorizarla.</span>
+          </div>` : ''}
+        ${anyPrevApproved && canSubmitForm ? `
+          <div class="corr-banner" style="margin:0 0 8px; background:rgba(245,158,11,0.1); border-color:rgba(245,158,11,0.35); color:var(--amber-tx);">
+            <i class="ti ti-info-circle" style="color:var(--amber-tx);"></i>
+            <span>Editar esta parcialidad <strong>reiniciará las autorizaciones previas</strong> y notificará a quienes ya aprobaron con el detalle exacto del cambio.</span>
+          </div>` : ''}
+      `
+      : `
+        <div class="parc-section-title">
+          <span><i class="ti ti-plus"></i> Nueva Parcialidad</span>
+          <span style="font-size:10px; color:var(--text-3);">Asigna el porcentaje de la penalización inicial por participante</span>
+        </div>
+      `;
+
+    const partsHtml = parts.map(p => {
+      const existingIt = openItemsMap.get(p.user_id);
+      const currentPct = existingIt ? parseFloat(existingIt.percentage || 0) : 0;
+      const currentAmt = existingIt ? parseFloat(existingIt.amount || 0) : 0;
+      const maxAllowedPct = Math.max(0, Math.min(p.remaining_pct, p.max_pct_by_wallet));
+      const rowEditable = canSubmitForm && !p.is_paid && (p.role_in_comision !== 'director' || perms.can_edit_director);
+
+      let controlHtml = '';
+      if (p.is_paid) {
+        controlHtml = `
+          <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+            <span class="badge b-ap" style="font-size:11px;"><i class="ti ti-circle-check"></i> 100% cubierto</span>
+          </div>`;
+      } else if (rowEditable) {
+        const maxAmtVal = Math.max(0, Math.min(p.remaining_balance, p.wallet_available));
+        const curAmtVal = calcParcAmount(p, currentPct);
+        controlHtml = `
+          <div class="parc-slider-unified">
+            <input type="range" class="parc-range" id="parc-range-${p.user_id}" min="0" max="100" step="0.01" value="${Math.min(currentPct, 100)}" style="background:${buildParcSliderBg(currentPct, maxAllowedPct)};" ${maxAllowedPct <= 0 ? 'disabled' : ''} oninput="onParcSlider('${p.user_id}')" />
+            <div class="parc-slider-bounds">
+              <span>0% ($0.00)</span>
+              <span><span class="slider-limit-dot"></span>Disponible: ${maxAllowedPct}% (${fmt(maxAmtVal)})</span>
+              <span>100% (${fmt(p.initial_penalty)})</span>
+            </div>
+            <div class="parc-slider-fields">
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                ${25 <= maxAllowedPct ? `<button type="button" class="chip-btn" onclick="setParcPct('${p.user_id}', 25)">25%</button>` : ''}
+                ${50 <= maxAllowedPct ? `<button type="button" class="chip-btn" onclick="setParcPct('${p.user_id}', 50)">50%</button>` : ''}
+                ${p.wallet_available >= p.remaining_balance && p.remaining_pct > 0 ? `<button type="button" class="chip-btn" style="border-color:var(--green-br); color:var(--green-tx);" onclick="setParcPct('${p.user_id}', ${p.remaining_pct})">Restante (${p.remaining_pct}%)</button>` : ''}
+                ${maxAllowedPct > 0 && maxAllowedPct < p.remaining_pct ? `<button type="button" class="chip-btn" style="border-color:rgba(56,189,248,0.45); color:#38bdf8;" onclick="setParcMaxWallet('${p.user_id}')">Máx. cartera (${maxAllowedPct}%)</button>` : ''}
+                <button type="button" class="chip-btn" onclick="setParcPct('${p.user_id}', 0)">0%</button>
+              </div>
+              <div class="parc-manual-group">
+                <div class="parc-pct-wrap" title="Porcentaje de la penalización inicial">
+                  <input type="number"
+                         id="parc-pct-${p.user_id}"
+                         min="0"
+                         max="${maxAllowedPct}"
+                         step="0.01"
+                         value="${currentPct}"
+                         oninput="onParcPctChange('${p.user_id}')" />
+                  <span style="font-size:12px; color:var(--text-3); font-weight:700;">%</span>
+                </div>
+                <div class="parc-pct-wrap" title="Monto a descontar ($)">
+                  <span style="font-size:12px; color:var(--text-3); font-weight:700;">$</span>
+                  <input type="number"
+                         id="parc-amt-inp-${p.user_id}"
+                         style="width:86px;"
+                         min="0"
+                         max="${maxAmtVal.toFixed(2)}"
+                         step="0.01"
+                         value="${curAmtVal.toFixed(2)}"
+                         oninput="onParcAmtChange('${p.user_id}')" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-top:6px; font-size:11.5px;">
+            <span id="parc-note-${p.user_id}" style="color:var(--text-2);">${getParcNoteHtml(p, currentPct)}</span>
+            <span style="font-family:'Space Mono',monospace; font-weight:700; color:var(--green-tx);">
+              Monto a descontar: <span id="parc-amt-${p.user_id}">${fmt(curAmtVal)}</span>
+            </span>
+          </div>`;
+      } else {
+        controlHtml = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-size:12px; color:var(--text-2);">
+            <span>Porcentaje asignado: <strong style="color:var(--text-1);">${currentPct}%</strong></span>
+            <span style="font-family:'Space Mono',monospace; font-weight:700; color:var(--text-1);">Monto: ${fmt(currentAmt)}</span>
+          </div>`;
+      }
+
+      return `
+        <div class="part-cobro-card ${p.is_paid ? 'is-paid' : ''}">
+          <div class="part-cobro-top">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="p-avatar ${p.role_in_comision}">${initials(p.name)}</div>
+              <div>
+                <div style="font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span>${escParcHtml(p.name)}</span>
+                  <span class="parc-wallet-tag ${p.wallet_available > 0 ? 'ok' : 'empty'}">
+                    <i class="ti ${p.wallet_available > 0 ? 'ti-wallet' : 'ti-alert-circle'}"></i>
+                    Disponible para descomisionar: ${fmt(p.wallet_available)}
+                  </span>
+                </div>
+                <div style="font-size:11px; color:var(--text-2);">${escParcHtml(p.role_in_comision)}</div>
+              </div>
+            </div>
+          </div>
+          <div class="part-cobro-meta">
+            <div><div class="c-lbl">Penalización Inicial</div><div class="c-val">${fmt(p.initial_penalty)}</div></div>
+            <div><div class="c-lbl">Ya Cubierto (${p.already_paid_pct}%)</div><div class="c-val" style="color:var(--green-tx);">${fmt(p.already_paid)}</div></div>
+            <div><div class="c-lbl">Restante (${p.remaining_pct}%)</div><div class="c-val" style="color:${p.remaining_balance > 0 ? 'var(--amber-tx)' : 'var(--green-tx)'};">${fmt(p.remaining_balance)}</div></div>
+            <div><div class="c-lbl">Disponible Cartera</div><div class="c-val" style="color:${p.wallet_available > 0 ? '#38bdf8' : 'var(--red-tx)'};">${fmt(p.wallet_available)}</div></div>
+          </div>
+          ${controlHtml}
+        </div>`;
+    }).join('');
+
+    activeSectionHtml = `
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        ${formHeaderHtml}
+        ${partsHtml}
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px; padding:6px 4px;">
+          <span style="font-size:12px; color:var(--text-2);">Total parcialidad:</span>
+          <span id="parc-modal-total" style="font-family:'Space Mono',monospace; font-size:16px; font-weight:700; color:var(--green-tx);">$0.00</span>
+        </div>
+      </div>`;
+  }
+
+  let historyHtml = '';
+  if (approvedInsts.length > 0) {
+    historyHtml = `
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">
+        <div class="parc-section-title">
+          <span><i class="ti ti-history"></i> Historial de Parcialidades Aprobadas (${approvedInsts.length})</span>
+        </div>
+        ${approvedInsts.map(inst => `
+          <div class="parc-history-card">
+            <div class="parc-history-head">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:12.5px;">Parcialidad #${inst.installment_number}</strong>
+                <span class="sig-pill ok"><i class="ti ti-circle-check"></i> Aprobada · ${inst.approved_at ? fmtDate(inst.approved_at) : '—'}</span>
+                <span style="font-family:'Space Mono',monospace; font-weight:700; font-size:12px; color:var(--green-tx);">${fmt(inst.total_amount)}</span>
+              </div>
+              ${perms.can_correct && !openInst ? `
+                <button type="button" class="btn btn-amber" style="padding:4px 10px; font-size:11px;" onclick="abrirCorregirParcialidad('${comisionId}', '${inst._id}', true)">
+                  <i class="ti ti-rotate-2"></i>Mandar a Corregir (revertir)
+                </button>` : ''}
+            </div>
+            <div style="font-size:10.5px; color:var(--text-3);">
+              Dirección: ${escParcHtml(inst.approvals?.director?.user_name || '—')} · Administración: ${escParcHtml(inst.approvals?.admin?.user_name || '—')}
+            </div>
+            <div class="parc-history-items">
+              ${(inst.items || []).filter(i => (i.amount || 0) > 0 || (i.percentage || 0) > 0).map(i => `
+                <span class="parc-item-chip">${escParcHtml(i.user_name)}: ${i.percentage}% (${fmt(i.amount)})</span>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>`;
+  }
+
+  let closeBannerHtml = '';
+  if (perms.can_close) {
+    closeBannerHtml = `
+      <div class="corr-banner" style="margin:6px 0 0; background:rgba(34,197,94,0.1); border-color:rgba(34,197,94,0.35); color:var(--green-tx); align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <span style="display:flex; align-items:center; gap:8px;">
+          <i class="ti ti-circle-check" style="color:var(--green-tx);"></i>
+          <span>La cancelación está cubierta al <strong>100%</strong>. Puedes aprobar el cierre final para marcarla como <strong>Pagada</strong>.</span>
+        </span>
+        <button type="button" class="btn btn-green" onclick="cerrarCancelacion('${comisionId}')">
+          <i class="ti ti-check"></i>Aprobar Cierre Final
+        </button>
+      </div>`;
+  }
+
+  // Footer action buttons
+  let footerBtns = `<button class="mbtn" onclick="closeParcialidadesModal()">Cerrar</button>`;
+  if (!openInst && perms.can_create) {
+    footerBtns += `
+      <button class="mbtn btn-purple" id="btnGuardarParc" style="font-weight:700; padding:8px 18px;" onclick="guardarParcialidad('${comisionId}', null)">
+        <i class="ti ti-send"></i> Registrar Parcialidad
+      </button>`;
+  } else if (openInst) {
+    if (perms.can_delete) {
+      footerBtns += `
+        <button class="mbtn mbtn-danger" style="padding:8px 12px;" onclick="eliminarParcialidad('${comisionId}', '${openInst._id}')">
+          <i class="ti ti-trash"></i> Descartar
+        </button>`;
+    }
+    if (perms.can_edit) {
+      const saveLabel = openInst.status === 'correction' ? 'Guardar y Reenviar a Aprobación' : 'Guardar Cambios';
+      footerBtns += `
+        <button class="mbtn btn-purple" id="btnGuardarParc" onclick="guardarParcialidad('${comisionId}', '${openInst._id}')">
+          <i class="ti ti-device-floppy"></i> ${saveLabel}
+        </button>`;
+    }
+    if (perms.can_correct && openInst.status === 'pending_approval') {
+      footerBtns += `
+        <button class="mbtn" style="border-color:rgba(245,158,11,0.5); color:var(--amber-tx);" onclick="abrirCorregirParcialidad('${comisionId}', '${openInst._id}', false)">
+          <i class="ti ti-alert-circle"></i> Mandar a Corregir
+        </button>`;
+    }
+    if (perms.can_approve_director) {
+      footerBtns += `
+        <button class="mbtn" id="btnAprobarParcDir" style="background:#16a34a; border-color:#16a34a; color:#fff; font-weight:700;" onclick="aprobarParcialidad('${comisionId}', '${openInst._id}')">
+          <i class="ti ti-circle-check"></i> Aprobar (Dirección)
+        </button>`;
+    }
+    if (perms.can_approve_admin) {
+      footerBtns += `
+        <button class="mbtn" id="btnAprobarParcAdm" style="background:#16a34a; border-color:#16a34a; color:#fff; font-weight:700;" onclick="aprobarParcialidad('${comisionId}', '${openInst._id}')">
+          <i class="ti ti-circle-check"></i> Aprobar (Administración)
+        </button>`;
+    }
+    if (c.status?.order === 5 && Number(openInst.total_amount || 0) > 0 && perms.is_dev_mode && USER.roleName === 'Administrador' && openInst.status === 'pending_approval' && !dirApproved) {
+      footerBtns += `
+        <button class="mbtn btn-purple" onclick="aprobarParcialidad('${comisionId}', '${openInst._id}', 'director')" title="Aprobar como Dirección (Modo Dev)">
+          <i class="ti ti-bolt"></i> Aprobar Dirección (Dev)
+        </button>`;
+    }
+  }
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'parcialidadesModal';
+  overlay.innerHTML = `
+    <div class="modal cancellation-modal" role="dialog" aria-modal="true">
+      <div class="cancellation-modal-head">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="modal-icon" style="margin-bottom:0; background:rgba(139, 92, 246, 0.15);">
+            <i class="ti ti-percentage" style="color:#c4b5fd;"></i>
+          </div>
+          <div>
+            <h3 style="margin-bottom:2px; font-size:16px;">Parcialidades de Cancelación</h3>
+            <div style="font-size:12px; color:var(--text-2); font-family:'Space Mono', monospace;">
+              ${escParcHtml(c.location)} · ${escParcHtml(c.development)}
+            </div>
+          </div>
+        </div>
+        <button class="btn-icon" onclick="closeParcialidadesModal()" style="border:none; font-size:18px;"><i class="ti ti-x"></i></button>
+      </div>
+
+      <div class="cancellation-modal-body">
+        <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <div style="font-size:11px; color:var(--text-3);">CLIENTE</div>
+            <div style="font-size:13px; font-weight:600;">${escParcHtml(c.client_name || '—')}</div>
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--text-3);">PENALIZACIÓN INICIAL</div>
+            <div style="font-size:13px; font-weight:700; color:var(--red-tx);">${fmt(s.total_penalty)}</div>
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--text-3);">COBRADO (${s.percent_paid}%)</div>
+            <div style="font-size:13px; font-weight:700; color:var(--green-tx);">${fmt(s.total_paid)}</div>
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--text-3);">POR COBRAR</div>
+            <div style="font-size:13px; font-weight:700; color:${s.total_remaining > 0 ? 'var(--amber-tx)' : 'var(--green-tx)'};">${fmt(s.total_remaining)}</div>
+          </div>
+        </div>
+
+        ${activeSectionHtml}
+        ${!showActiveForm && approvedInsts.length === 0 ? `<div style="font-size:12.5px; color:var(--text-2); padding:14px 0; text-align:center;">No hay parcialidades registradas aún para esta cancelación.</div>` : ''}
+        ${historyHtml}
+        ${closeBannerHtml}
+      </div>
+
+      <div class="cancellation-modal-footer" style="flex-wrap:wrap; gap:8px;">
+        ${footerBtns}
+      </div>
+    </div>`;
+
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeParcialidadesModal(); });
+  document.body.appendChild(overlay);
+  updateParcModalTotal();
+}
+
+function calcParcAmount(p, pct) {
+  pct = parseFloat(pct) || 0;
+  if (pct <= 0) return 0;
+  let amt = parseFloat(((p.initial_penalty * pct) / 100).toFixed(2));
+  if (Math.abs(pct - p.remaining_pct) <= 0.05 || Math.abs(amt - p.remaining_balance) <= 0.05) {
+    amt = p.remaining_balance;
+  }
+  const maxAmt = Math.max(0, Math.min(p.remaining_balance, p.wallet_available));
+  if (amt > maxAmt && p.initial_penalty > 0) {
+    const exactMaxPct = (maxAmt / p.initial_penalty) * 100;
+    if (pct <= exactMaxPct + 0.01) {
+      amt = maxAmt;
+    }
+  }
+  return parseFloat(Math.max(0, amt).toFixed(2));
+}
+
+function getParcNoteHtml(p, pct) {
+  pct = parseFloat(pct) || 0;
+  if (pct === 0) return 'Sin descuento en esta parcialidad.';
+  const amt = calcParcAmount(p, pct);
+  if (pct > p.remaining_pct + 0.05) {
+    return `<span style="color:var(--red-tx); font-weight:600;">Excede el porcentaje restante (${p.remaining_pct}%).</span>`;
+  }
+  if (amt > p.wallet_available + 0.01) {
+    return `<span style="color:var(--red-tx); font-weight:600;">Excede saldo disponible en cartera (${fmt(p.wallet_available)}).</span>`;
+  }
+  const rest = Math.max(0, parseFloat((p.remaining_balance - amt).toFixed(2)));
+  if (rest <= 0.005) {
+    return `<span style="color:var(--green-tx); font-weight:600;">✓ Liquidará el 100% de la penalización de este participante.</span>`;
+  }
+  return `Restará <strong>${fmt(rest)}</strong> (${Math.max(0, parseFloat((p.remaining_pct - pct).toFixed(2)))}%) por cobrar.`;
+}
+
+function setParcPct(userId, pct) {
+  const inp = document.getElementById(`parc-pct-${userId}`);
+  if (!inp) return;
+  inp.value = Number(pct).toFixed(2).replace(/\.00$/, '');
+  onParcPctChange(userId);
+}
+
+function setParcMaxWallet(userId) {
+  if (!CURRENT_PARC) return;
+  const p = CURRENT_PARC.participants.find(x => x.user_id === userId);
+  const amtInp = document.getElementById(`parc-amt-inp-${userId}`);
+  if (!p || !amtInp) return;
+  const maxAmt = Math.max(0, Math.min(p.remaining_balance, p.wallet_available));
+  amtInp.value = maxAmt.toFixed(2);
+  onParcAmtChange(userId);
+}
+
+let _parcActionInFlight = false;
+
+function setParcFooterDisabled(disabled) {
+  document.querySelectorAll('#parcialidadesModal .cancellation-modal-footer button').forEach(b => {
+    b.disabled = disabled;
+  });
+}
+
+function buildParcSliderBg(pct, maxPct) {
+  const safeMax = Math.max(0, Math.min(100, Number(maxPct) || 0));
+  const safePct = Math.max(0, Math.min(safeMax, Number(pct) || 0));
+  return `linear-gradient(to right, #60e61a 0%, #60e61a ${safePct}%, #15803d ${safePct}%, #15803d ${safeMax}%, rgba(255,255,255,0.12) ${safeMax}%, rgba(255,255,255,0.12) 100%)`;
+}
+
+function onParcSlider(userId) {
+  if (!CURRENT_PARC) return;
+  const p = CURRENT_PARC.participants.find(x => x.user_id === userId);
+  const range = document.getElementById(`parc-range-${userId}`);
+  const inp = document.getElementById(`parc-pct-${userId}`);
+  if (!p || !range || !inp) return;
+  const maxAllowedPct = Math.max(0, Math.min(p.remaining_pct, p.max_pct_by_wallet));
+  let val = parseFloat(range.value) || 0;
+  if (val >= maxAllowedPct - 0.005) {
+    range.value = maxAllowedPct;
+    setParcMaxWallet(userId);
+    return;
+  }
+  inp.value = Number(val).toFixed(2).replace(/\.00$/, '');
+  onParcPctChange(userId);
+}
+
+function onParcPctChange(userId) {
+  if (!CURRENT_PARC) return;
+  const p = CURRENT_PARC.participants.find(x => x.user_id === userId);
+  const inp = document.getElementById(`parc-pct-${userId}`);
+  const amtInp = document.getElementById(`parc-amt-inp-${userId}`);
+  const range = document.getElementById(`parc-range-${userId}`);
+  if (!p || !inp) return;
+
+  let pct = parseFloat(inp.value);
+  if (isNaN(pct) || pct < 0) pct = 0;
+
+  const amt = calcParcAmount(p, pct);
+  const maxAllowedPct = Math.max(0, Math.min(p.remaining_pct, p.max_pct_by_wallet));
+  if (amtInp) amtInp.value = amt.toFixed(2);
+  if (range) {
+    range.value = Math.min(pct, 100);
+    range.style.background = buildParcSliderBg(pct, maxAllowedPct);
+  }
+  const amtEl = document.getElementById(`parc-amt-${userId}`);
+  if (amtEl) amtEl.textContent = fmt(amt);
+  const noteEl = document.getElementById(`parc-note-${userId}`);
+  if (noteEl) noteEl.innerHTML = getParcNoteHtml(p, pct);
+  updateParcModalTotal();
+}
+
+function onParcAmtChange(userId) {
+  if (!CURRENT_PARC) return;
+  const p = CURRENT_PARC.participants.find(x => x.user_id === userId);
+  const inp = document.getElementById(`parc-pct-${userId}`);
+  const amtInp = document.getElementById(`parc-amt-inp-${userId}`);
+  const range = document.getElementById(`parc-range-${userId}`);
+  if (!p || !inp || !amtInp) return;
+
+  let amt = parseFloat(amtInp.value);
+  if (isNaN(amt) || amt < 0) amt = 0;
+  let pct = p.initial_penalty > 0 ? parseFloat(((amt / p.initial_penalty) * 100).toFixed(2)) : 0;
+  if (amt > 0 && Math.abs(amt - p.remaining_balance) <= 0.05) pct = p.remaining_pct;
+
+  const maxAllowedPct = Math.max(0, Math.min(p.remaining_pct, p.max_pct_by_wallet));
+  inp.value = pct;
+  if (range) {
+    range.value = Math.min(pct, 100);
+    range.style.background = buildParcSliderBg(pct, maxAllowedPct);
+  }
+  const amtEl = document.getElementById(`parc-amt-${userId}`);
+  if (amtEl) amtEl.textContent = fmt(amt);
+  const noteEl = document.getElementById(`parc-note-${userId}`);
+  if (noteEl) noteEl.innerHTML = getParcNoteHtml(p, pct);
+  updateParcModalTotal();
+}
+
+function updateParcModalTotal() {
+  const totalEl = document.getElementById('parc-modal-total');
+  if (!totalEl || !CURRENT_PARC) return;
+  const openItemsMap = new Map();
+  if (CURRENT_PARC.open_installment?.items) {
+    CURRENT_PARC.open_installment.items.forEach(it => openItemsMap.set(it.user_id?.toString(), it));
+  }
+  let total = 0;
+  for (const p of CURRENT_PARC.participants) {
+    const inp = document.getElementById(`parc-pct-${p.user_id}`);
+    const amtInp = document.getElementById(`parc-amt-inp-${p.user_id}`);
+    if (amtInp) {
+      total += Math.max(0, parseFloat(amtInp.value) || 0);
+    } else if (inp) {
+      total += calcParcAmount(p, parseFloat(inp.value) || 0);
+    } else if (openItemsMap.has(p.user_id)) {
+      total += parseFloat(openItemsMap.get(p.user_id).amount || 0);
+    }
+  }
+  totalEl.textContent = fmt(total);
+}
+
+async function guardarParcialidad(comisionId, instId) {
+  if (!CURRENT_PARC || _parcActionInFlight) return;
+  const items = [];
+  for (const p of CURRENT_PARC.participants) {
+    const inp = document.getElementById(`parc-pct-${p.user_id}`);
+    const amtInp = document.getElementById(`parc-amt-inp-${p.user_id}`);
+    if (!inp) continue;
+    const pct = parseFloat(inp.value);
+    const val = isNaN(pct) ? 0 : pct;
+    const amt = amtInp ? Math.max(0, parseFloat(amtInp.value) || 0) : calcParcAmount(p, val);
+    if (val > p.remaining_pct + 0.05) {
+      toast(`El porcentaje para ${p.name} excede su porcentaje restante (${p.remaining_pct}%).`);
+      return;
+    }
+    if (amt > p.wallet_available + 0.01) {
+      toast(`El monto para ${p.name} (${fmt(amt)}) excede su saldo disponible en cartera (${fmt(p.wallet_available)}).`);
+      return;
+    }
+    items.push({ user_id: p.user_id, percentage: val, amount: parseFloat(amt.toFixed(2)) });
+  }
+
+  _parcActionInFlight = true;
+  setParcFooterDisabled(true);
+  const btn = document.getElementById('btnGuardarParc');
+  const orig = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.innerHTML = '<span class="spinner-sm" style="border-top-color:#fff;"></span> Guardando…';
+  }
+
+  try {
+    const url = instId
+      ? `/api/comisiones/${comisionId}/parcialidades/${instId}`
+      : `/api/comisiones/${comisionId}/parcialidades`;
+    const r = await fetch(url, {
+      method: instId ? 'PATCH' : 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items }),
+    });
+    const j = await r.json();
+    toast(j.message || 'Parcialidad guardada');
+    if (j.success) {
+      await reloadComision(comisionId);
+      await abrirModalParcialidades(comisionId);
+    } else if (btn) {
+      btn.innerHTML = orig;
+    }
+  } catch (e) {
+    console.error(e);
+    toast('Error al guardar parcialidad');
+    if (btn) btn.innerHTML = orig;
+  } finally {
+    _parcActionInFlight = false;
+    setParcFooterDisabled(false);
+  }
+}
+
+async function aprobarParcialidad(comisionId, instId, asRole = null) {
+  if (_parcActionInFlight) return;
+  _parcActionInFlight = true;
+  setParcFooterDisabled(true);
+  try {
+    const opts = {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(asRole ? { as_role: asRole } : {}),
+    };
+    const r = await fetch(`/api/comisiones/${comisionId}/parcialidades/${instId}/aprobar`, opts);
+    const j = await r.json();
+    toast(j.message || 'Autorización procesada');
+    if (j.success) {
+      await reloadComision(comisionId);
+      await abrirModalParcialidades(comisionId);
+    }
+  } catch (e) {
+    console.error(e);
+    toast('Error al aprobar parcialidad');
+  } finally {
+    _parcActionInFlight = false;
+    setParcFooterDisabled(false);
+  }
+}
+
+function abrirCorregirParcialidad(comisionId, instId, isApproved) {
+  if (document.getElementById('corrParcModal')) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'corrParcModal';
+  overlay.style.zIndex = '1100';
+  overlay.innerHTML = `
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:460px;">
+      <div class="modal-icon" style="background:rgba(245,158,11,0.15);">
+        <i class="ti ti-alert-triangle" style="color:var(--amber-tx);"></i>
+      </div>
+      <h3>Mandar parcialidad a corrección</h3>
+      <p style="font-size:12.5px; color:var(--text-2); margin-bottom:10px;">
+        ${isApproved
+          ? '<strong>Atención:</strong> Esta parcialidad ya fue aprobada. Al mandarla a corrección se <strong>revertirán automáticamente</strong> los abonos aplicados en cartera y se restaurará la deuda pendiente.'
+          : 'Se reiniciarán las autorizaciones previas y se notificará al gerente para que edite los porcentajes.'}
+      </p>
+      <textarea id="corrParcComments" rows="3" placeholder="Escribe el motivo de la corrección (obligatorio)..." style="width:100%; background:var(--bg-2,#0f172a); color:var(--text-1); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12.5px; resize:vertical;"></textarea>
+      <div class="modal-btns" style="margin-top:12px;">
+        <button class="mbtn" onclick="document.getElementById('corrParcModal')?.remove()">Cancelar</button>
+        <button class="mbtn" id="btnConfirmCorrParc" style="background:#d97706; border-color:#d97706; color:#fff; font-weight:700;" onclick="ejecutarCorregirParcialidad('${comisionId}', '${instId}')">
+          Confirmar corrección
+        </button>
+      </div>
+    </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+async function ejecutarCorregirParcialidad(comisionId, instId) {
+  if (_parcActionInFlight) return;
+  const comments = (document.getElementById('corrParcComments')?.value || '').trim();
+  if (!comments) {
+    toast('Debes escribir el motivo de la corrección.');
+    return;
+  }
+  _parcActionInFlight = true;
+  setParcFooterDisabled(true);
+  const btn = document.getElementById('btnConfirmCorrParc');
+  if (btn) { btn.disabled = true; btn.textContent = 'Procesando…'; }
+  try {
+    const r = await fetch(`/api/comisiones/${comisionId}/parcialidades/${instId}/corregir`, {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ comments }),
+    });
+    const j = await r.json();
+    toast(j.message || 'Procesado');
+    document.getElementById('corrParcModal')?.remove();
+    if (j.success) {
+      await reloadComision(comisionId);
+      await abrirModalParcialidades(comisionId);
+    }
+  } catch (e) {
+    console.error(e);
+    toast('Error al enviar a corrección');
+    if (btn) { btn.disabled = false; btn.textContent = 'Confirmar corrección'; }
+  } finally {
+    _parcActionInFlight = false;
+    setParcFooterDisabled(false);
+  }
+}
+
+async function eliminarParcialidad(comisionId, instId) {
+  if (_parcActionInFlight) return;
+  if (!confirm('¿Seguro que deseas descartar esta parcialidad?')) return;
+  _parcActionInFlight = true;
+  setParcFooterDisabled(true);
+  try {
+    const r = await fetch(`/api/comisiones/${comisionId}/parcialidades/${instId}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    const j = await r.json();
+    toast(j.message || 'Parcialidad descartada');
+    if (j.success) {
+      await reloadComision(comisionId);
+      await abrirModalParcialidades(comisionId);
+    }
+  } catch (e) {
+    console.error(e);
+    toast('Error al descartar parcialidad');
+  } finally {
+    _parcActionInFlight = false;
+    setParcFooterDisabled(false);
+  }
+}
+
+async function cerrarCancelacion(comisionId) {
+  if (_parcActionInFlight) return;
+  if (!confirm('¿Confirmar cierre final de esta cancelación y marcarla como Pagada?')) return;
+  _parcActionInFlight = true;
+  setParcFooterDisabled(true);
+  try {
+    const r = await fetch(`/api/comisiones/${comisionId}/cerrar-cancelacion`, {
+      method: 'PATCH',
+      credentials: 'include',
+    });
+    const j = await r.json();
+    toast(j.message || 'Cancelación cerrada');
+    if (j.success) {
+      closeParcialidadesModal();
+      await reloadComision(comisionId);
+    }
+  } catch (e) {
+    console.error(e);
+    toast('Error al cerrar la cancelación');
+  } finally {
+    _parcActionInFlight = false;
+    setParcFooterDisabled(false);
+  }
 }
 
 // ── Modal Cobro Cancelación ──────────────────────────────────────────────────
@@ -1611,122 +2654,6 @@ async function ejecutarCobroCancelacion(comisionId) {
   }
 }
 
-// ── Modal Sugerencia Descomisión (Gerente) ──────────────────────────────────
-function abrirModalSugerenciaDescomision(comisionId) {
-  if (document.getElementById('suggestionModal')) return;
-
-  const c = DATA.find(x => (x._id || x.comision_id)?.toString() === comisionId.toString());
-  if (!c) return;
-
-  const existing = c.manager_suggestion || {};
-  const currentTipo = existing.tipo || 'monto';
-  const currentMonto = (existing.monto !== null && existing.monto !== undefined) ? existing.monto : '';
-  const currentComentario = existing.comentario || '';
-
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
-  overlay.id = 'suggestionModal';
-  overlay.innerHTML = `
-    <div class="modal" role="dialog" aria-modal="true" style="max-width:480px;">
-      <div class="modal-icon" style="background:rgba(14, 165, 233, 0.15);">
-        <i class="ti ti-bulb" style="color:#38bdf8;"></i>
-      </div>
-      <h3>Sugerencia de Descomisión</h3>
-      <p style="font-size:12px; color:var(--text-2); margin-bottom:14px;">
-        Propón el monto aproximado o porcentaje a descontar y el periodo o motivo para el Administrador y la Directora. 
-        <br><strong style="color:var(--text-3); font-size:11px;">(Nota: Es una recomendación visual; el Administrador aplicará el cobro).</strong>
-      </p>
-
-      <div style="display:flex; flex-direction:column; gap:12px; text-align:left; margin-bottom:16px;">
-        <div>
-          <label style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase;">Tipo de sugerencia</label>
-          <div style="display:flex; gap:12px; margin-top:4px;">
-            <label style="font-size:12px; cursor:pointer; display:flex; align-items:center; gap:5px;">
-              <input type="radio" name="suggTipo" value="monto" ${currentTipo !== 'porcentaje' ? 'checked' : ''} onchange="toggleSuggUnit()"> Importe fijo ($)
-            </label>
-            <label style="font-size:12px; cursor:pointer; display:flex; align-items:center; gap:5px;">
-              <input type="radio" name="suggTipo" value="porcentaje" ${currentTipo === 'porcentaje' ? 'checked' : ''} onchange="toggleSuggUnit()"> Porcentaje (%)
-            </label>
-          </div>
-        </div>
-
-        <div>
-          <label style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase;" id="lblSuggUnit">Monto sugerido ($)</label>
-          <input type="number" step="0.01" class="cobro-input" id="inpSuggMonto" value="${currentMonto}" placeholder="Ej. 2500" style="width:100%; text-align:left; margin-top:4px; padding:8px 10px;" />
-        </div>
-
-        <div>
-          <label style="font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase;">Comentario o periodo recomendado</label>
-          <textarea id="inpSuggComentario" rows="3" class="cobro-input" style="width:100%; text-align:left; margin-top:4px; padding:8px 10px; resize:vertical;" placeholder="Ej. Descontar en la siguiente comisión de escrituración del asesor...">${currentComentario}</textarea>
-        </div>
-      </div>
-
-      <div class="modal-btns">
-        <button class="mbtn" onclick="closeSuggestionModal()">Cancelar</button>
-        <button class="mbtn btn-purple" id="btnGuardarSugg" style="background:#0284c7; border-color:#38bdf8;" onclick="guardarSugerenciaDescomision('${comisionId}')">
-          Guardar Sugerencia
-        </button>
-      </div>
-    </div>
-  `;
-
-  overlay.addEventListener('click', e => { if (e.target === overlay) closeSuggestionModal(); });
-  document.body.appendChild(overlay);
-}
-
-function toggleSuggUnit() {
-  const isPct = document.querySelector('input[name="suggTipo"]:checked')?.value === 'porcentaje';
-  const lbl = document.getElementById('lblSuggUnit');
-  if (lbl) lbl.textContent = isPct ? 'Porcentaje sugerido (%)' : 'Monto sugerido ($)';
-}
-
-function closeSuggestionModal() {
-  const m = document.getElementById('suggestionModal');
-  if (m) m.remove();
-}
-
-async function guardarSugerenciaDescomision(comisionId) {
-  const tipo = document.querySelector('input[name="suggTipo"]:checked')?.value || 'monto';
-  const monto = document.getElementById('inpSuggMonto')?.value;
-  const comentario = document.getElementById('inpSuggComentario')?.value || '';
-
-  const btn = document.getElementById('btnGuardarSugg');
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-sm" style="border-top-color:#fff;"></span> Guardando…';
-  }
-
-  try {
-    const r = await fetch(`/api/comisiones/${comisionId}/sugerencia-descomision`, {
-      method: 'PATCH',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        sugerencia_monto: monto,
-        sugerencia_tipo: tipo,
-        comentario: comentario
-      })
-    });
-    const j = await r.json();
-    toast(j.message || 'Sugerencia guardada');
-    if (j.success) {
-      closeSuggestionModal();
-      await reloadComision(comisionId);
-    } else {
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = 'Guardar Sugerencia';
-      }
-    }
-  } catch (e) {
-    console.error(e);
-    toast('Error al guardar la sugerencia');
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = 'Guardar Sugerencia';
-    }
-  }
-}
 
 function pedirCorreccion(comisionId) {
   if (document.getElementById('correctionModal')) return;

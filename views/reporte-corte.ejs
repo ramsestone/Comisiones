@@ -569,12 +569,15 @@
                 <% } %>
                 <% if (row.cancellationDetail) { %>
                   <div style="font-size: 8px; font-weight: 400; color: #64748b; line-height: 1.2; margin-top: 1px;">
+                    <% if (row.cancellationDetail.installmentNumbers && row.cancellationDetail.installmentNumbers.length) { %>
+                      <div style="color: #475569; font-weight: 600;">Parc. #<%= row.cancellationDetail.installmentNumbers.join(', #') %> en periodo: <%= row.cancellationDetail.periodFormateada %></div>
+                    <% } %>
                     <% if (row.cancellationDetail.allPaid) { %>
-                      <span style="color: #10b981; font-weight: 600;">Liquidada 100%</span>
+                      <span style="color: #10b981; font-weight: 600;">Liquidada 100%</span> (Total: <%= row.cancellationDetail.totalPenaltyFormateada %>)
                     <% } else if (row.cancellationDetail.isPartial) { %>
-                      <span style="color: #f59e0b; font-weight: 600;">Parcial</span>: Cobrado <%= row.cancellationDetail.deductedFormateada %> (Resta: <%= row.cancellationDetail.remainingFormateada %>)
+                      <span style="color: #f59e0b; font-weight: 600;">Parcial</span>: Acum: <%= row.cancellationDetail.deductedFormateada %> · Resta: <%= row.cancellationDetail.remainingFormateada %>
                     <% } else { %>
-                      <span style="color: #ef4444;">Sin abono</span> (Resta: <%= row.cancellationDetail.remainingFormateada %>)
+                      <span style="color: #ef4444;">Sin abono</span> · Resta: <%= row.cancellationDetail.remainingFormateada %>
                     <% } %>
                   </div>
                 <% } %>
@@ -627,12 +630,15 @@
                 <% } %>
                 <% if (row.cancellationDetail) { %>
                   <div style="font-size: 8px; font-weight: 400; color: #64748b; line-height: 1.2; margin-top: 1px;">
+                    <% if (row.cancellationDetail.installmentNumbers && row.cancellationDetail.installmentNumbers.length) { %>
+                      <div style="color: #475569; font-weight: 600;">Parc. #<%= row.cancellationDetail.installmentNumbers.join(', #') %> en periodo: <%= row.cancellationDetail.periodFormateada %></div>
+                    <% } %>
                     <% if (row.cancellationDetail.allPaid) { %>
-                      <span style="color: #10b981; font-weight: 600;">Liquidada 100%</span>
+                      <span style="color: #10b981; font-weight: 600;">Liquidada 100%</span> (Total: <%= row.cancellationDetail.totalPenaltyFormateada %>)
                     <% } else if (row.cancellationDetail.isPartial) { %>
-                      <span style="color: #f59e0b; font-weight: 600;">Parcial</span>: Cobrado <%= row.cancellationDetail.deductedFormateada %> (Resta: <%= row.cancellationDetail.remainingFormateada %>)
+                      <span style="color: #f59e0b; font-weight: 600;">Parcial</span>: Acum: <%= row.cancellationDetail.deductedFormateada %> · Resta: <%= row.cancellationDetail.remainingFormateada %>
                     <% } else { %>
-                      <span style="color: #ef4444;">Sin abono</span> (Resta: <%= row.cancellationDetail.remainingFormateada %>)
+                      <span style="color: #ef4444;">Sin abono</span> · Resta: <%= row.cancellationDetail.remainingFormateada %>
                     <% } %>
                   </div>
                 <% } %>

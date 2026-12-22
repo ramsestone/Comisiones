@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "set MONGO_URI=mongodb://127.0.0.1:27017&& set NODE_ENV=development&& nodemon app.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

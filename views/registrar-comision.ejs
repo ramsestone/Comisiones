@@ -1274,6 +1274,296 @@
                 justify-content: center;
             }
         }
+
+        /* ── Abono inicial por cancelación (Parcialidad #1) ── */
+        .init-inst-hint {
+            font-size: 0.82rem;
+            color: #9ca3af;
+            margin: -6px 0 12px;
+            line-height: 1.4;
+        }
+        .init-inst-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .init-inst-card {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(139, 92, 246, 0.28);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .init-inst-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .init-inst-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #f3f4f6;
+            font-size: 0.92rem;
+        }
+        .init-inst-role {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(139, 92, 246, 0.16);
+            color: #c4b5fd;
+        }
+        .init-inst-wallet {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-family: monospace;
+        }
+        .init-inst-wallet.ok {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #38bdf8;
+        }
+        .init-inst-wallet.empty {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #f87171;
+        }
+        .init-inst-controls {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .init-inst-inputs {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .init-inst-field label {
+            display: block;
+            font-size: 0.7rem;
+            color: #9ca3af;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+        }
+        .init-inst-field input {
+            width: 120px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 7px;
+            padding: 6px 10px;
+            color: #fff;
+            font-family: monospace;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-align: right;
+        }
+        .init-inst-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .init-chip {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e5e7eb;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .init-chip:hover {
+            border-color: rgba(139, 92, 246, 0.55);
+            color: #fff;
+        }
+        .init-inst-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.88rem;
+            color: #d1d5db;
+        }
+        .init-inst-note {
+            font-size: 0.78rem;
+            color: #9ca3af;
+        }
+        .inline-wallet-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 8px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            font-family: monospace;
+            text-transform: none;
+            letter-spacing: 0;
+            vertical-align: middle;
+        }
+        .inline-wallet-badge.ok {
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #38bdf8;
+        }
+        .inline-wallet-badge.empty {
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #f87171;
+        }
+        .init-slider-unified {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 2px;
+        }
+        .init-slider-bounds {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: #9ca3af;
+            font-family: monospace;
+        }
+        .init-slider-fields {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .init-manual-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .init-manual-field {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .init-manual-field small {
+            font-size: 0.68rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .init-manual-box {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            width: 128px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 7px;
+            padding: 4px 8px;
+        }
+        .init-manual-box span {
+            font-size: 0.78rem;
+            color: #9ca3af;
+            font-weight: 700;
+        }
+        .init-manual-box input {
+            width: 100%;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-family: monospace;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-align: right;
+            outline: none;
+        }
+        .init-range {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            outline: none;
+        }
+        .init-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #60e61a;
+            border: 2px solid #0b1208;
+            box-shadow: 0 0 0 2px rgba(96, 230, 26, 0.35);
+            cursor: pointer;
+        }
+        .init-range::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #60e61a;
+            border: 2px solid #0b1208;
+            box-shadow: 0 0 0 2px rgba(96, 230, 26, 0.35);
+            cursor: pointer;
+        }
+        .init-range:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .slider-limit-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #15803d;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+        .clear-fields-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: -14px;
+            margin-bottom: -22px;
+            position: relative;
+            z-index: 2;
+        }
+        .btn-clear-icon {
+            padding: 5px 12px;
+            border-radius: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.04);
+            color: #9ca3af;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-clear-icon:hover {
+            border-color: #60e61a;
+            color: #60e61a;
+            background: rgba(96, 230, 26, 0.1);
+            transform: translateY(-1px);
+        }
     </style>
 </head>
 
@@ -1440,6 +1730,12 @@
                                 </div>
                             </div>
 
+                            <div class="clear-fields-wrap">
+                                <button type="button" class="btn-clear-icon" onclick="resetFormSilently()" title="Limpiar campos" aria-label="Limpiar campos">
+                                    <i class="fas fa-eraser"></i> Limpiar campos
+                                </button>
+                            </div>
+
                             <div class="personnel-section">
                                 <div class="section-title"><i class="fas fa-users"></i> Gerentes y Asesores</div>
                                 <div id="personnelRows">
@@ -1447,7 +1743,7 @@
                                         <div class="row-number"><i class="fas fa-hashtag"></i> Fila 1</div>
                                         <div class="form-group">
                                             <label><i class="fas fa-user-tie"></i> Gerente <span
-                                                    class="req">*</span></label>
+                                                    class="req">*</span><span class="inline-wallet-badge" data-wallet-for="gerente-1" style="display:none;"></span></label>
                                             <div class="participant-group">
                                                 <div class="custom-select" data-field="gerente" data-row="1"
                                                     data-api="/api/users/by-role/Gerente" data-required="true">
@@ -1491,7 +1787,7 @@
                                                 gerente.</div>
                                         </div>
                                         <div class="form-group">
-                                            <label><i class="fas fa-user"></i> Asesor <span class="req">*</span></label>
+                                            <label><i class="fas fa-user"></i> Asesor <span class="req">*</span><span class="inline-wallet-badge" data-wallet-for="asesor-1" style="display:none;"></span></label>
                                             <div class="participant-group">
                                                 <div class="custom-select" data-field="asesor" data-row="1"
                                                     data-api="/api/users/by-role/Asesor" data-required="true">
@@ -1549,6 +1845,19 @@
                                     <button type="button" class="row-btn delete-row-btn"
                                         onclick="deletePersonnelRow()"><i class="fas fa-minus"></i> Quitar última
                                         fila</button>
+                                </div>
+                            </div>
+
+                            <div class="personnel-section" id="initialInstallmentSection" style="display: none;">
+                                <div class="section-title"><i class="fas fa-percentage"></i> Abono inicial a la deuda (Parcialidad #1)</div>
+                                <div class="init-inst-hint">
+                                    Define un porcentaje (<strong>%</strong>) o monto (<strong>$</strong>) inicial a descontar de la cartera de cada participante.
+                                    Puedes dejarlo en <strong>0%</strong> y ajustarlo después antes de la autorización en <em>Pendiente Pago</em>.
+                                </div>
+                                <div id="initialInstallmentList" class="init-inst-list"></div>
+                                <div class="init-inst-footer">
+                                    <span>El monto asignado no puede exceder el <strong>Disponible Cartera</strong> de cada participante.</span>
+                                    <span>Total abono inicial: <strong id="initialInstallmentTotal" style="color:#60e61a; font-family:monospace;">$0.00</strong></span>
                                 </div>
                             </div>
 
@@ -1709,6 +2018,13 @@
                         if (data.participants?.advisors?.length) {
                             html += `<div class="payload-section-label"><i class="fas fa-user"></i> Asesores</div>`;
                             data.participants.advisors.forEach((a, i) => { html += `<div class="participant-card"><div class="participant-role"><i class="fas fa-hashtag"></i> Asesor ${i + 1}</div><div class="participant-row"><span class="participant-name">${a.name || a.user}</span><span class="participant-pct">${fmtPct(a.percentage)}</span><span class="participant-commission">${fmtMoney(a.commission)}</span></div></div>`; });
+                        }
+                        if (data.is_cancellation && data.penalty_target === 'miembros' && Array.isArray(data.initial_installment)) {
+                            html += `<div class="payload-section-label"><i class="fas fa-percentage"></i> Abono inicial (Parcialidad #1)</div>`;
+                            data.initial_installment.forEach(it => {
+                                const amtStr = '$' + Number(it.amount || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                                html += `<div class="participant-card"><div class="participant-row"><span class="participant-name">${it.name || it.user_id} <span style="font-size:0.72rem; color:#888; text-transform:uppercase;">(${it.role || ''})</span></span><span class="participant-pct">${Number(it.percentage || 0)}%</span><span class="participant-commission">${amtStr}</span></div></div>`;
+                            });
                         }
                         body.innerHTML = html;
                         document.getElementById('payloadModal').classList.add('active');
@@ -1988,6 +2304,22 @@
                                 if (pctSel && a.percentage !== undefined && a.percentage !== null) { pctSel.value = a.percentage; pctSel.dataset.userEdited = 'true'; }
                             });
 
+                            if (isCancel && c.penalty_target === 'miembros') {
+                                initialInstallmentDraft = {};
+                                if (c.initial_installment && Array.isArray(c.initial_installment.items)) {
+                                    c.initial_installment.items.forEach(it => {
+                                        const uid = it.user_id?.toString();
+                                        if (uid) {
+                                            initialInstallmentDraft[uid] = {
+                                                percentage: parseFloat(it.percentage || 0),
+                                                amount: parseFloat(it.amount || 0),
+                                            };
+                                        }
+                                    });
+                                }
+                                await syncInitialInstallmentSection();
+                            }
+
                         } catch (e) {
                             console.error(e);
                             showAlert('Error', 'No se pudo cargar la comisión para editar.', 'error');
@@ -2173,6 +2505,7 @@
                             salePriceEl.classList.remove('has-error');
                             salePriceEl.classList.add('valid');
                         }
+                        if (typeof syncInitialInstallmentSection === 'function') syncInitialInstallmentSection();
                     }
 
                     function selectOption(selectorElement, optionElement, isAutoSelect = false) {
@@ -2223,6 +2556,7 @@
 
                             // Actualizar el precio de venta si hay una ubicacion seleccionada
                             updateSalePrice();
+                            if (typeof syncInitialInstallmentSection === 'function') syncInitialInstallmentSection();
                         }
                         else if (field === 'desarrollo') handleDesarrolloChange(optionElement.dataset.value, isAutoSelect);
                         else if (field === 'ubicacion') {
@@ -2288,6 +2622,9 @@
                             updateSalePrice(optionElement.dataset.value);
                         } else if (field === 'gerente') {
                             handleGerenteChange(optionElement.dataset.value, selectorElement.dataset.row);
+                            if (typeof syncInitialInstallmentSection === 'function') syncInitialInstallmentSection();
+                        } else if (field === 'asesor') {
+                            if (typeof syncInitialInstallmentSection === 'function') syncInitialInstallmentSection();
                         }
                     }
 
@@ -2640,7 +2977,7 @@
                         newRow.innerHTML = `
                 <div class="row-number"><i class="fas fa-hashtag"></i> Fila ${rowCounter} <span style="font-size:0.75rem;color:#666;font-weight:400;margin-left:6px;">(campos opcionales)</span></div>
                 <div class="form-group">
-                    <label><i class="fas fa-user-tie"></i> Gerente <span style="font-size:0.72rem;color:#555;font-weight:500;text-transform:none;letter-spacing:0;">Opcional</span></label>
+                    <label><i class="fas fa-user-tie"></i> Gerente <span style="font-size:0.72rem;color:#555;font-weight:500;text-transform:none;letter-spacing:0;">Opcional</span><span class="inline-wallet-badge" data-wallet-for="gerente-${rowCounter}" style="display:none;"></span></label>
                     <div class="participant-group">
                         <div class="custom-select" data-field="gerente" data-row="${rowCounter}" data-api="/api/users/by-role/Gerente">
                             <div class="select-display placeholder">Seleccionar gerente<i class="fas fa-chevron-down select-arrow"></i></div>
@@ -2653,7 +2990,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label><i class="fas fa-user"></i> Asesor <span style="font-size:0.72rem;color:#555;font-weight:500;text-transform:none;letter-spacing:0;">Opcional</span></label>
+                    <label><i class="fas fa-user"></i> Asesor <span style="font-size:0.72rem;color:#555;font-weight:500;text-transform:none;letter-spacing:0;">Opcional</span><span class="inline-wallet-badge" data-wallet-for="asesor-${rowCounter}" style="display:none;"></span></label>
                     <div class="participant-group">
                         <div class="custom-select" data-field="asesor" data-row="${rowCounter}" data-api="/api/users/by-role/Asesor">
                             <div class="select-display placeholder">Seleccionar asesor<i class="fas fa-chevron-down select-arrow"></i></div>
@@ -2672,6 +3009,7 @@
                         newRow.style.opacity = '0'; newRow.style.transform = 'translateY(-20px)';
                         setTimeout(() => { newRow.style.transition = 'all 0.4s ease'; newRow.style.opacity = '1'; newRow.style.transform = 'translateY(0)'; }, 10);
                         updatePercentageDefaults();
+                        if (typeof syncInitialInstallmentSection === 'function') syncInitialInstallmentSection();
                     }
 
                     function deletePersonnelRow() {
@@ -2679,6 +3017,7 @@
                         const rows = container.querySelectorAll('.personnel-row');
                         if (rows.length > 1) { rows[rows.length - 1].remove(); rowCounter--; }
                         updatePercentageDefaults();
+                        if (typeof syncInitialInstallmentSection === 'function') syncInitialInstallmentSection();
                     }
 
                     function cancelForm() { document.getElementById('confirmModal').classList.add('active'); }
@@ -2686,9 +3025,22 @@
                     function resetFormSilently() {
                         document.getElementById('commissionForm').reset();
                         document.getElementById('fechaRegistro').valueAsDate = new Date();
+
+                        const salePriceEl = document.getElementById('salePrice');
+                        if (salePriceEl) {
+                            salePriceEl.dataset.raw = '';
+                            salePriceEl.value = '';
+                        }
+
+                        while (rowCounter > 1) {
+                            deletePersonnelRow();
+                        }
+
                         document.querySelectorAll('.has-error').forEach(el => el.classList.remove('has-error'));
                         document.querySelectorAll('.valid').forEach(el => el.classList.remove('valid'));
                         document.querySelectorAll('.field-error.visible').forEach(el => el.classList.remove('visible'));
+                        document.querySelectorAll('.select-option.selected').forEach(opt => opt.classList.remove('selected'));
+                        document.querySelectorAll('.select-search input').forEach(inp => { inp.value = ''; });
                         document.querySelectorAll('.select-display').forEach(display => {
                             const cs = display.closest('.custom-select');
                             if (!cs) return;
@@ -2696,12 +3048,50 @@
                             display.textContent = placeholder.replace('Buscar', 'Seleccionar');
                             display.classList.add('placeholder'); display.classList.remove('auto-selected');
                             delete display.dataset.value;
+                            delete display.dataset.compania;
+                            delete display.dataset.desarrollo;
+                            delete display.dataset.clientName;
                             const arrow = document.createElement('i');
                             arrow.className = 'fas fa-chevron-down select-arrow';
                             display.appendChild(arrow);
                         });
+
+                        document.querySelectorAll('.pct-select').forEach(sel => {
+                            delete sel.dataset.userEdited;
+                        });
+                        document.querySelectorAll('.pct-custom-input').forEach(inp => {
+                            inp.value = '';
+                            inp.style.display = 'none';
+                        });
+
                         populateSelect(document.querySelector('.custom-select[data-field="desarrollo"]'), allData.desarrollos);
                         populateSelect(document.querySelector('.custom-select[data-field="ubicacion"]'), allData.ubicaciones);
+                        if (Array.isArray(allData.expedientes)) {
+                            populateSelect(document.querySelector('.custom-select[data-field="expediente"]'), allData.expedientes);
+                        }
+                        if (typeof apiCache !== 'undefined' && Array.isArray(apiCache['/api/users/by-role/Asesor'])) {
+                            const asesorRow1 = document.querySelector('.custom-select[data-field="asesor"][data-row="1"]');
+                            if (asesorRow1) populateSelect(asesorRow1, apiCache['/api/users/by-role/Asesor']);
+                        }
+
+                        if (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && CURRENT_USER.roleName === 'Gerente') {
+                            const manager1 = document.querySelector('.custom-select[data-field="gerente"][data-row="1"]');
+                            if (manager1) {
+                                const option = manager1.querySelector(`.select-option[data-value="${CURRENT_USER.id}"]`);
+                                if (option) selectOption(manager1, option, true);
+                            }
+                        }
+
+                        initialInstallmentDraft = {};
+                        _lastInitParticipants = [];
+                        const initList = document.getElementById('initialInstallmentList');
+                        if (initList) initList.innerHTML = '';
+                        const initSec = document.getElementById('initialInstallmentSection');
+                        if (initSec) initSec.style.display = 'none';
+                        const ptCont = document.getElementById('penaltyTargetContainer');
+                        if (ptCont) ptCont.style.display = 'none';
+                        if (typeof updateInitialInstallmentTotal === 'function') updateInitialInstallmentTotal();
+                        updatePercentageDefaults();
                     }
 
                     function formatSalePrice(input) {
@@ -2713,6 +3103,313 @@
                         } else {
                             input.value = '';
                         }
+                        if (typeof syncInitialInstallmentSection === 'function') syncInitialInstallmentSection();
+                    }
+
+                    // ── Lógica de Abono Inicial (Parcialidad #1) ─────────────────────────────
+                    let walletBalanceCache = {};
+                    let initialInstallmentDraft = {};
+                    let _lastInitParticipants = [];
+
+                    function fmtInitMXN(v) {
+                        return '$' + (Number(v) || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    }
+
+                    function shouldShowInitialInstallment() {
+                        const conceptoVal = getSelectValue('concepto');
+                        const isCancel = Boolean(conceptoVal && conceptoVal.text && conceptoVal.text.trim().toLowerCase() === 'cancelación');
+                        if (!isCancel) return false;
+                        const targetRadio = document.querySelector('input[name="penaltyTarget"]:checked');
+                        return targetRadio && targetRadio.value === 'miembros';
+                    }
+
+                    function collectCurrentParticipantsForInit() {
+                        const salePrice = parseFloat(document.getElementById('salePrice')?.dataset.raw) || 0;
+                        const list = [];
+                        const seen = new Set();
+
+                        document.querySelectorAll('.personnel-row').forEach((row, index) => {
+                            const rowNum = index + 1;
+                            const pairs = [
+                                { field: 'gerente', pctField: 'pct-gerente', customField: 'pct-custom-gerente', role: 'gerente' },
+                                { field: 'asesor', pctField: 'pct-asesor', customField: 'pct-custom-asesor', role: 'asesor' },
+                            ];
+                            for (const pair of pairs) {
+                                const selVal = getSelectValue(pair.field, rowNum);
+                                if (!selVal || !selVal.id || seen.has(selVal.id)) continue;
+                                seen.add(selVal.id);
+                                const pctSel = row.querySelector(`.pct-select[data-field="${pair.pctField}"][data-row="${rowNum}"]`);
+                                let pct = pctSel ? parseFloat(pctSel.value) : 0;
+                                if (pctSel && pctSel.value === 'custom') {
+                                    const customInput = row.querySelector(`.pct-custom-input[data-field="${pair.customField}"][data-row="${rowNum}"]`);
+                                    pct = customInput && customInput.value ? parseFloat(customInput.value) / 100 : 0;
+                                }
+                                pct = isNaN(pct) ? 0 : pct;
+                                list.push({
+                                    user_id: selVal.id,
+                                    name: selVal.text,
+                                    role: pair.role,
+                                    penalty: parseFloat((salePrice * pct).toFixed(2)),
+                                });
+                            }
+                        });
+                        return list;
+                    }
+
+                    function updateInlineWalletBadges(show) {
+                        document.querySelectorAll('.inline-wallet-badge').forEach(badge => {
+                            if (!show) {
+                                badge.style.display = 'none';
+                                badge.textContent = '';
+                                return;
+                            }
+                            const key = badge.dataset.walletFor || ''; // e.g. 'gerente-1'
+                            const [field, row] = key.split('-');
+                            const selVal = getSelectValue(field, row);
+                            if (!selVal || !selVal.id || walletBalanceCache[selVal.id] === undefined) {
+                                badge.style.display = 'none';
+                                badge.textContent = '';
+                                return;
+                            }
+                            const wallet = Number(walletBalanceCache[selVal.id]) || 0;
+                            badge.className = `inline-wallet-badge ${wallet > 0 ? 'ok' : 'empty'}`;
+                            badge.innerHTML = `<i class="fas ${wallet > 0 ? 'fa-wallet' : 'fa-exclamation-circle'}"></i> Disponible: ${fmtInitMXN(wallet)}`;
+                            badge.style.display = 'inline-flex';
+                        });
+                    }
+
+                    async function syncInitialInstallmentSection() {
+                        const section = document.getElementById('initialInstallmentSection');
+                        const listEl = document.getElementById('initialInstallmentList');
+                        if (!section || !listEl) return;
+
+                        if (!shouldShowInitialInstallment()) {
+                            section.style.display = 'none';
+                            updateInlineWalletBadges(false);
+                            return;
+                        }
+                        section.style.display = 'block';
+
+                        const participants = collectCurrentParticipantsForInit();
+                        _lastInitParticipants = participants;
+
+                        if (participants.length === 0) {
+                            listEl.innerHTML = `<div style="font-size:0.84rem; color:#9ca3af; padding:8px 0;">Selecciona al menos un gerente o asesor (y la ubicación para obtener el precio de venta) para configurar el abono inicial.</div>`;
+                            updateInlineWalletBadges(false);
+                            updateInitialInstallmentTotal();
+                            return;
+                        }
+
+                        const missingIds = participants.map(p => p.user_id).filter(id => walletBalanceCache[id] === undefined);
+                        if (missingIds.length > 0) {
+                            try {
+                                const r = await fetch(`/api/comisiones/wallet-balances?user_ids=${encodeURIComponent(missingIds.join(','))}`, {
+                                    credentials: 'include'
+                                });
+                                const j = await r.json();
+                                if (j.success && j.data) {
+                                    Object.entries(j.data).forEach(([k, v]) => {
+                                        walletBalanceCache[k] = Number(v) || 0;
+                                    });
+                                }
+                            } catch (e) {
+                                console.warn('No se pudieron cargar saldos de cartera:', e);
+                            }
+                        }
+
+                        updateInlineWalletBadges(true);
+
+                        listEl.innerHTML = participants.map(p => {
+                            const wallet = walletBalanceCache[p.user_id] !== undefined ? walletBalanceCache[p.user_id] : 0;
+                            const draft = initialInstallmentDraft[p.user_id] || { percentage: 0, amount: 0 };
+                            const pctVal = Number.isFinite(draft.percentage) ? draft.percentage : 0;
+                            const amtVal = p.penalty > 0 ? parseFloat(((p.penalty * pctVal) / 100).toFixed(2)) : 0;
+                            const maxPctByWallet = p.penalty > 0
+                                ? Math.min(100, Math.floor(((Math.min(p.penalty, wallet) / p.penalty) * 100) * 100) / 100)
+                                : 0;
+                            const maxAmt = parseFloat(Math.min(p.penalty, wallet).toFixed(2));
+                            initialInstallmentDraft[p.user_id] = { percentage: pctVal, amount: amtVal };
+
+                            return `
+                              <div class="init-inst-card" id="init-card-${p.user_id}">
+                                <div class="init-inst-top">
+                                  <div class="init-inst-user" style="flex-wrap:wrap;">
+                                    <span>${p.name}</span>
+                                    <span class="init-inst-role">${p.role}</span>
+                                    <span class="init-inst-wallet ${wallet > 0 ? 'ok' : 'empty'}">
+                                      <i class="fas ${wallet > 0 ? 'fa-wallet' : 'fa-exclamation-circle'}"></i>
+                                      Disponible para descomisionar: ${fmtInitMXN(wallet)}
+                                    </span>
+                                  </div>
+                                  <span style="font-size:0.8rem; color:#9ca3af; font-weight:500;">Penalización: <strong style="color:#f87171;">${fmtInitMXN(p.penalty)}</strong></span>
+                                </div>
+                                <div class="init-slider-unified">
+                                  <input type="range" class="init-range" id="init-range-${p.user_id}" min="0" max="100" step="0.01" value="${Math.min(pctVal, 100)}" style="background:${buildInitSliderBg(pctVal, maxPctByWallet)};" ${maxPctByWallet <= 0 ? 'disabled' : ''} oninput="onInitInstSlider('${p.user_id}')" />
+                                  <div class="init-slider-bounds">
+                                    <span>0% ($0.00)</span>
+                                    <span><span class="slider-limit-dot"></span>Disponible: ${maxPctByWallet}% (${fmtInitMXN(maxAmt)})</span>
+                                    <span>100% (${fmtInitMXN(p.penalty)})</span>
+                                  </div>
+                                  <div class="init-slider-fields">
+                                    <div class="init-inst-chips">
+                                      <button type="button" class="init-chip" onclick="setInitInstPct('${p.user_id}', 0)">0%</button>
+                                      ${25 <= maxPctByWallet ? `<button type="button" class="init-chip" onclick="setInitInstPct('${p.user_id}', 25)">25%</button>` : ''}
+                                      ${50 <= maxPctByWallet ? `<button type="button" class="init-chip" onclick="setInitInstPct('${p.user_id}', 50)">50%</button>` : ''}
+                                      ${wallet >= p.penalty && p.penalty > 0 ? `<button type="button" class="init-chip" style="border-color:rgba(96,230,26,0.45); color:#60e61a;" onclick="setInitInstPct('${p.user_id}', 100)">100%</button>` : ''}
+                                      ${maxPctByWallet > 0 && maxPctByWallet < 100 ? `<button type="button" class="init-chip" style="border-color:rgba(56,189,248,0.45); color:#38bdf8;" onclick="setInitInstMaxWallet('${p.user_id}')">Máx. cartera (${maxPctByWallet}%)</button>` : ''}
+                                    </div>
+                                    <div class="init-manual-group">
+                                      <div class="init-manual-field">
+                                        <small>Porcentaje (%)</small>
+                                        <div class="init-manual-box">
+                                          <input type="number" id="init-pct-${p.user_id}" min="0" max="100" step="0.01" value="${pctVal}" oninput="onInitInstPctChange('${p.user_id}')" />
+                                          <span>%</span>
+                                        </div>
+                                      </div>
+                                      <div class="init-manual-field">
+                                        <small>Monto ($)</small>
+                                        <div class="init-manual-box">
+                                          <span>$</span>
+                                          <input type="number" id="init-amt-${p.user_id}" min="0" max="${maxAmt}" step="0.01" value="${amtVal.toFixed(2)}" oninput="onInitInstAmtChange('${p.user_id}')" />
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="init-inst-note" id="init-note-${p.user_id}">${getInitInstNoteHtml(p, wallet, pctVal, amtVal)}</div>
+                              </div>`;
+                        }).join('');
+
+                        updateInitialInstallmentTotal();
+                    }
+
+                    function getInitInstNoteHtml(p, wallet, pct, amt) {
+                        if (pct <= 0 && amt <= 0) return 'Se abrirá en 0% ($0.00). Podrás editarlo después antes de autorizar.';
+                        if (pct > 100.05 || amt > p.penalty + 0.05) {
+                            return `<span style="color:#f87171; font-weight:600;">Excede la penalización total (${fmtInitMXN(p.penalty)}).</span>`;
+                        }
+                        if (amt > wallet + 0.01) {
+                            return `<span style="color:#f87171; font-weight:600;">Excede el saldo disponible en cartera (${fmtInitMXN(wallet)}).</span>`;
+                        }
+                        const rem = Math.max(0, parseFloat((p.penalty - amt).toFixed(2)));
+                        return rem <= 0.005
+                            ? `<span style="color:#60e61a; font-weight:600;">✓ Cubrirá el 100% de la penalización al autorizarse.</span>`
+                            : `Restará ${fmtInitMXN(rem)} por cobrar.`;
+                    }
+
+                    function setInitInstPct(userId, pct) {
+                        const pctInp = document.getElementById(`init-pct-${userId}`);
+                        if (!pctInp) return;
+                        pctInp.value = Number(pct).toFixed(2).replace(/\.00$/, '');
+                        onInitInstPctChange(userId);
+                    }
+
+                    function setInitInstMaxWallet(userId) {
+                        const p = _lastInitParticipants.find(x => x.user_id === userId);
+                        const amtInp = document.getElementById(`init-amt-${userId}`);
+                        if (!p || !amtInp) return;
+                        const wallet = walletBalanceCache[userId] !== undefined ? walletBalanceCache[userId] : 0;
+                        const maxAmt = parseFloat(Math.min(p.penalty, wallet).toFixed(2));
+                        amtInp.value = maxAmt.toFixed(2);
+                        onInitInstAmtChange(userId);
+                    }
+
+                    function buildInitSliderBg(pct, maxPct) {
+                        const safeMax = Math.max(0, Math.min(100, Number(maxPct) || 0));
+                        const safePct = Math.max(0, Math.min(safeMax, Number(pct) || 0));
+                        return `linear-gradient(to right, #60e61a 0%, #60e61a ${safePct}%, #15803d ${safePct}%, #15803d ${safeMax}%, rgba(255,255,255,0.12) ${safeMax}%, rgba(255,255,255,0.12) 100%)`;
+                    }
+
+                    function onInitInstSlider(userId) {
+                        const p = _lastInitParticipants.find(x => x.user_id === userId);
+                        const range = document.getElementById(`init-range-${userId}`);
+                        const pctInp = document.getElementById(`init-pct-${userId}`);
+                        if (!p || !range || !pctInp) return;
+                        const wallet = walletBalanceCache[userId] !== undefined ? walletBalanceCache[userId] : 0;
+                        const maxPctByWallet = p.penalty > 0
+                            ? Math.min(100, Math.floor(((Math.min(p.penalty, wallet) / p.penalty) * 100) * 100) / 100)
+                            : 0;
+                        let val = parseFloat(range.value) || 0;
+                        if (val >= maxPctByWallet - 0.005) {
+                            range.value = maxPctByWallet;
+                            setInitInstMaxWallet(userId);
+                            return;
+                        }
+                        pctInp.value = Number(val).toFixed(2).replace(/\.00$/, '');
+                        onInitInstPctChange(userId);
+                    }
+
+                    function onInitInstPctChange(userId) {
+                        const p = _lastInitParticipants.find(x => x.user_id === userId);
+                        const pctInp = document.getElementById(`init-pct-${userId}`);
+                        const amtInp = document.getElementById(`init-amt-${userId}`);
+                        const range = document.getElementById(`init-range-${userId}`);
+                        if (!p || !pctInp || !amtInp) return;
+
+                        let pct = parseFloat(pctInp.value);
+                        if (isNaN(pct) || pct < 0) pct = 0;
+                        const wallet = walletBalanceCache[userId] !== undefined ? walletBalanceCache[userId] : 0;
+                        const maxAmt = parseFloat(Math.min(p.penalty, wallet).toFixed(2));
+                        let amt = p.penalty > 0 ? parseFloat(((p.penalty * pct) / 100).toFixed(2)) : 0;
+                        if (pct >= 99.95 && p.penalty > 0) amt = p.penalty;
+                        if (amt > maxAmt && p.penalty > 0) {
+                            const exactMaxPct = (maxAmt / p.penalty) * 100;
+                            if (pct <= exactMaxPct + 0.01) {
+                                amt = maxAmt;
+                            }
+                        }
+
+                        amtInp.value = amt.toFixed(2);
+                        const maxPctByWallet = p.penalty > 0
+                            ? Math.min(100, Math.floor(((maxAmt / p.penalty) * 100) * 100) / 100)
+                            : 0;
+                        if (range) {
+                            range.value = Math.min(pct, 100);
+                            range.style.background = buildInitSliderBg(pct, maxPctByWallet);
+                        }
+
+                        initialInstallmentDraft[userId] = { percentage: pct, amount: amt };
+                        const noteEl = document.getElementById(`init-note-${userId}`);
+                        if (noteEl) noteEl.innerHTML = getInitInstNoteHtml(p, wallet, pct, amt);
+                        updateInitialInstallmentTotal();
+                    }
+
+                    function onInitInstAmtChange(userId) {
+                        const p = _lastInitParticipants.find(x => x.user_id === userId);
+                        const pctInp = document.getElementById(`init-pct-${userId}`);
+                        const amtInp = document.getElementById(`init-amt-${userId}`);
+                        const range = document.getElementById(`init-range-${userId}`);
+                        if (!p || !pctInp || !amtInp) return;
+
+                        let amt = parseFloat(amtInp.value);
+                        if (isNaN(amt) || amt < 0) amt = 0;
+                        let pct = p.penalty > 0 ? parseFloat(((amt / p.penalty) * 100).toFixed(2)) : 0;
+                        if (amt > 0 && Math.abs(amt - p.penalty) <= 0.05) pct = 100;
+
+                        pctInp.value = pct;
+                        const wallet = walletBalanceCache[userId] !== undefined ? walletBalanceCache[userId] : 0;
+                        const maxPctByWallet = p.penalty > 0
+                            ? Math.min(100, parseFloat(((Math.min(p.penalty, wallet) / p.penalty) * 100).toFixed(2)))
+                            : 0;
+                        if (range) {
+                            range.value = Math.min(pct, 100);
+                            range.style.background = buildInitSliderBg(pct, maxPctByWallet);
+                        }
+
+                        initialInstallmentDraft[userId] = { percentage: pct, amount: amt };
+                        const noteEl = document.getElementById(`init-note-${userId}`);
+                        if (noteEl) noteEl.innerHTML = getInitInstNoteHtml(p, wallet, pct, amt);
+                        updateInitialInstallmentTotal();
+                    }
+
+                    function updateInitialInstallmentTotal() {
+                        const el = document.getElementById('initialInstallmentTotal');
+                        if (!el) return;
+                        let total = 0;
+                        _lastInitParticipants.forEach(p => {
+                            total += Number(initialInstallmentDraft[p.user_id]?.amount || 0);
+                        });
+                        el.textContent = fmtInitMXN(total);
                     }
 
 
@@ -2757,6 +3454,9 @@
 
                     // Listen to manual user changes to prevent overriding them later
                     document.addEventListener('change', (e) => {
+                        if (e.target.name === 'penaltyTarget') {
+                            if (typeof syncInitialInstallmentSection === 'function') syncInitialInstallmentSection();
+                        }
                         if (e.target.classList.contains('pct-select')) {
                             e.target.dataset.userEdited = 'true';
                             const row = e.target.dataset.row;
@@ -2770,6 +3470,12 @@
                                     customInput.style.display = 'none';
                                 }
                             }
+                            if (typeof syncInitialInstallmentSection === 'function') syncInitialInstallmentSection();
+                        }
+                    });
+                    document.addEventListener('input', (e) => {
+                        if (e.target.classList.contains('pct-custom-input')) {
+                            if (typeof syncInitialInstallmentSection === 'function') syncInitialInstallmentSection();
                         }
                     });
 
@@ -2815,9 +3521,35 @@
                         });
                         const isCancellation = concepto && concepto.text && concepto.text.toLowerCase() === 'cancelación';
                         let penaltyTarget = null;
+                        let initialInstallment = null;
                         if (isCancellation) {
                             const targetRadio = document.querySelector('input[name="penaltyTarget"]:checked');
                             penaltyTarget = targetRadio ? targetRadio.value : 'cliente';
+                            if (penaltyTarget === 'miembros') {
+                                const initParts = collectCurrentParticipantsForInit();
+                                initialInstallment = [];
+                                for (const p of initParts) {
+                                    const draft = initialInstallmentDraft[p.user_id] || { percentage: 0, amount: 0 };
+                                    const pct = Number(draft.percentage) || 0;
+                                    const amt = Number(draft.amount) || 0;
+                                    const wallet = walletBalanceCache[p.user_id] !== undefined ? walletBalanceCache[p.user_id] : 0;
+                                    if (pct < 0 || pct > 100.05 || amt > p.penalty + 0.05) {
+                                        showAlert('Abono inicial inválido', `El abono inicial para ${p.name} excede su penalización total (${fmtInitMXN(p.penalty)}).`, 'warning');
+                                        return null;
+                                    }
+                                    if (amt > wallet + 0.01) {
+                                        showAlert('Saldo insuficiente en cartera', `El abono inicial para ${p.name} (${fmtInitMXN(amt)}) excede su saldo disponible en cartera (${fmtInitMXN(wallet)}).`, 'warning');
+                                        return null;
+                                    }
+                                    initialInstallment.push({
+                                        user_id: p.user_id,
+                                        name: p.name,
+                                        role: p.role,
+                                        percentage: parseFloat(pct.toFixed(2)),
+                                        amount: parseFloat(amt.toFixed(2)),
+                                    });
+                                }
+                            }
                         }
 
                         return {
@@ -2827,6 +3559,7 @@
                             expediente_id: expediente_id, client_name: client_name,
                             status: "Pendiente", participants: { managers, advisors },
                             is_cancellation: isCancellation, penalty_target: penaltyTarget,
+                            initial_installment: initialInstallment,
                             reset_verifications: document.getElementById('resetVerifications') ? document.getElementById('resetVerifications').checked : true,
                             director_percentage: document.getElementById('directorPercentage') ? parseFloat(document.getElementById('directorPercentage').value) / 100 : undefined,
                             created_at: new Date(), updated_at: new Date()

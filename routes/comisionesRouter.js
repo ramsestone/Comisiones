@@ -20,6 +20,30 @@ const toDecimal = (value) => Decimal128.fromString(value.toString());
 //   - Asesor: Oculta a los participantes con rol 'director' y 'gerente'.
 // En todos los casos, recalcula total_commission sumando únicamente
 // las comisiones de los participantes visibles para ese rol.
+// Filtra los items de una parcialidad según la jerarquía de privacidad del rol
+function filterInstallmentByRole(inst, roleName) {
+  if (!inst) return null;
+  const copy = { ...inst };
+  delete copy.edit_history;
+  if (['Director', 'Administrador'].includes(roleName)) {
+    return copy;
+  }
+  const items = Array.isArray(inst.items) ? inst.items : [];
+  let visibleItems = items;
+  if (roleName === 'Gerente') {
+    visibleItems = items.filter(it => it.role_in_comision !== 'director');
+  } else if (roleName === 'Asesor') {
+    visibleItems = items.filter(
+      it => it.role_in_comision !== 'director' && it.role_in_comision !== 'gerente'
+    );
+  }
+  copy.items = visibleItems;
+  copy.total_amount = parseFloat(
+    visibleItems.reduce((sum, it) => sum + (Number(it.amount) || 0), 0).toFixed(2)
+  );
+  return copy;
+}
+
 function applyHierarchyPrivacy(comisiones, roleName) {
   if (['Director', 'Administrador'].includes(roleName)) return;
   const arr = Array.isArray(comisiones) ? comisiones : [comisiones];
@@ -59,11 +83,17 @@ function applyHierarchyPrivacy(comisiones, roleName) {
           total_remaining: totalRemaining,
           total_paid: totalPaid,
           percent_paid: percentPaid,
-          all_paid: totalDebt > 0 && totalRemaining <= 0,
-          is_partial: totalPaid > 0 && totalRemaining > 0,
+          all_paid: totalDebt > 0 && totalRemaining <= 0.005,
+          is_partial: totalPaid > 0 && totalRemaining > 0.005,
           debts_by_user: visibleDebtsByUser,
         };
       }
+    }
+    if (Array.isArray(c.installments)) {
+      c.installments = c.installments.map(inst => filterInstallmentByRole(inst, roleName));
+    }
+    if (c.open_installment) {
+      c.open_installment = filterInstallmentByRole(c.open_installment, roleName);
     }
   });
 }
@@ -109,7 +139,7 @@ const netBalanceHelper = async (db, userId) => {
   return parseFloat((credits - debits).toFixed(2));
 };
 
-async function enrichCancellationDebts(db, comisiones) {
+async function enrichCancellationDebts(db, comisiones, mongoClient = null, currentUser = null) {
   const list = (Array.isArray(comisiones) ? comisiones : [comisiones]).filter(Boolean);
   const cancelComisiones = list.filter(c =>
     c.is_cancellation === true ||
@@ -125,7 +155,14 @@ async function enrichCancellationDebts(db, comisiones) {
     return ids;
   });
 
-  const allDebts = await db.collection('debts').find({ comision_id: { $in: comisionIds } }).toArray();
+  const [allDebts, allInstallments] = await Promise.all([
+    db.collection('debts').find({ comision_id: { $in: comisionIds } }).toArray(),
+    db.collection('cancellation_installments')
+      .find({ comision_id: { $in: comisionIds }, status: { $ne: 'reverted' } })
+      .sort({ installment_number: 1 })
+      .toArray(),
+  ]);
+
   const debtsByComisionUser = {};
   for (const d of allDebts) {
     if (d && d.comision_id && d.user_id) {
@@ -133,6 +170,32 @@ async function enrichCancellationDebts(db, comisiones) {
       debtsByComisionUser[key] = d;
     }
   }
+
+  const installmentsByComision = {};
+  for (const inst of allInstallments) {
+    const cid = inst.comision_id?.toString();
+    if (!cid) continue;
+    if (!installmentsByComision[cid]) installmentsByComision[cid] = [];
+    installmentsByComision[cid].push({
+      _id: inst._id,
+      installment_number: inst.installment_number,
+      status: inst.status,
+      items: inst.items || [],
+      total_amount: Number(inst.total_amount) || 0,
+      approvals: inst.approvals || {
+        director: { approved: false, user_id: null, user_name: null, approved_at: null },
+        admin: { approved: false, user_id: null, user_name: null, approved_at: null },
+      },
+      approved_at: inst.approved_at || null,
+      correction_comments: inst.correction_comments || null,
+      created_by: inst.created_by || null,
+      created_by_name: inst.created_by_name || null,
+      created_at: inst.created_at || null,
+      updated_at: inst.updated_at || null,
+    });
+  }
+
+  const plazaCache = new Map();
 
   for (const c of cancelComisiones) {
     let totalDebt = 0;
@@ -155,7 +218,7 @@ async function enrichCancellationDebts(db, comisiones) {
             total: tot,
             remaining: rem,
             paid: paid,
-            is_paid: rem <= 0 || debt.status === 'paid'
+            is_paid: rem <= 0.005 || debt.status === 'paid'
           };
           p.remaining_debt = rem;
           debtsByUser[uId] = debt;
@@ -178,7 +241,7 @@ async function enrichCancellationDebts(db, comisiones) {
 
     const totalPaid = Math.max(0, parseFloat((totalDebt - totalRemaining).toFixed(2)));
     const percentPaid = totalDebt > 0 ? Math.round((totalPaid / totalDebt) * 100) : 0;
-    const isAllPaid = totalDebt > 0 && totalRemaining <= 0;
+    const isAllPaid = totalDebt > 0 && totalRemaining <= 0.005;
 
     c.cancellation_summary = {
       total_debt: totalDebt,
@@ -186,37 +249,25 @@ async function enrichCancellationDebts(db, comisiones) {
       total_paid: totalPaid,
       percent_paid: percentPaid,
       all_paid: isAllPaid,
-      is_partial: totalPaid > 0 && totalRemaining > 0,
+      is_partial: totalPaid > 0 && totalRemaining > 0.005,
       debts_by_user: debtsByUser
     };
 
-    // Auto-sincronización: si la cancelación ya se cobró completa (100% saldada, $0 por cobrar)
-    // pero en base de datos sigue en Pendiente Pago (order 5), actualizarla a Pagada (order 6)
-    if (isAllPaid && c.status?.order === 5) {
-      try {
-        const statusPagada = await db.collection('estatus').findOne({ order: 6 });
-        if (statusPagada) {
-          const now = new Date();
-          const cid = c._id;
-          const idMatches = [cid];
-          if (typeof cid === 'string' && ObjectId.isValid(cid)) idMatches.push(new ObjectId(cid));
-          if (cid instanceof ObjectId) idMatches.push(cid.toString());
+    const cInsts = installmentsByComision[c._id.toString()] || [];
+    c.installments = cInsts;
+    c.open_installment = cInsts.find(i => i.status === 'pending_approval' || i.status === 'correction') || null;
 
-          await Promise.all([
-            db.collection('comisiones-ubicaciones').updateOne(
-              { _id: cid },
-              { $set: { status: statusPagada._id, updated_at: now } }
-            ),
-            db.collection('comisiones-participantes').updateMany(
-              { comision_id: { $in: idMatches } },
-              { $set: { status: statusPagada._id, updated_at: now } }
-            ),
-          ]);
-          c.status = statusPagada;
-        }
-      } catch (errSync) {
-        console.error('[enrichCancellationDebts] Error auto-sincronizando cancelación liquidada:', errSync);
+    if (currentUser && currentUser.roleName === 'Director' && mongoClient) {
+      const devId = c.development?.id ?? c.development?.value ?? '';
+      const cacheKey = String(devId);
+      let dirIds;
+      if (plazaCache.has(cacheKey)) {
+        dirIds = plazaCache.get(cacheKey);
+      } else {
+        dirIds = await getDirectorIdsForDevelopment(db, devId, null, mongoClient);
+        plazaCache.set(cacheKey, dirIds);
       }
+      c.is_my_plaza = dirIds.some(oid => oid.toString() === currentUser.id.toString());
     }
   }
 }
@@ -268,6 +319,360 @@ async function getDirectorIdsForDevelopment(db, developmentId, isQueretaroOverri
     // Para CDMX y otros desarrollos, excluir a la directora de Querétaro (b.urien)
     return directors.filter(d => d.username !== 'b.urien').map(d => d._id);
   }
+}
+
+// ── Helpers para Parcialidades de Cancelación ─────────────────────────────────
+function formatMXN(value) {
+  const num = Number(value) || 0;
+  return '$' + num.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function getIdMatches(id) {
+  const matches = [id];
+  if (typeof id === 'string' && ObjectId.isValid(id)) matches.push(new ObjectId(id));
+  if (id instanceof ObjectId) matches.push(id.toString());
+  return matches;
+}
+
+async function loadCancellationContext(db, mongoClient, comisionId) {
+  const comision = await db
+    .collection('comisiones-ubicaciones')
+    .aggregate([
+      { $match: { _id: comisionId } },
+      { $lookup: { from: 'estatus', localField: 'status', foreignField: '_id', as: 'status' } },
+      { $unwind: '$status' },
+    ])
+    .next();
+
+  if (!comision) return null;
+
+  const idMatches = getIdMatches(comisionId);
+
+  const [rawParts, debts, installments, plazaDirectorIds] = await Promise.all([
+    db.collection('comisiones-participantes').aggregate([
+      { $match: { comision_id: { $in: idMatches } } },
+      { $lookup: { from: 'usuarios', localField: 'user', foreignField: '_id', as: 'usuario' } },
+      { $unwind: { path: '$usuario', preserveNullAndEmptyArrays: true } },
+      {
+        $project: {
+          _id: 1,
+          user: 1,
+          role_in_comision: 1,
+          commission_amount: 1,
+          adjusted_commission: 1,
+          percentage: 1,
+          status: 1,
+          'usuario._id': 1,
+          'usuario.name': 1,
+          'usuario.username': 1,
+        }
+      },
+    ]).toArray(),
+    db.collection('debts').find({ comision_id: { $in: idMatches } }).toArray(),
+    db.collection('cancellation_installments')
+      .find({ comision_id: { $in: idMatches }, status: { $ne: 'reverted' } })
+      .sort({ installment_number: 1 })
+      .toArray(),
+    getDirectorIdsForDevelopment(db, comision.development?.id ?? comision.development?.value, null, mongoClient),
+  ]);
+
+  const debtsByUser = {};
+  for (const d of debts) {
+    if (d.user_id) debtsByUser[d.user_id.toString()] = d;
+  }
+
+  const participants = [];
+  for (const p of rawParts) {
+    const uid = (p.usuario?._id || p.user)?.toString();
+    const debt = debtsByUser[uid] || null;
+    const assignedAbs = Math.abs(parseFloat((p.adjusted_commission ?? p.commission_amount ?? 0).toString()));
+    const initialPenalty = debt
+      ? parseFloat(debt.total_amount?.toString() || assignedAbs)
+      : assignedAbs;
+    const remainingBalance = debt
+      ? Math.max(0, parseFloat(debt.remaining_balance?.toString() || 0))
+      : initialPenalty;
+    const alreadyPaid = Math.max(0, parseFloat((initialPenalty - remainingBalance).toFixed(2)));
+    const alreadyPaidPct = initialPenalty > 0
+      ? parseFloat(((alreadyPaid / initialPenalty) * 100).toFixed(2))
+      : 100;
+    const isPaid = remainingBalance <= 0.005 || debt?.status === 'paid';
+    const remainingPct = isPaid
+      ? 0
+      : Math.max(0, parseFloat((100 - alreadyPaidPct).toFixed(2)));
+    const walletAvailable = Math.max(0, await netBalanceHelper(db, p.user));
+    const maxAmountByWallet = parseFloat(Math.min(remainingBalance, walletAvailable).toFixed(2));
+    const maxPctByWallet = initialPenalty > 0
+      ? Math.min(remainingPct, Math.floor(((maxAmountByWallet / initialPenalty) * 100) * 100) / 100)
+      : 0;
+
+    participants.push({
+      participant_id: p._id,
+      user_id: uid,
+      name: p.usuario?.name || 'Desconocido',
+      username: p.usuario?.username || '',
+      role_in_comision: p.role_in_comision,
+      debt_id: debt?._id || null,
+      initial_penalty: parseFloat(initialPenalty.toFixed(2)),
+      remaining_balance: parseFloat(remainingBalance.toFixed(2)),
+      already_paid: alreadyPaid,
+      already_paid_pct: alreadyPaidPct,
+      remaining_pct: remainingPct,
+      wallet_available: parseFloat(walletAvailable.toFixed(2)),
+      max_pct_by_wallet: maxPctByWallet,
+      max_amount_by_wallet: maxAmountByWallet,
+      is_paid: isPaid,
+    });
+  }
+
+  const openInstallment = installments.find(
+    i => i.status === 'pending_approval' || i.status === 'correction'
+  ) || null;
+  const allDebtsPaid = participants.length > 0 && participants.every(p => p.is_paid);
+
+  return {
+    comision,
+    participants,
+    debtsByUser,
+    installments,
+    openInstallment,
+    plazaDirectorIds,
+    allDebtsPaid,
+  };
+}
+
+function computeInstallmentPermissions(ctx, user) {
+  const role = user.roleName;
+  const uid = user.id.toString();
+  const isAdmin = role === 'Administrador';
+  const isPlazaDirector = role === 'Director' && ctx.plazaDirectorIds.some(oid => oid.toString() === uid);
+  const isCreatorGerente = role === 'Gerente' && ctx.comision.created_by?.toString() === uid;
+  const isParticipantGerente = role === 'Gerente' && ctx.participants.some(
+    p => p.role_in_comision === 'gerente' && p.user_id === uid
+  );
+  const creatorIsGerenteParticipant = ctx.participants.some(
+    p => p.role_in_comision === 'gerente' && p.user_id === ctx.comision.created_by?.toString()
+  );
+  const isPendientePago = ctx.comision.status?.order === 5;
+  const isNotClosed = ctx.comision.status?.order !== 6 && ctx.comision.status?.name !== 'Cancelada';
+  const isDevMode = process.env.NODE_ENV !== 'production';
+
+  const hasUnpaidVisibleForGerente = ctx.participants.some(
+    p => p.role_in_comision !== 'director' && !p.is_paid
+  );
+
+  const canCreateByRole = isAdmin || isPlazaDirector ||
+    isCreatorGerente || (!creatorIsGerenteParticipant && isParticipantGerente);
+
+  const hasUnpaidForCreator = (isAdmin || isPlazaDirector)
+    ? !ctx.allDebtsPaid
+    : hasUnpaidVisibleForGerente;
+
+  const openTotal = Number(ctx.openInstallment?.total_amount || 0);
+
+  const can_create = isNotClosed && !ctx.openInstallment && hasUnpaidForCreator && canCreateByRole;
+  const can_edit = isNotClosed && Boolean(ctx.openInstallment) && (
+    isAdmin || isPlazaDirector || isCreatorGerente || isParticipantGerente
+  );
+  const can_edit_director = isAdmin || isPlazaDirector;
+  const can_approve_director = isPendientePago &&
+    ctx.openInstallment?.status === 'pending_approval' &&
+    openTotal > 0 &&
+    isPlazaDirector &&
+    !ctx.openInstallment.approvals?.director?.approved;
+  const can_approve_admin = isPendientePago &&
+    ctx.openInstallment?.status === 'pending_approval' &&
+    openTotal > 0 &&
+    isAdmin &&
+    !ctx.openInstallment.approvals?.admin?.approved;
+  const can_correct = isPendientePago && (isAdmin || isPlazaDirector);
+  const can_close = isPendientePago && isAdmin && ctx.allDebtsPaid && !ctx.openInstallment;
+  const can_delete = isNotClosed && Boolean(ctx.openInstallment) && (
+    isAdmin || isPlazaDirector || isCreatorGerente
+  );
+  const can_view = isAdmin || role === 'Director' || isCreatorGerente ||
+    isParticipantGerente || ctx.participants.some(p => p.user_id === uid);
+
+  return {
+    can_create,
+    can_edit,
+    can_edit_director,
+    can_approve_director,
+    can_approve_admin,
+    can_correct,
+    can_close,
+    can_delete,
+    can_view,
+    is_plaza_director: isPlazaDirector,
+    is_dev_mode: isDevMode,
+  };
+}
+
+function validateAndBuildItems(ctx, rawItems, allowDirectorEdit, existingItemsMap = null, options = {}) {
+  const allowZeroTotal = options.allowZeroTotal !== false;
+  if (!Array.isArray(rawItems)) {
+    return { error: 'Debes enviar el arreglo "items" con los porcentajes o montos por participante.' };
+  }
+
+  const inputMap = new Map();
+  for (const row of rawItems) {
+    if (row && row.user_id) {
+      inputMap.set(row.user_id.toString(), row);
+    }
+  }
+
+  const builtItems = [];
+  let totalAmount = 0;
+
+  for (const p of ctx.participants) {
+    if (p.role_in_comision === 'director' && !allowDirectorEdit) {
+      const existing = existingItemsMap?.get(p.user_id);
+      const pct = existing ? parseFloat(existing.percentage || 0) : 0;
+      const amt = existing ? parseFloat(existing.amount || 0) : 0;
+      builtItems.push({
+        user_id: new ObjectId(p.user_id),
+        user_name: p.name,
+        role_in_comision: p.role_in_comision,
+        initial_penalty: p.initial_penalty,
+        percentage: pct,
+        amount: amt,
+      });
+      totalAmount += amt;
+      continue;
+    }
+
+    const input = inputMap.get(p.user_id);
+    const hasPct = input !== undefined && input.percentage !== undefined && input.percentage !== null && input.percentage !== '';
+    const hasAmt = input !== undefined && input.amount !== undefined && input.amount !== null && input.amount !== '';
+
+    let pct = 0;
+    let amount = 0;
+
+    if (hasPct && hasAmt) {
+      const rawPct = parseFloat(input.percentage);
+      const rawAmt = parseFloat(input.amount);
+      if (!Number.isFinite(rawPct) || rawPct < 0 || rawPct > 100) {
+        return { error: `El porcentaje para ${p.name} debe estar entre 0% y 100%.` };
+      }
+      if (!Number.isFinite(rawAmt) || rawAmt < 0) {
+        return { error: `El monto para ${p.name} debe ser un número mayor o igual a 0.` };
+      }
+      const pctRounded = parseFloat(rawPct.toFixed(2));
+      const amtFromPct = parseFloat(((p.initial_penalty * pctRounded) / 100).toFixed(2));
+      const amtRounded = parseFloat(rawAmt.toFixed(2));
+      const roundingTol = Math.max(0.5, p.initial_penalty * 0.0001);
+
+      if (Math.abs(amtRounded - amtFromPct) <= roundingTol) {
+        // Priorizar el monto exacto para evitar falsos excesos por redondeo de porcentaje (ej. 36.706% -> 36.71%)
+        amount = amtRounded;
+        if (amount > 0 && Math.abs(amount - p.remaining_balance) <= 0.05) {
+          amount = p.remaining_balance;
+        }
+        pct = p.initial_penalty > 0
+          ? parseFloat(((amount / p.initial_penalty) * 100).toFixed(2))
+          : 0;
+        if (pct > 100 && amount <= p.remaining_balance + 0.05) pct = 100;
+      } else {
+        pct = pctRounded;
+        amount = amtFromPct;
+        if (pct > 0 && (Math.abs(pct - p.remaining_pct) <= 0.05 || Math.abs(amount - p.remaining_balance) <= 0.05)) {
+          amount = p.remaining_balance;
+        }
+      }
+    } else if (hasPct) {
+      const rawPct = parseFloat(input.percentage);
+      if (!Number.isFinite(rawPct) || rawPct < 0 || rawPct > 100) {
+        return { error: `El porcentaje para ${p.name} debe estar entre 0% y 100%.` };
+      }
+      pct = parseFloat(rawPct.toFixed(2));
+      amount = parseFloat(((p.initial_penalty * pct) / 100).toFixed(2));
+      if (pct > 0 && (Math.abs(pct - p.remaining_pct) <= 0.05 || Math.abs(amount - p.remaining_balance) <= 0.05)) {
+        amount = p.remaining_balance;
+      }
+      if (amount > p.wallet_available && p.initial_penalty > 0) {
+        const exactMaxPct = (p.wallet_available / p.initial_penalty) * 100;
+        if (pct <= exactMaxPct + 0.01) {
+          amount = p.wallet_available;
+        }
+      }
+    } else if (hasAmt) {
+      const rawAmt = parseFloat(input.amount);
+      if (!Number.isFinite(rawAmt) || rawAmt < 0) {
+        return { error: `El monto para ${p.name} debe ser un número mayor o igual a 0.` };
+      }
+      amount = parseFloat(rawAmt.toFixed(2));
+      if (amount > 0 && Math.abs(amount - p.remaining_balance) <= 0.05) {
+        amount = p.remaining_balance;
+      }
+      pct = p.initial_penalty > 0
+        ? parseFloat(((amount / p.initial_penalty) * 100).toFixed(2))
+        : 0;
+      if (pct > 100 && amount <= p.remaining_balance + 0.05) {
+        pct = 100;
+      }
+    }
+
+    if (p.is_paid) {
+      if (pct > 0 || amount > 0) {
+        return { error: `${p.name} ya tiene su penalización liquidada al 100%.` };
+      }
+      builtItems.push({
+        user_id: new ObjectId(p.user_id),
+        user_name: p.name,
+        role_in_comision: p.role_in_comision,
+        initial_penalty: p.initial_penalty,
+        percentage: 0,
+        amount: 0,
+      });
+      continue;
+    }
+
+    if (pct > p.remaining_pct + 0.05) {
+      return {
+        error: `El porcentaje para ${p.name} (${pct}%) excede el porcentaje restante (${p.remaining_pct}%).`,
+      };
+    }
+
+    if (amount > p.remaining_balance + 0.05) {
+      return {
+        error: `El monto calculado para ${p.name} (${formatMXN(amount)}) excede su saldo restante (${formatMXN(p.remaining_balance)}).`,
+      };
+    }
+
+    if (amount > p.wallet_available + 0.01) {
+      return {
+        error: `El monto para ${p.name} (${formatMXN(amount)}) excede su saldo disponible en cartera (${formatMXN(p.wallet_available)}).`,
+      };
+    }
+
+    builtItems.push({
+      user_id: new ObjectId(p.user_id),
+      user_name: p.name,
+      role_in_comision: p.role_in_comision,
+      initial_penalty: p.initial_penalty,
+      percentage: pct,
+      amount: parseFloat(amount.toFixed(2)),
+    });
+    totalAmount += amount;
+  }
+
+  totalAmount = parseFloat(totalAmount.toFixed(2));
+  if (!allowZeroTotal && totalAmount <= 0) {
+    return { error: 'Debes asignar un porcentaje o monto mayor a 0 a al menos un participante.' };
+  }
+
+  return { items: builtItems, totalAmount };
+}
+
+function getCancellationGerenteRecipientIds(ctx) {
+  const ids = new Set();
+  if (ctx.comision.created_by) ids.add(ctx.comision.created_by.toString());
+  for (const p of ctx.participants) {
+    if (p.role_in_comision === 'gerente' && p.user_id) {
+      ids.add(p.user_id.toString());
+    }
+  }
+  return [...ids].map(id => new ObjectId(id));
 }
 
 // GET /api/comisiones/mis-comisiones
@@ -459,10 +864,10 @@ router.get('/mis-comisiones', authenticate, async (req, res) => {
       ])
       .toArray();
 
-    await enrichCancellationDebts(db, comisiones);
+    await enrichCancellationDebts(db, comisiones, client, req.user);
     hideDirectorData(comisiones, req.user.roleName);
 
-    // Filtrar aquellas comisiones que acaban de ser auto-sincronizadas a Pagada
+    // Filtrar aquellas comisiones que ya estén marcadas como Pagada
     const activeComisiones = comisiones.filter(c => c.status?.order !== 6);
 
     return res.status(200).json({
@@ -608,6 +1013,55 @@ router.get('/historial', authenticate, async (req, res) => {
   } catch (error) {
     console.error('[GET /api/comisiones/historial]', error);
     return res.status(500).json({ success: false, data: null, message: 'Error', error: error.message });
+  }
+});
+
+// GET /api/comisiones/wallet-balances?user_ids=id1,id2,...
+// Devuelve el saldo disponible en cartera por usuario respetando la jerarquía de privacidad
+router.get('/wallet-balances', authenticate, authorize(['Administrador', 'Director', 'Gerente']), async (req, res) => {
+  const client = req.app.locals.mongoClient;
+  const db = client.db(DB_NAME);
+
+  try {
+    const raw = (req.query.user_ids || '').toString().trim();
+    if (!raw) {
+      return res.status(200).json({ success: true, data: {} });
+    }
+
+    const uniqueIds = [...new Set(
+      raw.split(',')
+        .map(s => s.trim())
+        .filter(id => ObjectId.isValid(id))
+    )];
+
+    if (!uniqueIds.length) {
+      return res.status(200).json({ success: true, data: {} });
+    }
+
+    let allowedIds = uniqueIds;
+    if (req.user.roleName === 'Gerente') {
+      const users = await db.collection('usuarios').aggregate([
+        { $match: { _id: { $in: uniqueIds.map(id => new ObjectId(id)) } } },
+        { $lookup: { from: 'roles', localField: 'role', foreignField: '_id', as: 'r' } },
+        { $unwind: { path: '$r', preserveNullAndEmptyArrays: true } },
+        { $project: { _id: 1, roleName: '$r.name' } },
+      ]).toArray();
+      const directorSet = new Set(
+        users.filter(u => u.roleName === 'Director').map(u => u._id.toString())
+      );
+      allowedIds = uniqueIds.filter(id => !directorSet.has(id));
+    }
+
+    const result = {};
+    for (const uid of allowedIds) {
+      const bal = await netBalanceHelper(db, uid);
+      result[uid] = Math.max(0, parseFloat(bal.toFixed(2)));
+    }
+
+    return res.status(200).json({ success: true, data: result });
+  } catch (error) {
+    console.error('[GET /api/comisiones/wallet-balances]', error);
+    return res.status(500).json({ success: false, message: 'Error al consultar saldos de cartera', error: error.message });
   }
 });
 
@@ -928,6 +1382,35 @@ router.patch('/:id/aprobar', authenticate, authorize(['Administrador', 'Director
         message: `La comisión ya fue aprobada o no está en "Pendiente Aprobación". Estado actual: ${comision.status.name}`,
         error: null,
       });
+    }
+
+    // Únicamente la Dirección (asignada a la plaza) puede aprobar para pasar a Pendiente Pago
+    // (en modo dev el Administrador puede usar el botón de prueba Dev, igual que en comisiones normales)
+    if (accion === 'aprobar') {
+      const isDev = process.env.NODE_ENV === 'development' || process.env.ENABLE_DEV_MODE === 'true';
+      if (req.user.roleName === 'Director') {
+        const plazaDirIds = await getDirectorIdsForDevelopment(
+          db,
+          comision.development?.id ?? comision.development?.value,
+          null,
+          client
+        );
+        if (plazaDirIds.length > 0 && !plazaDirIds.some(oid => oid.toString() === req.user.id.toString())) {
+          return res.status(403).json({
+            success: false,
+            data: null,
+            message: 'Solo la dirección asignada a esta plaza puede aprobar esta comisión.',
+            error: null,
+          });
+        }
+      } else if (!(isDev && req.user.roleName === 'Administrador')) {
+        return res.status(403).json({
+          success: false,
+          data: null,
+          message: 'Únicamente la Dirección puede aprobar para pasar a Pendiente de Pago.',
+          error: null,
+        });
+      }
     }
 
     // ── Obtener estatus destino ───────────────────────────────────────────────
@@ -1282,138 +1765,13 @@ router.patch('/:id/pagar', authenticate, authorize(['Administrador']), async (re
       });
     }
 
-    // ── CASO B: Cancelación (Cobro individualizado de deudas) ──────────────────
-    const { participant_payments } = req.body;
-    if (!Array.isArray(participant_payments)) {
-      return res.status(400).json({
-        success: false,
-        data: null,
-        message: 'Para comisiones de cancelación debes especificar el desglose de pagos por participante (participant_payments)'
-      });
-    }
-
-    const existingDebts = await db.collection('debts').find({ comision_id: comisionId }).toArray();
-    const debtsByUser = Object.fromEntries(existingDebts.map(d => [d.user_id.toString(), d]));
-
-    const txsToInsert = [];
-    const debtsToUpdate = [];
-
-    for (const payment of participant_payments) {
-      const uId = payment.user_id?.toString();
-      const amount = parseFloat(payment.amount_paid || 0);
-      if (!uId || isNaN(amount) || amount < 0) continue;
-
-      let debt = debtsByUser[uId];
-      if (!debt && amount > 0) {
-        const part = await db.collection('comisiones-participantes').findOne({ comision_id: comisionId, user: new ObjectId(uId) });
-        const absMonto = Math.abs(parseFloat((part?.adjusted_commission ?? part?.commission_amount ?? 0).toString()));
-        const newDebtDoc = {
-          user_id: new ObjectId(uId),
-          comision_id: comisionId,
-          type: 'penalty',
-          description: `Penalización por cancelación - ${locationPago}`,
-          total_amount: Decimal128.fromString(absMonto.toString()),
-          remaining_balance: Decimal128.fromString(absMonto.toString()),
-          status: 'active',
-          created_by: new ObjectId(req.user.id),
-          created_at: now,
-          updated_at: now,
-        };
-        const insRes = await db.collection('debts').insertOne(newDebtDoc);
-        debt = { ...newDebtDoc, _id: insRes.insertedId };
-        debtsByUser[uId] = debt;
-      }
-
-      if (debt && amount > 0) {
-        const remaining = parseFloat(debt.remaining_balance.toString());
-        const effectivePay = Math.min(amount, remaining);
-        const newBalance = Math.max(0, parseFloat((remaining - effectivePay).toFixed(2)));
-        const newStatus = newBalance <= 0 ? 'paid' : 'active';
-
-        debtsToUpdate.push(
-          db.collection('debts').updateOne(
-            { _id: debt._id },
-            { $set: { remaining_balance: Decimal128.fromString(newBalance.toString()), status: newStatus, updated_at: now } }
-          )
-        );
-
-        txsToInsert.push({
-          user_id: new ObjectId(uId),
-          type: 'debit',
-          amount: Decimal128.fromString(effectivePay.toString()),
-          concept: 'payment',
-          description: `Abono a cancelación — ${locationPago}`,
-          debt_id: debt._id,
-          comision_id: comisionId,
-          reference_date: now,
-          created_by: new ObjectId(req.user.id),
-          created_at: now,
-        });
-
-        debt.remaining_balance = newBalance;
-        debt.status = newStatus;
-      }
-    }
-
-    if (txsToInsert.length > 0) {
-      await db.collection('walletTransactions').insertMany(txsToInsert);
-    }
-    if (debtsToUpdate.length > 0) {
-      await Promise.all(debtsToUpdate);
-    }
-
-    // Verificar si todos los participantes están en status 'paid'
-    const idMatches = [comisionId];
-    if (typeof comisionId === 'string' && ObjectId.isValid(comisionId)) idMatches.push(new ObjectId(comisionId));
-    if (comisionId instanceof ObjectId) idMatches.push(comisionId.toString());
-
-    const updatedDebts = await db.collection('debts').find({ comision_id: { $in: idMatches } }).toArray();
-    const allDebtsPaid = updatedDebts.length > 0 && updatedDebts.every(d => parseFloat(d.remaining_balance.toString()) <= 0);
-
-    // Actualizar participantes individuales que ya saldaron
-    for (const d of updatedDebts) {
-      if (parseFloat(d.remaining_balance.toString()) <= 0) {
-        await db.collection('comisiones-participantes').updateOne(
-          { comision_id: { $in: idMatches }, user: d.user_id },
-          { $set: { status: statusPagada._id, updated_at: now } }
-        );
-      }
-    }
-
-    if (allDebtsPaid) {
-      await db.collection('comisiones-ubicaciones').updateOne(
-        { _id: comisionId },
-        { $set: { status: statusPagada._id, updated_at: now } }
-      );
-      await db.collection('comisiones-participantes').updateMany(
-        { comision_id: { $in: idMatches } },
-        { $set: { status: statusPagada._id, updated_at: now } }
-      );
-
-      const directorIds = await getUserIdsByRole(db, 'Director');
-      const participantes = await db.collection('comisiones-participantes').find({ comision_id: { $in: idMatches } }).toArray();
-      const usersToNotify = [...new Set([...participantes.map(p => p.user.toString()), ...directorIds.map(id => id.toString())])];
-      await notify(db, usersToNotify.map(id => new ObjectId(id)), `La cancelación de ${locationPago} ha sido liquidada en su totalidad.`, now);
-
-      return res.status(200).json({
-        success: true,
-        data: { nuevo_status: statusPagada.name, all_paid: true },
-        message: 'Cancelación liquidada al 100% y marcada como Pagada',
-        error: null,
-      });
-    } else {
-      await db.collection('comisiones-ubicaciones').updateOne(
-        { _id: comisionId },
-        { $set: { updated_at: now } }
-      );
-
-      return res.status(200).json({
-        success: true,
-        data: { nuevo_status: comision.status.name, all_paid: false },
-        message: 'Abonos registrados correctamente. La comisión permanece en Pendiente Pago con liquidación parcial.',
-        error: null,
-      });
-    }
+    // ── CASO B: Cancelación a miembros — reemplazado por flujo de Parcialidades ──
+    return res.status(400).json({
+      success: false,
+      data: null,
+      message: 'El cobro directo de cancelaciones fue reemplazado por el flujo de Parcialidades. Registra y aprueba parcialidades hasta cubrir el 100% y luego aprueba el cierre final.',
+      error: null,
+    });
 
   } catch (error) {
     console.error('[PATCH /api/comisiones/:id/pagar]', error);
@@ -1495,7 +1853,7 @@ router.patch('/:id/revertir-pago', authenticate, authorize(['Administrador', 'Di
       concept: 'payment',
     });
 
-    // ── Si era cancelación, restaurar las deudas asociadas a active con su monto total ──
+    // ── Si era cancelación, restaurar las deudas asociadas a active con su monto total y revertir parcialidades ──
     if (comision.is_cancellation) {
       const debtsToRestore = await db.collection('debts').find({ comision_id: comisionId }).toArray();
       for (const d of debtsToRestore) {
@@ -1504,6 +1862,10 @@ router.patch('/:id/revertir-pago', authenticate, authorize(['Administrador', 'Di
           { $set: { remaining_balance: d.total_amount, status: 'active', updated_at: now } }
         );
       }
+      await db.collection('cancellation_installments').updateMany(
+        { comision_id: { $in: getIdMatches(comisionId) } },
+        { $set: { status: 'reverted', applied_wallet_tx_ids: [], updated_at: now } }
+      );
     }
 
     // ── 5. Notificar a participantes y Director ─────────────────────────────
@@ -1613,6 +1975,1162 @@ router.patch('/:id/sugerencia-descomision', authenticate, authorize(['Administra
 });
 
 
+// ── 3.2 Flujo de Parcialidades para Cancelaciones (Penalización a Miembros) ──
+
+// GET /api/comisiones/:id/parcialidades
+router.get('/:id/parcialidades', authenticate, async (req, res) => {
+  const client = req.app.locals.mongoClient;
+  const db = client.db(DB_NAME);
+
+  try {
+    if (!ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'ID de comisión inválido.' });
+    }
+    const comisionId = new ObjectId(req.params.id);
+    const ctx = await loadCancellationContext(db, client, comisionId);
+    if (!ctx) {
+      return res.status(404).json({ success: false, message: 'Comisión no encontrada.' });
+    }
+    if (!ctx.comision.is_cancellation || ctx.comision.penalty_target === 'cliente') {
+      return res.status(400).json({
+        success: false,
+        message: 'Las parcialidades solo aplican a cancelaciones con penalización a miembros.'
+      });
+    }
+
+    const permissions = computeInstallmentPermissions(ctx, req.user);
+    if (!permissions.can_view) {
+      return res.status(403).json({ success: false, message: 'No tienes permiso para ver esta cancelación.' });
+    }
+
+    const roleName = req.user.roleName;
+    let visibleParticipants = ctx.participants;
+    if (roleName === 'Gerente') {
+      visibleParticipants = ctx.participants.filter(p => p.role_in_comision !== 'director');
+    } else if (roleName === 'Asesor') {
+      visibleParticipants = ctx.participants.filter(
+        p => p.role_in_comision !== 'director' && p.role_in_comision !== 'gerente'
+      );
+    }
+
+    const totalPenalty = parseFloat(visibleParticipants.reduce((s, p) => s + p.initial_penalty, 0).toFixed(2));
+    const totalRemaining = parseFloat(visibleParticipants.reduce((s, p) => s + p.remaining_balance, 0).toFixed(2));
+    const totalPaid = Math.max(0, parseFloat((totalPenalty - totalRemaining).toFixed(2)));
+    const percentPaid = totalPenalty > 0 ? Math.round((totalPaid / totalPenalty) * 100) : 0;
+
+    const visibleInstallments = ctx.installments.map(inst => filterInstallmentByRole(inst, roleName));
+    const visibleOpen = ctx.openInstallment ? filterInstallmentByRole(ctx.openInstallment, roleName) : null;
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        comision: {
+          _id: ctx.comision._id,
+          location: ctx.comision.location?.text || ctx.comision.location || 'Sin ubicación',
+          development: ctx.comision.development?.text || ctx.comision.development || '',
+          client_name: ctx.comision.client_name || '',
+          status: ctx.comision.status,
+          is_cancellation: ctx.comision.is_cancellation,
+          penalty_target: ctx.comision.penalty_target,
+          created_by: ctx.comision.created_by,
+        },
+        summary: {
+          total_penalty: totalPenalty,
+          total_paid: totalPaid,
+          total_remaining: totalRemaining,
+          percent_paid: percentPaid,
+          all_paid_visible: totalPenalty > 0 && totalRemaining <= 0.005,
+        },
+        participants: visibleParticipants,
+        installments: visibleInstallments,
+        open_installment: visibleOpen,
+        permissions,
+      },
+    });
+  } catch (error) {
+    console.error('[GET /api/comisiones/:id/parcialidades]', error);
+    return res.status(500).json({ success: false, message: 'Error al consultar parcialidades', error: error.message });
+  }
+});
+
+// POST /api/comisiones/:id/parcialidades
+router.post('/:id/parcialidades', authenticate, authorize(['Administrador', 'Director', 'Gerente']), async (req, res) => {
+  const client = req.app.locals.mongoClient;
+  const db = client.db(DB_NAME);
+
+  try {
+    if (!ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'ID de comisión inválido.' });
+    }
+    const comisionId = new ObjectId(req.params.id);
+    const ctx = await loadCancellationContext(db, client, comisionId);
+    if (!ctx) {
+      return res.status(404).json({ success: false, message: 'Comisión no encontrada.' });
+    }
+    if (!ctx.comision.is_cancellation || ctx.comision.penalty_target === 'cliente') {
+      return res.status(400).json({
+        success: false,
+        message: 'Las parcialidades solo aplican a cancelaciones con penalización a miembros.'
+      });
+    }
+    if (ctx.comision.status?.order === 6 || ctx.comision.status?.name === 'Cancelada') {
+      return res.status(400).json({
+        success: false,
+        message: `No se pueden registrar parcialidades en una cancelación con estatus "${ctx.comision.status?.name}".`
+      });
+    }
+    if (ctx.openInstallment) {
+      return res.status(400).json({
+        success: false,
+        message: `Ya existe una parcialidad abierta (#${ctx.openInstallment.installment_number}). Edítala antes de crear una nueva.`
+      });
+    }
+
+    const permissions = computeInstallmentPermissions(ctx, req.user);
+    if (!permissions.can_create) {
+      return res.status(403).json({
+        success: false,
+        message: 'Solo el gerente creador (o Dirección/Administración) puede registrar la parcialidad inicial.'
+      });
+    }
+
+    const validated = validateAndBuildItems(ctx, req.body.items, permissions.can_edit_director, null, { allowZeroTotal: true });
+    if (validated.error) {
+      return res.status(400).json({ success: false, message: validated.error });
+    }
+
+    const lastInst = await db.collection('cancellation_installments')
+      .find({ comision_id: { $in: getIdMatches(comisionId) } })
+      .sort({ installment_number: -1 })
+      .limit(1)
+      .next();
+    const nextNumber = (lastInst?.installment_number || 0) + 1;
+
+    const now = new Date();
+    const doc = {
+      comision_id: comisionId,
+      installment_number: nextNumber,
+      status: 'pending_approval',
+      items: validated.items,
+      total_amount: validated.totalAmount,
+      approvals: {
+        director: { approved: false, user_id: null, user_name: null, approved_at: null },
+        admin: { approved: false, user_id: null, user_name: null, approved_at: null },
+      },
+      approved_at: null,
+      applied_wallet_tx_ids: [],
+      correction_comments: null,
+      correction_by: null,
+      correction_by_name: null,
+      correction_at: null,
+      edit_history: [
+        {
+          action: 'created',
+          by_id: new ObjectId(req.user.id),
+          by_name: req.user.name,
+          at: now,
+          changes: validated.items
+            .filter(i => i.amount > 0)
+            .map(i => ({
+              user_id: i.user_id,
+              user_name: i.user_name,
+              role_in_comision: i.role_in_comision,
+              old_percentage: 0,
+              new_percentage: i.percentage,
+              old_amount: 0,
+              new_amount: i.amount,
+            })),
+          approvals_reset: false,
+          comments: null,
+        }
+      ],
+      created_by: new ObjectId(req.user.id),
+      created_by_name: req.user.name,
+      created_at: now,
+      updated_at: now,
+    };
+
+    const insertRes = await db.collection('cancellation_installments').insertOne(doc);
+    doc._id = insertRes.insertedId;
+
+    const locText = ctx.comision.location?.text || 'Sin ubicación';
+    const adminIds = await getUserIdsByRole(db, 'Administrador');
+    const recipientsMap = new Map();
+    for (const oid of [...ctx.plazaDirectorIds, ...adminIds]) {
+      if (oid && oid.toString() !== req.user.id.toString()) {
+        recipientsMap.set(oid.toString(), oid);
+      }
+    }
+    if (ctx.comision.status?.order === 5 && validated.totalAmount > 0 && recipientsMap.size > 0) {
+      await notify(
+        db,
+        [...recipientsMap.values()],
+        `Nueva parcialidad #${nextNumber} registrada para la cancelación ${locText} por ${req.user.name} (${formatMXN(validated.totalAmount)}). Pendiente de autorización.`,
+        now
+      );
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: ctx.comision.status?.order === 5 && validated.totalAmount > 0
+        ? `Parcialidad #${nextNumber} registrada y enviada a autorización.`
+        : `Parcialidad #${nextNumber} guardada correctamente.`,
+      data: filterInstallmentByRole(doc, req.user.roleName),
+    });
+  } catch (error) {
+    console.error('[POST /api/comisiones/:id/parcialidades]', error);
+    return res.status(500).json({ success: false, message: 'Error al registrar parcialidad', error: error.message });
+  }
+});
+
+// PATCH /api/comisiones/:id/parcialidades/:instId
+router.patch('/:id/parcialidades/:instId', authenticate, authorize(['Administrador', 'Director', 'Gerente']), async (req, res) => {
+  const client = req.app.locals.mongoClient;
+  const db = client.db(DB_NAME);
+
+  try {
+    if (!ObjectId.isValid(req.params.id) || !ObjectId.isValid(req.params.instId)) {
+      return res.status(400).json({ success: false, message: 'IDs inválidos.' });
+    }
+    const comisionId = new ObjectId(req.params.id);
+    const instId = new ObjectId(req.params.instId);
+
+    const ctx = await loadCancellationContext(db, client, comisionId);
+    if (!ctx) {
+      return res.status(404).json({ success: false, message: 'Comisión no encontrada.' });
+    }
+    if (ctx.comision.status?.order === 6 || ctx.comision.status?.name === 'Cancelada') {
+      return res.status(400).json({ success: false, message: `No se pueden editar parcialidades en estatus "${ctx.comision.status?.name}".` });
+    }
+
+    const inst = await db.collection('cancellation_installments').findOne({
+      _id: instId,
+      comision_id: { $in: getIdMatches(comisionId) },
+    });
+    if (!inst) {
+      return res.status(404).json({ success: false, message: 'Parcialidad no encontrada.' });
+    }
+    if (inst.status !== 'pending_approval' && inst.status !== 'correction') {
+      return res.status(400).json({
+        success: false,
+        message: 'Esta parcialidad ya fue aprobada. Para modificarla primero debe mandarse a corregir.'
+      });
+    }
+
+    const permissions = computeInstallmentPermissions(ctx, req.user);
+    if (!permissions.can_edit) {
+      return res.status(403).json({ success: false, message: 'No tienes permiso para editar esta parcialidad.' });
+    }
+
+    const existingItemsMap = new Map((inst.items || []).map(i => [i.user_id.toString(), i]));
+    const validated = validateAndBuildItems(ctx, req.body.items, permissions.can_edit_director, existingItemsMap, { allowZeroTotal: true });
+    if (validated.error) {
+      return res.status(400).json({ success: false, message: validated.error });
+    }
+
+    const changes = [];
+    for (const newIt of validated.items) {
+      const oldIt = existingItemsMap.get(newIt.user_id.toString());
+      const oldPct = oldIt ? parseFloat(oldIt.percentage || 0) : 0;
+      const oldAmt = oldIt ? parseFloat(oldIt.amount || 0) : 0;
+      if (Math.abs(oldPct - newIt.percentage) > 0.001 || Math.abs(oldAmt - newIt.amount) > 0.009) {
+        changes.push({
+          user_id: newIt.user_id,
+          user_name: newIt.user_name,
+          role_in_comision: newIt.role_in_comision,
+          old_percentage: oldPct,
+          new_percentage: newIt.percentage,
+          old_amount: oldAmt,
+          new_amount: newIt.amount,
+        });
+      }
+    }
+
+    const wasCorrection = inst.status === 'correction';
+    if (changes.length === 0 && !wasCorrection) {
+      return res.status(400).json({ success: false, message: 'No se detectaron cambios en los porcentajes.' });
+    }
+
+    const prevDirApproved = Boolean(inst.approvals?.director?.approved);
+    const prevDirUserId = inst.approvals?.director?.user_id;
+    const prevAdmApproved = Boolean(inst.approvals?.admin?.approved);
+    const prevAdmUserId = inst.approvals?.admin?.user_id;
+    const approvalsReset = prevDirApproved || prevAdmApproved;
+
+    const now = new Date();
+    const idMatches = getIdMatches(comisionId);
+    const isBeforePendientePago = (ctx.comision.status?.order || 0) < 5;
+    let verificationsReset = false;
+
+    // Opción B: si se edita la parcialidad antes de Pendiente Pago y hubo cambios,
+    // reiniciar verificaciones de todos los participantes y regresar a Pendiente Verificacion (order 1)
+    if (changes.length > 0 && isBeforePendientePago) {
+      const currentParts = await db.collection('comisiones-participantes')
+        .find({ comision_id: { $in: idMatches } })
+        .project({ verification: 1 })
+        .toArray();
+      const hadVerified = currentParts.some(p => p.verification === true);
+      verificationsReset = hadVerified || (ctx.comision.status?.order || 0) > 1;
+
+      const statusPendienteVerif = await db.collection('estatus').findOne({ order: 1 });
+      if (statusPendienteVerif) {
+        await Promise.all([
+          db.collection('comisiones-ubicaciones').updateOne(
+            { _id: comisionId },
+            { $set: { status: statusPendienteVerif._id, updated_at: now } }
+          ),
+          db.collection('comisiones-participantes').updateMany(
+            { comision_id: { $in: idMatches } },
+            { $set: { verification: false, status: statusPendienteVerif._id, updated_at: now } }
+          ),
+        ]);
+      }
+    }
+
+    const updatedApprovals = {
+      director: { approved: false, user_id: null, user_name: null, approved_at: null },
+      admin: { approved: false, user_id: null, user_name: null, approved_at: null },
+    };
+
+    await db.collection('cancellation_installments').updateOne(
+      { _id: instId },
+      {
+        $set: {
+          status: 'pending_approval',
+          items: validated.items,
+          total_amount: validated.totalAmount,
+          approvals: updatedApprovals,
+          correction_comments: null,
+          updated_at: now,
+        },
+        $push: {
+          edit_history: {
+            action: 'edited',
+            by_id: new ObjectId(req.user.id),
+            by_name: req.user.name,
+            at: now,
+            changes,
+            approvals_reset: approvalsReset,
+            verifications_reset: verificationsReset,
+            comments: null,
+          }
+        }
+      }
+    );
+
+    const locText = ctx.comision.location?.text || 'Sin ubicación';
+    const formatChangesList = (list) => list
+      .map(ch => `${ch.user_name}: ${ch.old_percentage}% (${formatMXN(ch.old_amount)}) → ${ch.new_percentage}% (${formatMXN(ch.new_amount)})`)
+      .join('; ');
+    const fullDiffText = formatChangesList(changes);
+    const gerenteDiffText = formatChangesList(changes.filter(ch => ch.role_in_comision !== 'director'));
+    const editorIdStr = req.user.id.toString();
+
+    if (changes.length > 0 && isBeforePendientePago) {
+      // 1. Notificar a Dirección de plaza + Administradores (visibilidad completa)
+      const adminIds = await getUserIdsByRole(db, 'Administrador');
+      const dirAdminMap = new Map();
+      for (const oid of [...ctx.plazaDirectorIds, ...adminIds]) {
+        if (oid && oid.toString() !== editorIdStr) {
+          dirAdminMap.set(oid.toString(), oid);
+        }
+      }
+      if (dirAdminMap.size > 0) {
+        await notify(
+          db,
+          [...dirAdminMap.values()],
+          `⚠️ Cambio en parcialidad #${inst.installment_number} de ${locText} por ${req.user.name}.${verificationsReset ? ' Se reinició el estatus de verificación.' : ''} Cambios: ${fullDiffText}.`,
+          now
+        );
+      }
+
+      // 2. Notificar a Gerentes (excluyendo cambios de la fila de Director)
+      const gerenteIds = getCancellationGerenteRecipientIds(ctx)
+        .filter(oid => oid.toString() !== editorIdStr && !dirAdminMap.has(oid.toString()));
+      if (gerenteIds.length > 0) {
+        await notify(
+          db,
+          gerenteIds,
+          `⚠️ Cambio en parcialidad #${inst.installment_number} de ${locText} por ${req.user.name}.${verificationsReset ? ' Se reinició el estatus de verificación para revisión.' : ''}${gerenteDiffText ? ' Cambios: ' + gerenteDiffText + '.' : ''}`,
+          now
+        );
+      }
+
+      // 3. Notificar a cada Asesor individualmente (sin montos de terceros)
+      for (const p of ctx.participants) {
+        if (p.role_in_comision !== 'asesor' || !p.user_id || p.user_id === editorIdStr) continue;
+        const ownChange = changes.find(ch => ch.user_id.toString() === p.user_id);
+        const ownText = ownChange
+          ? ` Tu abono: ${ownChange.old_percentage}% (${formatMXN(ownChange.old_amount)}) → ${ownChange.new_percentage}% (${formatMXN(ownChange.new_amount)}).`
+          : '';
+        await notify(
+          db,
+          [new ObjectId(p.user_id)],
+          `⚠️ Cambio en parcialidad #${inst.installment_number} de ${locText} por ${req.user.name}.${verificationsReset ? ' Se reinició tu verificación para que revises y verifiques nuevamente.' : ''}${ownText}`,
+          now
+        );
+      }
+    } else if (approvalsReset) {
+      const priorApprovers = new Map();
+      if (prevDirApproved && prevDirUserId && prevDirUserId.toString() !== editorIdStr) {
+        priorApprovers.set(prevDirUserId.toString(), prevDirUserId);
+      }
+      if (prevAdmApproved && prevAdmUserId && prevAdmUserId.toString() !== editorIdStr) {
+        priorApprovers.set(prevAdmUserId.toString(), prevAdmUserId);
+      }
+      if (priorApprovers.size > 0) {
+        await notify(
+          db,
+          [...priorApprovers.values()],
+          `⚠️ Cambio en parcialidad #${inst.installment_number} de ${locText} por ${req.user.name}. Se reinició el estatus de validación. Cambios: ${fullDiffText}.`,
+          now
+        );
+      }
+    } else if (wasCorrection) {
+      const adminIds = await getUserIdsByRole(db, 'Administrador');
+      const recipientsMap = new Map();
+      for (const oid of [...ctx.plazaDirectorIds, ...adminIds]) {
+        if (oid && oid.toString() !== editorIdStr) {
+          recipientsMap.set(oid.toString(), oid);
+        }
+      }
+      if (recipientsMap.size > 0) {
+        await notify(
+          db,
+          [...recipientsMap.values()],
+          `✅ Parcialidad #${inst.installment_number} de ${locText} corregida por ${req.user.name}. Pendiente de autorización.${fullDiffText ? ' Cambios: ' + fullDiffText : ''}`,
+          now
+        );
+      }
+    } else if (changes.length > 0) {
+      const adminIds = await getUserIdsByRole(db, 'Administrador');
+      const recipientsMap = new Map();
+      for (const oid of [...ctx.plazaDirectorIds, ...adminIds]) {
+        if (oid && oid.toString() !== editorIdStr) {
+          recipientsMap.set(oid.toString(), oid);
+        }
+      }
+      if (recipientsMap.size > 0) {
+        await notify(
+          db,
+          [...recipientsMap.values()],
+          `✏️ Parcialidad #${inst.installment_number} de ${locText} editada por ${req.user.name}. Cambios: ${fullDiffText}.`,
+          now
+        );
+      }
+    }
+
+    const updatedDoc = await db.collection('cancellation_installments').findOne({ _id: instId });
+    let respMessage = 'Parcialidad actualizada correctamente.';
+    if (verificationsReset) {
+      respMessage = 'Parcialidad actualizada. Se reinició el estatus de verificación y se notificó a los participantes.';
+    } else if (approvalsReset) {
+      respMessage = 'Parcialidad actualizada. Las autorizaciones previas se reiniciaron y se notificó a los aprobadores.';
+    } else if (wasCorrection) {
+      respMessage = 'Parcialidad corregida y reenviada a autorización.';
+    } else if (changes.length > 0) {
+      respMessage = 'Parcialidad actualizada y notificación enviada.';
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: respMessage,
+      data: filterInstallmentByRole(updatedDoc, req.user.roleName),
+      approvals_reset: approvalsReset,
+      verifications_reset: verificationsReset,
+    });
+  } catch (error) {
+    console.error('[PATCH /api/comisiones/:id/parcialidades/:instId]', error);
+    return res.status(500).json({ success: false, message: 'Error al editar parcialidad', error: error.message });
+  }
+});
+
+// PATCH /api/comisiones/:id/parcialidades/:instId/aprobar
+router.patch('/:id/parcialidades/:instId/aprobar', authenticate, authorize(['Administrador', 'Director']), async (req, res) => {
+  const client = req.app.locals.mongoClient;
+  const db = client.db(DB_NAME);
+
+  try {
+    if (!ObjectId.isValid(req.params.id) || !ObjectId.isValid(req.params.instId)) {
+      return res.status(400).json({ success: false, message: 'IDs inválidos.' });
+    }
+    const comisionId = new ObjectId(req.params.id);
+    const instId = new ObjectId(req.params.instId);
+
+    const ctx = await loadCancellationContext(db, client, comisionId);
+    if (!ctx) {
+      return res.status(404).json({ success: false, message: 'Comisión no encontrada.' });
+    }
+    if (ctx.comision.status?.order !== 5) {
+      return res.status(400).json({ success: false, message: 'La cancelación debe estar en "Pendiente Pago".' });
+    }
+
+    const inst = await db.collection('cancellation_installments').findOne({
+      _id: instId,
+      comision_id: { $in: getIdMatches(comisionId) },
+    });
+    if (!inst) {
+      return res.status(404).json({ success: false, message: 'Parcialidad no encontrada.' });
+    }
+    if (inst.status === 'correction') {
+      return res.status(400).json({ success: false, message: 'La parcialidad está en corrección; debe editarse antes de aprobar.' });
+    }
+    if (inst.status !== 'pending_approval') {
+      return res.status(400).json({ success: false, message: 'La parcialidad ya fue aprobada.' });
+    }
+    if (!(Number(inst.total_amount) > 0)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Esta parcialidad tiene $0.00 asignado (0%). Edítala para asignar un porcentaje o monto mayor a $0 antes de autorizarla.'
+      });
+    }
+
+    let approverSlot;
+    if (req.user.roleName === 'Director') {
+      const isPlazaDir = ctx.plazaDirectorIds.some(oid => oid.toString() === req.user.id.toString());
+      if (!isPlazaDir) {
+        return res.status(403).json({
+          success: false,
+          message: 'Solo la dirección asignada a esta plaza puede aprobar esta parcialidad.'
+        });
+      }
+      approverSlot = 'director';
+    } else {
+      // Administrador (en modo Dev puede aprobar como director si se indica as_role='director')
+      if (process.env.NODE_ENV !== 'production' && req.body?.as_role === 'director') {
+        approverSlot = 'director';
+      } else {
+        approverSlot = 'admin';
+      }
+    }
+
+    if (inst.approvals?.[approverSlot]?.approved === true) {
+      return res.status(400).json({
+        success: false,
+        message: `Esta parcialidad ya cuenta con la autorización de ${approverSlot === 'director' ? 'Dirección' : 'Administración'}.`
+      });
+    }
+
+    const otherSlot = approverSlot === 'director' ? 'admin' : 'director';
+    const bothApproved = Boolean(inst.approvals?.[otherSlot]?.approved);
+    const now = new Date();
+    const locText = ctx.comision.location?.text || 'Sin ubicación';
+
+    if (!bothApproved) {
+      const upd = await db.collection('cancellation_installments').updateOne(
+        {
+          _id: instId,
+          status: 'pending_approval',
+          [`approvals.${approverSlot}.approved`]: false,
+          [`approvals.${otherSlot}.approved`]: false,
+          updated_at: inst.updated_at,
+        },
+        {
+          $set: {
+            [`approvals.${approverSlot}`]: {
+              approved: true,
+              user_id: new ObjectId(req.user.id),
+              user_name: req.user.name,
+              approved_at: now,
+            },
+            updated_at: now,
+          },
+          $push: {
+            edit_history: {
+              action: 'approved',
+              by_id: new ObjectId(req.user.id),
+              by_name: req.user.name,
+              at: now,
+              changes: [],
+              approvals_reset: false,
+              comments: `Autorización de ${approverSlot === 'director' ? 'Dirección' : 'Administración'}`,
+            }
+          }
+        }
+      );
+
+      if (upd.modifiedCount === 0) {
+        return res.status(409).json({
+          success: false,
+          message: 'La parcialidad fue modificada por otra solicitud. Recarga e intenta de nuevo.'
+        });
+      }
+
+      const otherRecipients = otherSlot === 'admin'
+        ? await getUserIdsByRole(db, 'Administrador')
+        : ctx.plazaDirectorIds;
+      await notify(
+        db,
+        otherRecipients.filter(oid => oid.toString() !== req.user.id.toString()),
+        `La parcialidad #${inst.installment_number} de la cancelación ${locText} fue aprobada por ${req.user.name} (${approverSlot === 'director' ? 'Dirección' : 'Administración'}). Falta tu autorización.`,
+        now
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: `Autorización de ${approverSlot === 'director' ? 'Dirección' : 'Administración'} registrada. Falta la autorización de ${otherSlot === 'admin' ? 'Administración' : 'Dirección'}.`,
+        data: { status: 'pending_approval', fully_approved: false },
+      });
+    }
+
+    // ── Segunda aprobación: revalidar saldos y billeteras antes de escribir ──
+    const partMap = new Map(ctx.participants.map(p => [p.user_id, p]));
+    const itemsToApply = [];
+
+    for (const item of (inst.items || [])) {
+      const amt = parseFloat(item.amount || 0);
+      if (!(amt > 0)) continue;
+      const pInfo = partMap.get(item.user_id.toString());
+      if (!pInfo) {
+        return res.status(400).json({
+          success: false,
+          message: `El participante ${item.user_name} ya no forma parte de la comisión.`
+        });
+      }
+      if (amt > pInfo.remaining_balance + 0.05) {
+        return res.status(400).json({
+          success: false,
+          message: `No se puede completar la aprobación: el monto de ${item.user_name} (${formatMXN(amt)}) excede su saldo restante (${formatMXN(pInfo.remaining_balance)}). Edita la parcialidad.`
+        });
+      }
+      const effectiveAmount = parseFloat(Math.min(amt, pInfo.remaining_balance).toFixed(2));
+      if (effectiveAmount > pInfo.wallet_available + 0.01) {
+        return res.status(400).json({
+          success: false,
+          message: `No se puede completar la aprobación: el saldo disponible en cartera de ${item.user_name} (${formatMXN(pInfo.wallet_available)}) ya no cubre el monto asignado (${formatMXN(effectiveAmount)}). Edita la parcialidad antes de aprobar.`
+        });
+      }
+      itemsToApply.push({ item, pInfo, effectiveAmount });
+    }
+
+    // Lock optimista en la parcialidad para evitar doble débito
+    const lockRes = await db.collection('cancellation_installments').updateOne(
+      {
+        _id: instId,
+        status: 'pending_approval',
+        [`approvals.${approverSlot}.approved`]: false,
+        [`approvals.${otherSlot}.approved`]: true,
+        updated_at: inst.updated_at,
+      },
+      {
+        $set: {
+          status: 'approved',
+          [`approvals.${approverSlot}`]: {
+            approved: true,
+            user_id: new ObjectId(req.user.id),
+            user_name: req.user.name,
+            approved_at: now,
+          },
+          approved_at: now,
+          updated_at: now,
+        },
+        $push: {
+          edit_history: {
+            action: 'approved',
+            by_id: new ObjectId(req.user.id),
+            by_name: req.user.name,
+            at: now,
+            changes: [],
+            approvals_reset: false,
+            comments: `Autorización final de ${approverSlot === 'director' ? 'Dirección' : 'Administración'} (aplicada en cartera)`,
+          }
+        }
+      }
+    );
+
+    if (lockRes.modifiedCount === 0) {
+      return res.status(409).json({
+        success: false,
+        message: 'La parcialidad ya fue procesada por otra solicitud.'
+      });
+    }
+
+    const statusPagada = await db.collection('estatus').findOne({ order: 6 });
+    const idMatches = getIdMatches(comisionId);
+    const appliedTxIds = [];
+
+    // Garantía adicional de idempotencia: omitir participantes que ya tengan débito para esta parcialidad
+    const existingInstTxs = await db.collection('walletTransactions')
+      .find({ installment_id: instId })
+      .project({ user_id: 1 })
+      .toArray();
+    const alreadyDebitedUsers = new Set(existingInstTxs.map(t => t.user_id?.toString()));
+
+    for (const { item, pInfo, effectiveAmount } of itemsToApply) {
+      if (alreadyDebitedUsers.has(pInfo.user_id)) continue;
+      let debt = ctx.debtsByUser[pInfo.user_id];
+      if (!debt) {
+        const newDebtDoc = {
+          user_id: new ObjectId(pInfo.user_id),
+          comision_id: comisionId,
+          type: 'penalty',
+          description: `Penalización por cancelación - ${locText}`,
+          total_amount: toDecimal(pInfo.initial_penalty.toFixed(2)),
+          remaining_balance: toDecimal(pInfo.initial_penalty.toFixed(2)),
+          status: 'active',
+          created_by: new ObjectId(req.user.id),
+          created_at: now,
+          updated_at: now,
+        };
+        const insDebt = await db.collection('debts').insertOne(newDebtDoc);
+        debt = { ...newDebtDoc, _id: insDebt.insertedId };
+        ctx.debtsByUser[pInfo.user_id] = debt;
+      }
+
+      const txRes = await db.collection('walletTransactions').insertOne({
+        user_id: new ObjectId(pInfo.user_id),
+        type: 'debit',
+        amount: toDecimal(effectiveAmount.toFixed(2)),
+        concept: 'payment',
+        description: `Abono a cancelación — ${locText} (Parcialidad ${inst.installment_number})`,
+        debt_id: debt._id,
+        comision_id: comisionId,
+        installment_id: instId,
+        reference_date: now,
+        created_by: new ObjectId(req.user.id),
+        created_at: now,
+      });
+      appliedTxIds.push(txRes.insertedId);
+
+      let newBalance = Math.max(0, parseFloat((pInfo.remaining_balance - effectiveAmount).toFixed(2)));
+      if (newBalance <= 0.005) newBalance = 0;
+      const newDebtStatus = newBalance === 0 ? 'paid' : 'active';
+
+      await db.collection('debts').updateOne(
+        { _id: debt._id },
+        {
+          $set: {
+            remaining_balance: toDecimal(newBalance.toFixed(2)),
+            status: newDebtStatus,
+            updated_at: now,
+          }
+        }
+      );
+
+      if (newDebtStatus === 'paid' && statusPagada) {
+        await db.collection('comisiones-participantes').updateOne(
+          { comision_id: { $in: idMatches }, user: new ObjectId(pInfo.user_id) },
+          { $set: { status: statusPagada._id, updated_at: now } }
+        );
+      }
+    }
+
+    await db.collection('cancellation_installments').updateOne(
+      { _id: instId },
+      { $set: { applied_wallet_tx_ids: appliedTxIds, updated_at: now } }
+    );
+
+    await db.collection('comisiones-ubicaciones').updateOne(
+      { _id: comisionId },
+      { $set: { updated_at: now } }
+    );
+
+    // Re-evaluar si TODAS las deudas quedaron saldadas (NO cerrar automáticamente)
+    const updatedDebts = await db.collection('debts').find({ comision_id: { $in: idMatches } }).toArray();
+    const allDebtsPaid = ctx.participants.every(p => {
+      const d = updatedDebts.find(x => x.user_id?.toString() === p.user_id);
+      if (!d) return p.remaining_balance <= 0.005;
+      return d.status === 'paid' || parseFloat(d.remaining_balance?.toString() || 0) <= 0.005;
+    });
+
+    // Notificar a gerentes y asesores (mensaje genérico sin montos de director)
+    const notifySet = new Map();
+    for (const oid of getCancellationGerenteRecipientIds(ctx)) notifySet.set(oid.toString(), oid);
+    for (const p of ctx.participants) {
+      if (p.role_in_comision === 'asesor' && p.user_id) {
+        notifySet.set(p.user_id, new ObjectId(p.user_id));
+      }
+    }
+    if (notifySet.size > 0) {
+      await notify(
+        db,
+        [...notifySet.values()],
+        `✅ La parcialidad #${inst.installment_number} de la cancelación ${locText} fue autorizada y aplicada en cartera.`,
+        now
+      );
+    }
+
+    if (allDebtsPaid) {
+      const adminIds = await getUserIdsByRole(db, 'Administrador');
+      await notify(
+        db,
+        adminIds,
+        `✅ La cancelación ${locText} ha quedado cubierta al 100%. Ya puedes aprobar el cierre final para marcarla como Pagada.`,
+        now
+      );
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: allDebtsPaid
+        ? `Parcialidad #${inst.installment_number} aprobada y aplicada. La cancelación está cubierta al 100% y lista para cierre final por Administración.`
+        : `Parcialidad #${inst.installment_number} aprobada y aplicada correctamente en cartera.`,
+      data: { status: 'approved', fully_approved: true, all_debts_paid: allDebtsPaid },
+    });
+  } catch (error) {
+    console.error('[PATCH /api/comisiones/:id/parcialidades/:instId/aprobar]', error);
+    return res.status(500).json({ success: false, message: 'Error al aprobar parcialidad', error: error.message });
+  }
+});
+
+// PATCH /api/comisiones/:id/parcialidades/:instId/corregir
+router.patch('/:id/parcialidades/:instId/corregir', authenticate, authorize(['Administrador', 'Director']), async (req, res) => {
+  const client = req.app.locals.mongoClient;
+  const db = client.db(DB_NAME);
+
+  try {
+    const comments = (req.body?.comments || '').toString().trim();
+    if (!comments) {
+      return res.status(400).json({ success: false, message: 'Debes indicar el motivo o comentario de la corrección.' });
+    }
+    if (!ObjectId.isValid(req.params.id) || !ObjectId.isValid(req.params.instId)) {
+      return res.status(400).json({ success: false, message: 'IDs inválidos.' });
+    }
+    const comisionId = new ObjectId(req.params.id);
+    const instId = new ObjectId(req.params.instId);
+
+    const ctx = await loadCancellationContext(db, client, comisionId);
+    if (!ctx) {
+      return res.status(404).json({ success: false, message: 'Comisión no encontrada.' });
+    }
+    if (ctx.comision.status?.order !== 5) {
+      return res.status(400).json({
+        success: false,
+        message: 'La cancelación ya no está en "Pendiente Pago" (si está Pagada, primero debe revertirse).'
+      });
+    }
+    if (req.user.roleName === 'Director') {
+      const isPlazaDir = ctx.plazaDirectorIds.some(oid => oid.toString() === req.user.id.toString());
+      if (!isPlazaDir) {
+        return res.status(403).json({
+          success: false,
+          message: 'Solo la dirección asignada a esta plaza puede mandar a corregir esta parcialidad.'
+        });
+      }
+    }
+
+    const inst = await db.collection('cancellation_installments').findOne({
+      _id: instId,
+      comision_id: { $in: getIdMatches(comisionId) },
+    });
+    if (!inst) {
+      return res.status(404).json({ success: false, message: 'Parcialidad no encontrada.' });
+    }
+    if (inst.status === 'correction') {
+      return res.status(400).json({ success: false, message: 'Esta parcialidad ya se encuentra en corrección.' });
+    }
+    if (inst.status !== 'pending_approval' && inst.status !== 'approved') {
+      return res.status(400).json({ success: false, message: `No se puede mandar a corregir una parcialidad con estatus "${inst.status}".` });
+    }
+
+    const wasApproved = inst.status === 'approved';
+    if (wasApproved && ctx.openInstallment && ctx.openInstallment._id.toString() !== inst._id.toString()) {
+      return res.status(400).json({
+        success: false,
+        message: `Existe otra parcialidad abierta (#${ctx.openInstallment.installment_number}). Elimínala o resuélvela antes de mandar a corregir una parcialidad aprobada.`
+      });
+    }
+
+    const now = new Date();
+    const idMatches = getIdMatches(comisionId);
+    const prevDirApproved = Boolean(inst.approvals?.director?.approved);
+    const prevDirUserId = inst.approvals?.director?.user_id;
+    const prevAdmApproved = Boolean(inst.approvals?.admin?.approved);
+    const prevAdmUserId = inst.approvals?.admin?.user_id;
+    const prevTxIds = Array.isArray(inst.applied_wallet_tx_ids) ? [...inst.applied_wallet_tx_ids] : [];
+
+    // Lock atómico PRIMERO para evitar doble reversión por solicitudes simultáneas
+    const corrLock = await db.collection('cancellation_installments').updateOne(
+      {
+        _id: instId,
+        status: inst.status,
+        updated_at: inst.updated_at,
+      },
+      {
+        $set: {
+          status: 'correction',
+          correction_comments: comments,
+          correction_by: new ObjectId(req.user.id),
+          correction_by_name: req.user.name,
+          correction_at: now,
+          approvals: {
+            director: { approved: false, user_id: null, user_name: null, approved_at: null },
+            admin: { approved: false, user_id: null, user_name: null, approved_at: null },
+          },
+          approved_at: null,
+          applied_wallet_tx_ids: [],
+          updated_at: now,
+        },
+        $push: {
+          edit_history: {
+            action: 'correction',
+            by_id: new ObjectId(req.user.id),
+            by_name: req.user.name,
+            at: now,
+            changes: [],
+            approvals_reset: prevDirApproved || prevAdmApproved,
+            comments,
+          }
+        }
+      }
+    );
+
+    if (corrLock.modifiedCount === 0) {
+      return res.status(409).json({
+        success: false,
+        message: 'La parcialidad ya fue modificada o revertida por otra solicitud. Recarga e intenta de nuevo.'
+      });
+    }
+
+    // Si estaba aprobada, revertir automáticamente los débitos y restaurar deudas
+    if (wasApproved) {
+      const txQuery = prevTxIds.length > 0
+        ? { _id: { $in: prevTxIds } }
+        : { installment_id: instId };
+
+      const txsToRevert = await db.collection('walletTransactions').find(txQuery).toArray();
+      if (txsToRevert.length > 0) {
+        const revertByDebt = new Map();
+        const affectedUserIds = new Set();
+
+        for (const tx of txsToRevert) {
+          const amt = parseFloat(tx.amount?.toString() || 0);
+          if (tx.debt_id) {
+            const key = tx.debt_id.toString();
+            revertByDebt.set(key, (revertByDebt.get(key) || 0) + amt);
+          }
+          if (tx.user_id) affectedUserIds.add(tx.user_id.toString());
+        }
+
+        await db.collection('walletTransactions').deleteMany({
+          _id: { $in: txsToRevert.map(t => t._id) }
+        });
+
+        for (const [debtIdStr, revertedAmt] of revertByDebt.entries()) {
+          const debt = await db.collection('debts').findOne({ _id: new ObjectId(debtIdStr) });
+          if (!debt) continue;
+          const totalAmt = parseFloat(debt.total_amount?.toString() || 0);
+          const curRem = parseFloat(debt.remaining_balance?.toString() || 0);
+          const newRem = Math.min(totalAmt, parseFloat((curRem + revertedAmt).toFixed(2)));
+          await db.collection('debts').updateOne(
+            { _id: debt._id },
+            {
+              $set: {
+                remaining_balance: toDecimal(newRem.toFixed(2)),
+                status: 'active',
+                updated_at: now,
+              }
+            }
+          );
+        }
+
+        const statusPendientePago = await db.collection('estatus').findOne({ order: 5 });
+        if (statusPendientePago && affectedUserIds.size > 0) {
+          await db.collection('comisiones-participantes').updateMany(
+            {
+              comision_id: { $in: idMatches },
+              user: { $in: [...affectedUserIds].map(id => new ObjectId(id)) },
+            },
+            { $set: { status: statusPendientePago._id, updated_at: now } }
+          );
+        }
+      }
+    }
+
+    const locText = ctx.comision.location?.text || 'Sin ubicación';
+    const gerenteIds = getCancellationGerenteRecipientIds(ctx);
+    await notify(
+      db,
+      gerenteIds,
+      `🔧 La parcialidad #${inst.installment_number} de la cancelación ${locText} fue enviada a corrección por ${req.user.name}: "${comments}".${wasApproved ? ' Los abonos aplicados en cartera fueron revertidos automáticamente.' : ''}`,
+      now
+    );
+
+    // Notificar a la otra parte aprobadora si venía de pending_approval o approved
+    const otherApprovers = new Map();
+    if (prevDirApproved && prevDirUserId && prevDirUserId.toString() !== req.user.id.toString()) {
+      otherApprovers.set(prevDirUserId.toString(), prevDirUserId);
+    }
+    if (prevAdmApproved && prevAdmUserId && prevAdmUserId.toString() !== req.user.id.toString()) {
+      otherApprovers.set(prevAdmUserId.toString(), prevAdmUserId);
+    }
+    if (otherApprovers.size > 0) {
+      await notify(
+        db,
+        [...otherApprovers.values()],
+        `🔧 La parcialidad #${inst.installment_number} de la cancelación ${locText} fue enviada a corrección por ${req.user.name}: "${comments}".${wasApproved ? ' Los abonos en cartera fueron revertidos.' : ''}`,
+        now
+      );
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: wasApproved
+        ? 'Parcialidad enviada a corrección y abonos en cartera revertidos automáticamente.'
+        : 'Parcialidad enviada a corrección.',
+      data: { reverted: wasApproved },
+    });
+  } catch (error) {
+    console.error('[PATCH /api/comisiones/:id/parcialidades/:instId/corregir]', error);
+    return res.status(500).json({ success: false, message: 'Error al enviar parcialidad a corrección', error: error.message });
+  }
+});
+
+// DELETE /api/comisiones/:id/parcialidades/:instId
+router.delete('/:id/parcialidades/:instId', authenticate, authorize(['Administrador', 'Director', 'Gerente']), async (req, res) => {
+  const client = req.app.locals.mongoClient;
+  const db = client.db(DB_NAME);
+
+  try {
+    if (!ObjectId.isValid(req.params.id) || !ObjectId.isValid(req.params.instId)) {
+      return res.status(400).json({ success: false, message: 'IDs inválidos.' });
+    }
+    const comisionId = new ObjectId(req.params.id);
+    const instId = new ObjectId(req.params.instId);
+
+    const ctx = await loadCancellationContext(db, client, comisionId);
+    if (!ctx) {
+      return res.status(404).json({ success: false, message: 'Comisión no encontrada.' });
+    }
+
+    const inst = await db.collection('cancellation_installments').findOne({
+      _id: instId,
+      comision_id: { $in: getIdMatches(comisionId) },
+    });
+    if (!inst) {
+      return res.status(404).json({ success: false, message: 'Parcialidad no encontrada.' });
+    }
+    if (inst.status !== 'pending_approval' && inst.status !== 'correction') {
+      return res.status(400).json({
+        success: false,
+        message: 'No se puede eliminar una parcialidad aprobada. Envíala a corrección para revertirla.'
+      });
+    }
+
+    const permissions = computeInstallmentPermissions(ctx, req.user);
+    if (!permissions.can_delete) {
+      return res.status(403).json({
+        success: false,
+        message: 'Solo el gerente creador, Dirección de la plaza o Administración pueden descartar esta parcialidad.'
+      });
+    }
+
+    const now = new Date();
+    const locText = ctx.comision.location?.text || 'Sin ubicación';
+    const priorApprovers = [];
+    if (inst.approvals?.director?.approved && inst.approvals?.director?.user_id && inst.approvals.director.user_id.toString() !== req.user.id.toString()) {
+      priorApprovers.push(inst.approvals.director.user_id);
+    }
+    if (inst.approvals?.admin?.approved && inst.approvals?.admin?.user_id && inst.approvals.admin.user_id.toString() !== req.user.id.toString()) {
+      priorApprovers.push(inst.approvals.admin.user_id);
+    }
+
+    await db.collection('cancellation_installments').deleteOne({ _id: instId });
+
+    if (priorApprovers.length > 0) {
+      await notify(
+        db,
+        priorApprovers,
+        `La parcialidad #${inst.installment_number} de la cancelación ${locText} fue descartada por ${req.user.name}.`,
+        now
+      );
+    }
+
+    return res.status(200).json({ success: true, message: `Parcialidad #${inst.installment_number} descartada.` });
+  } catch (error) {
+    console.error('[DELETE /api/comisiones/:id/parcialidades/:instId]', error);
+    return res.status(500).json({ success: false, message: 'Error al eliminar parcialidad', error: error.message });
+  }
+});
+
+// PATCH /api/comisiones/:id/cerrar-cancelacion
+router.patch('/:id/cerrar-cancelacion', authenticate, authorize(['Administrador']), async (req, res) => {
+  const client = req.app.locals.mongoClient;
+  const db = client.db(DB_NAME);
+
+  try {
+    if (!ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'ID de comisión inválido.' });
+    }
+    const comisionId = new ObjectId(req.params.id);
+    const ctx = await loadCancellationContext(db, client, comisionId);
+    if (!ctx) {
+      return res.status(404).json({ success: false, message: 'Comisión no encontrada.' });
+    }
+    if (!ctx.comision.is_cancellation || ctx.comision.penalty_target === 'cliente') {
+      return res.status(400).json({
+        success: false,
+        message: 'Este endpoint solo aplica a cancelaciones con penalización a miembros.'
+      });
+    }
+    if (ctx.comision.status?.order !== 5) {
+      return res.status(400).json({
+        success: false,
+        message: `La cancelación debe estar en "Pendiente Pago". Estatus actual: ${ctx.comision.status?.name}`
+      });
+    }
+    if (ctx.openInstallment) {
+      return res.status(400).json({
+        success: false,
+        message: `No se puede cerrar la cancelación mientras exista una parcialidad abierta (#${ctx.openInstallment.installment_number}).`
+      });
+    }
+    if (!ctx.allDebtsPaid) {
+      const totalRem = parseFloat(ctx.participants.reduce((s, p) => s + p.remaining_balance, 0).toFixed(2));
+      return res.status(400).json({
+        success: false,
+        message: `La cancelación aún no está cubierta al 100%. Saldo pendiente: ${formatMXN(totalRem)}.`
+      });
+    }
+
+    const statusPagada = await db.collection('estatus').findOne({ order: 6 });
+    if (!statusPagada) {
+      return res.status(500).json({ success: false, message: 'No se encontró el estatus "Pagada" en la base de datos.' });
+    }
+
+    const now = new Date();
+    const idMatches = getIdMatches(comisionId);
+
+    const ubiUpdate = await db.collection('comisiones-ubicaciones').updateOne(
+      { _id: comisionId, status: ctx.comision.status._id },
+      { $set: { status: statusPagada._id, updated_at: now } }
+    );
+    if (ubiUpdate.modifiedCount === 0) {
+      return res.status(409).json({ success: false, message: 'La cancelación ya fue cerrada por otra solicitud.' });
+    }
+
+    await db.collection('comisiones-participantes').updateMany(
+      { comision_id: { $in: idMatches } },
+      { $set: { status: statusPagada._id, updated_at: now } }
+    );
+
+    const locText = ctx.comision.location?.text || 'Sin ubicación';
+    const notifyIds = new Map();
+    for (const p of ctx.participants) {
+      if (p.user_id) notifyIds.set(p.user_id, new ObjectId(p.user_id));
+    }
+    for (const oid of ctx.plazaDirectorIds) {
+      notifyIds.set(oid.toString(), oid);
+    }
+    await notify(
+      db,
+      [...notifyIds.values()],
+      `✅ La cancelación de ${locText} ha sido liquidada al 100% y cerrada como Pagada.`,
+      now
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: 'Cancelación cerrada y marcada como Pagada.',
+      data: { nuevo_status: statusPagada.name },
+    });
+  } catch (error) {
+    console.error('[PATCH /api/comisiones/:id/cerrar-cancelacion]', error);
+    return res.status(500).json({ success: false, message: 'Error al cerrar la cancelación', error: error.message });
+  }
+});
+
+
 // POST /api/comisiones
 router.post('/', authenticate, async (req, res) => {
   const client = req.app.locals.mongoClient;
@@ -1633,6 +3151,7 @@ router.post('/', authenticate, async (req, res) => {
       participants,
       is_cancellation,
       penalty_target,
+      initial_installment,
     } = req.body;
 
     const created_by = new ObjectId(req.user.id);
@@ -1853,6 +3372,198 @@ router.post('/', authenticate, async (req, res) => {
       (sum, p) => sum + p.commission_amount, 0
     );
 
+    // ── 4.5 Validar parcialidad inicial (si es cancelación a miembros) ────────
+    let initialInstallmentDoc = null;
+    if (is_cancellation && penalty_target === 'miembros') {
+      const partUserIds = participanteDocs.map(p => p.user);
+      const userDocs = await db.collection('usuarios')
+        .find({ _id: { $in: partUserIds } })
+        .project({ _id: 1, name: 1 })
+        .toArray();
+      const userNameMap = new Map(userDocs.map(u => [u._id.toString(), u.name || 'Desconocido']));
+
+      const inputInstMap = new Map();
+      if (Array.isArray(initial_installment)) {
+        for (const row of initial_installment) {
+          if (row && row.user_id) inputInstMap.set(row.user_id.toString(), row);
+        }
+      }
+
+      const initItems = [];
+      let initTotal = 0;
+
+      for (const p of participanteDocs) {
+        const uidStr = p.user.toString();
+        const uName = userNameMap.get(uidStr) || 'Desconocido';
+        const initialPenalty = parseFloat(Math.abs(p.commission_amount || 0).toFixed(2));
+
+        // Un Gerente nunca define el porcentaje del Director
+        if (p.role_in_comision === 'director' && req.user.roleName === 'Gerente') {
+          initItems.push({
+            user_id: p.user,
+            user_name: uName,
+            role_in_comision: p.role_in_comision,
+            initial_penalty: initialPenalty,
+            percentage: 0,
+            amount: 0,
+          });
+          continue;
+        }
+
+        const inp = inputInstMap.get(uidStr);
+        const hasPct = inp !== undefined && inp.percentage !== undefined && inp.percentage !== null && inp.percentage !== '';
+        const hasAmt = inp !== undefined && inp.amount !== undefined && inp.amount !== null && inp.amount !== '';
+
+        let pct = 0;
+        let amount = 0;
+
+        if (hasPct && hasAmt) {
+          const rawPct = parseFloat(inp.percentage);
+          const rawAmt = parseFloat(inp.amount);
+          if (!Number.isFinite(rawPct) || rawPct < 0 || rawPct > 100) {
+            return res.status(400).json({
+              success: false,
+              data: null,
+              message: `El porcentaje inicial de abono para ${uName} debe estar entre 0% y 100%.`,
+              error: null,
+            });
+          }
+          if (!Number.isFinite(rawAmt) || rawAmt < 0) {
+            return res.status(400).json({
+              success: false,
+              data: null,
+              message: `El monto inicial de abono para ${uName} debe ser mayor o igual a 0.`,
+              error: null,
+            });
+          }
+          const pctRounded = parseFloat(rawPct.toFixed(2));
+          const amtFromPct = parseFloat(((initialPenalty * pctRounded) / 100).toFixed(2));
+          const amtRounded = parseFloat(rawAmt.toFixed(2));
+          const roundingTol = Math.max(0.5, initialPenalty * 0.0001);
+
+          if (Math.abs(amtRounded - amtFromPct) <= roundingTol) {
+            amount = amtRounded;
+            if (amount > 0 && Math.abs(amount - initialPenalty) <= 0.05) amount = initialPenalty;
+            pct = initialPenalty > 0 ? parseFloat(((amount / initialPenalty) * 100).toFixed(2)) : 0;
+            if (pct > 100 && amount <= initialPenalty + 0.05) pct = 100;
+          } else {
+            pct = pctRounded;
+            amount = amtFromPct;
+            if (pct >= 99.95 && initialPenalty > 0) amount = initialPenalty;
+          }
+        } else if (hasPct) {
+          const rawPct = parseFloat(inp.percentage);
+          if (!Number.isFinite(rawPct) || rawPct < 0 || rawPct > 100) {
+            return res.status(400).json({
+              success: false,
+              data: null,
+              message: `El porcentaje inicial de abono para ${uName} debe estar entre 0% y 100%.`,
+              error: null,
+            });
+          }
+          pct = parseFloat(rawPct.toFixed(2));
+          amount = parseFloat(((initialPenalty * pct) / 100).toFixed(2));
+          if (pct >= 99.95 && initialPenalty > 0) amount = initialPenalty;
+        } else if (hasAmt) {
+          const rawAmt = parseFloat(inp.amount);
+          if (!Number.isFinite(rawAmt) || rawAmt < 0) {
+            return res.status(400).json({
+              success: false,
+              data: null,
+              message: `El monto inicial de abono para ${uName} debe ser mayor o igual a 0.`,
+              error: null,
+            });
+          }
+          amount = parseFloat(rawAmt.toFixed(2));
+          if (amount > 0 && Math.abs(amount - initialPenalty) <= 0.05) {
+            amount = initialPenalty;
+          }
+          pct = initialPenalty > 0 ? parseFloat(((amount / initialPenalty) * 100).toFixed(2)) : 0;
+        }
+
+        if (amount > initialPenalty + 0.05) {
+          return res.status(400).json({
+            success: false,
+            data: null,
+            message: `El monto inicial de abono para ${uName} (${formatMXN(amount)}) excede su penalización (${formatMXN(initialPenalty)}).`,
+            error: null,
+          });
+        }
+
+        if (amount > 0) {
+          const walletBal = Math.max(0, await netBalanceHelper(db, p.user));
+          if (!hasAmt && hasPct && amount > walletBal && initialPenalty > 0) {
+            const exactMaxPct = (walletBal / initialPenalty) * 100;
+            if (pct <= exactMaxPct + 0.01) {
+              amount = walletBal;
+            }
+          }
+          if (amount > walletBal + 0.01) {
+            return res.status(400).json({
+              success: false,
+              data: null,
+              message: `El monto inicial de abono para ${uName} (${formatMXN(amount)}) excede su saldo disponible en cartera (${formatMXN(walletBal)}).`,
+              error: null,
+            });
+          }
+        }
+
+        initItems.push({
+          user_id: p.user,
+          user_name: uName,
+          role_in_comision: p.role_in_comision,
+          initial_penalty: initialPenalty,
+          percentage: pct,
+          amount: parseFloat(amount.toFixed(2)),
+        });
+        initTotal += amount;
+      }
+
+      initTotal = parseFloat(initTotal.toFixed(2));
+      initialInstallmentDoc = {
+        comision_id: null,
+        installment_number: 1,
+        status: 'pending_approval',
+        items: initItems,
+        total_amount: initTotal,
+        approvals: {
+          director: { approved: false, user_id: null, user_name: null, approved_at: null },
+          admin: { approved: false, user_id: null, user_name: null, approved_at: null },
+        },
+        approved_at: null,
+        applied_wallet_tx_ids: [],
+        correction_comments: null,
+        correction_by: null,
+        correction_by_name: null,
+        correction_at: null,
+        edit_history: [
+          {
+            action: 'created',
+            by_id: new ObjectId(req.user.id),
+            by_name: req.user.name,
+            at: now,
+            changes: initItems
+              .filter(i => i.amount > 0)
+              .map(i => ({
+                user_id: i.user_id,
+                user_name: i.user_name,
+                role_in_comision: i.role_in_comision,
+                old_percentage: 0,
+                new_percentage: i.percentage,
+                old_amount: 0,
+                new_amount: i.amount,
+              })),
+            approvals_reset: false,
+            comments: initTotal > 0 ? 'Parcialidad inicial definida al registrar la cancelación' : 'Parcialidad inicial abierta en 0%',
+          }
+        ],
+        created_by: new ObjectId(req.user.id),
+        created_by_name: req.user.name,
+        created_at: now,
+        updated_at: now,
+      };
+    }
+
     // ── 5. Insertar en comisiones-ubicaciones ─────────────────────────────────
     const ubicacionDoc = {
       company,
@@ -1891,6 +3602,10 @@ router.post('/', authenticate, async (req, res) => {
       .collection('comisiones-participantes')
       .insertMany(participantesConId);
 
+    if (initialInstallmentDoc) {
+      initialInstallmentDoc.comision_id = comisionId;
+      await db.collection('cancellation_installments').insertOne(initialInstallmentDoc);
+    }
 
     // ── 7. Notificar a cada participante ──────────────────────────────────────
     await notify(db, participantesConId.map(p => p.user),
@@ -2054,10 +3769,10 @@ router.get('/', authenticate, authorize(['Administrador', 'Director']), async (r
       .aggregate(aggregatePipeline)
       .toArray();
 
-    await enrichCancellationDebts(db, comisiones);
+    await enrichCancellationDebts(db, comisiones, client, req.user);
     hideDirectorData(comisiones, req.user.roleName);
 
-    // Filtrar aquellas comisiones que acaban de ser auto-sincronizadas a Pagada
+    // Filtrar aquellas comisiones que ya estén marcadas como Pagada
     const activeComisiones = comisiones.filter(c => c.status?.order !== 6);
 
     return res.status(200).json({
@@ -2388,9 +4103,9 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
       });
     }
 
-    // 2. Borrar todas las transacciones de pago (walletTransactions) directas de esta comisión,
-    // pero no los abonos a las deudas (que tienen comision_id = null y se re-asociarán).
-    await db.collection('walletTransactions').deleteMany({ comision_id: new ObjectId(id) });
+    // 2. Borrar solo transacciones directas de la comisión (debt_id: null),
+    // preservando los abonos a deudas/parcialidades que se re-asocian a la nueva deuda.
+    await db.collection('walletTransactions').deleteMany({ comision_id: new ObjectId(id), debt_id: null });
 
     // 3. Borrar deudas viejas
     await db.collection('debts').deleteMany({
@@ -2458,6 +4173,97 @@ router.patch('/editar/:id/', authenticate, async (req, res) => {
             });
           }
         }
+      }
+
+      // Sincronizar parcialidad abierta (si existe) con los nuevos participantes / montos
+      const openInst = await db.collection('cancellation_installments').findOne({
+        comision_id: { $in: getIdMatches(new ObjectId(id)) },
+        status: { $in: ['pending_approval', 'correction'] },
+      });
+      if (openInst) {
+        const partUserIds = participanteDocs.map(p => p.user);
+        const userDocs = await db.collection('usuarios')
+          .find({ _id: { $in: partUserIds } })
+          .project({ _id: 1, name: 1 })
+          .toArray();
+        const userNameMap = new Map(userDocs.map(u => [u._id.toString(), u.name || 'Desconocido']));
+        const prevItemsMap = new Map((openInst.items || []).map(i => [i.user_id.toString(), i]));
+        const bodyInstMap = new Map();
+        if (Array.isArray(req.body.initial_installment)) {
+          for (const row of req.body.initial_installment) {
+            if (row && row.user_id) bodyInstMap.set(row.user_id.toString(), row);
+          }
+        }
+
+        const syncedItems = [];
+        let syncedTotal = 0;
+        let changed = false;
+
+        for (const p of participanteDocs) {
+          const uidStr = p.user.toString();
+          const uName = userNameMap.get(uidStr) || 'Desconocido';
+          const initialPenalty = parseFloat(Math.abs(p.commission_amount || 0).toFixed(2));
+          const prevIt = prevItemsMap.get(uidStr);
+          const inp = bodyInstMap.get(uidStr);
+
+          let pct = prevIt ? parseFloat(prevIt.percentage || 0) : 0;
+          let amt = parseFloat(((initialPenalty * pct) / 100).toFixed(2));
+
+          if (p.role_in_comision === 'director' && req.user.roleName === 'Gerente') {
+            pct = prevIt ? parseFloat(prevIt.percentage || 0) : 0;
+            amt = prevIt ? parseFloat(prevIt.amount || 0) : 0;
+          } else if (inp !== undefined) {
+            const hasPct = inp.percentage !== undefined && inp.percentage !== null && inp.percentage !== '';
+            const hasAmt = inp.amount !== undefined && inp.amount !== null && inp.amount !== '';
+            if (hasPct) {
+              pct = Math.max(0, Math.min(100, parseFloat(inp.percentage) || 0));
+              amt = parseFloat(((initialPenalty * pct) / 100).toFixed(2));
+            } else if (hasAmt) {
+              amt = Math.max(0, Math.min(initialPenalty, parseFloat(inp.amount) || 0));
+              pct = initialPenalty > 0 ? parseFloat(((amt / initialPenalty) * 100).toFixed(2)) : 0;
+            }
+          }
+
+          if (amt > 0) {
+            const walletBal = Math.max(0, await netBalanceHelper(db, p.user));
+            if (amt > walletBal + 0.01) {
+              amt = walletBal;
+              pct = initialPenalty > 0 ? parseFloat(((amt / initialPenalty) * 100).toFixed(2)) : 0;
+            }
+          }
+
+          amt = parseFloat(amt.toFixed(2));
+          pct = parseFloat(pct.toFixed(2));
+          if (!prevIt || Math.abs((prevIt.amount || 0) - amt) > 0.009 || Math.abs((prevIt.percentage || 0) - pct) > 0.01) {
+            changed = true;
+          }
+
+          syncedItems.push({
+            user_id: p.user,
+            user_name: uName,
+            role_in_comision: p.role_in_comision,
+            initial_penalty: initialPenalty,
+            percentage: pct,
+            amount: amt,
+          });
+          syncedTotal += amt;
+        }
+
+        const updateInstSet = {
+          items: syncedItems,
+          total_amount: parseFloat(syncedTotal.toFixed(2)),
+          updated_at: now,
+        };
+        if (changed) {
+          updateInstSet.approvals = {
+            director: { approved: false, user_id: null, user_name: null, approved_at: null },
+            admin: { approved: false, user_id: null, user_name: null, approved_at: null },
+          };
+        }
+        await db.collection('cancellation_installments').updateOne(
+          { _id: openInst._id },
+          { $set: updateInstSet }
+        );
       }
     }
 
@@ -2632,6 +4438,18 @@ router.get('/obtener/:id', authenticate, async (req, res) => {
       );
     }
 
+    let initial_installment = null;
+    if (ubicacion.is_cancellation && ubicacion.penalty_target === 'miembros') {
+      const inst = await db.collection('cancellation_installments')
+        .find({ comision_id: { $in: getIdMatches(new ObjectId(id)) }, status: { $ne: 'reverted' } })
+        .sort({ installment_number: 1 })
+        .limit(1)
+        .next();
+      if (inst) {
+        initial_installment = filterInstallmentByRole(inst, roleName);
+      }
+    }
+
     return res.status(200).json({
       success: true,
       message: 'Comisión encontrada',
@@ -2639,6 +4457,7 @@ router.get('/obtener/:id', authenticate, async (req, res) => {
         comision: {
           ...ubicacion,
           participants,
+          initial_installment,
         },
       },
       error: null,
@@ -2701,9 +4520,12 @@ router.delete('/eliminar/:id', authenticate, async (req, res) => {
       });
     }
 
-    // ── 3. Eliminar participantes y ubicación ─────────────────────────────────
+    // ── 3. Eliminar participantes, parcialidades y ubicación ─────────────────
     await db.collection('comisiones-participantes')
       .deleteMany({ comision_id: new ObjectId(id) });
+
+    await db.collection('cancellation_installments')
+      .deleteMany({ comision_id: { $in: getIdMatches(new ObjectId(id)) } });
 
     await db.collection('comisiones-ubicaciones')
       .deleteOne({ _id: new ObjectId(id) });

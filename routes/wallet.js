@@ -246,6 +246,15 @@ router.post('/debts/:debt_id/payment', authenticate, authorize(['Administrador']
             });
         }
 
+        if (debt.comision_id || debt.type === 'penalty') {
+            return res.status(400).json({
+                success: false,
+                message: 'Los abonos a penalizaciones por cancelación están bloqueados en Cartera y deben gestionarse desde el módulo de Comisiones (flujo de Parcialidades).',
+                data: null,
+                error: null,
+            });
+        }
+
         if (debt.status !== 'active') {
             return res.status(400).json({
                 success: false,
@@ -786,6 +795,8 @@ router.get('/cartera', authenticate, authorize(['Administrador', 'Director', 'Ge
                         balance: parseFloat(d.remaining_balance?.toString() || 0),
                         total_amount: parseFloat(d.total_amount?.toString() || 0),
                         type: d.type,
+                        comision_id: d.comision_id ? d.comision_id.toString() : null,
+                        is_cancellation: Boolean(d.comision_id) || d.type === 'penalty',
                         description: d.description || '',
                         location: ubi || (d.type === 'loan' ? 'Préstamo personal' : 'Sin ubicación'),
                         development: des || 'General',

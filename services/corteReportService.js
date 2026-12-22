@@ -206,6 +206,32 @@ async function getReporteCorteData(db, startDateStr, endDateStr, tipoFiltro = 'v
     ubiUpdated.forEach(u => idSet.add(u._id.toString()));
   }
 
+  // ── Incluir parcialidades aprobadas en el periodo y abonos legacy ──────────
+  const periodApprovedInstallments = await db.collection('cancellation_installments').find({
+    status: 'approved',
+    approved_at: { $gte: dStart, $lte: dEnd }
+  }).toArray();
+  periodApprovedInstallments.forEach(inst => inst.comision_id && idSet.add(inst.comision_id.toString()));
+
+  const legacyPaymentTxsInPeriod = await db.collection('walletTransactions').find({
+    type: 'debit',
+    concept: 'payment',
+    debt_id: { $ne: null },
+    installment_id: { $exists: false },
+    created_at: { $gte: dStart, $lte: dEnd }
+  }).toArray();
+  if (legacyPaymentTxsInPeriod.length > 0) {
+    const legacyDebtIds = [...new Set(legacyPaymentTxsInPeriod.map(t => t.debt_id).filter(Boolean))];
+    const legacyDebts = legacyDebtIds.length > 0
+      ? await db.collection('debts').find({ _id: { $in: legacyDebtIds } }).project({ _id: 1, comision_id: 1 }).toArray()
+      : [];
+    const legacyDebtComMap = new Map(legacyDebts.map(d => [d._id.toString(), d.comision_id]));
+    legacyPaymentTxsInPeriod.forEach(t => {
+      const cid = t.comision_id || legacyDebtComMap.get(t.debt_id?.toString());
+      if (cid) idSet.add(cid.toString());
+    });
+  }
+
   // ── Incluir cancelaciones activas o del periodo del corte ───────────────────
   // Para que el reporte de corte no omita cancelaciones cuyo registro, fecha de operación
   // o movimiento de deudas pertenezca al corte.
@@ -271,6 +297,130 @@ async function getReporteCorteData(db, startDateStr, endDateStr, tipoFiltro = 'v
     }).toArray();
   }
 
+  // ── Precalcular montos del periodo para cancelaciones a miembros ──────────
+  const memberCancelComisiones = comisiones.filter(c => {
+    const isCancel = Boolean(c.is_cancellation) || (c.concept?.text || c.concept || '').toString().toLowerCase().includes('cancelaci');
+    return isCancel && c.penalty_target !== 'cliente';
+  });
+  const memberCancelIds = memberCancelComisiones.map(c => c._id);
+  const memberCancelIdMatches = memberCancelIds.flatMap(id => {
+    const list = [id];
+    if (typeof id === 'string' && ObjectId.isValid(id)) list.push(new ObjectId(id));
+    if (id instanceof ObjectId) list.push(id.toString());
+    return list;
+  });
+
+  const [allApprovedInsts, memberCancelDebts] = memberCancelIds.length > 0
+    ? await Promise.all([
+        db.collection('cancellation_installments').find({
+          comision_id: { $in: memberCancelIdMatches },
+          status: 'approved'
+        }).toArray(),
+        db.collection('debts').find({ comision_id: { $in: memberCancelIdMatches } }).toArray()
+      ])
+    : [[], []];
+
+  const debtsByComision = {};
+  const debtToComisionMap = new Map();
+  for (const d of memberCancelDebts) {
+    const cid = d.comision_id?.toString();
+    if (!cid) continue;
+    if (!debtsByComision[cid]) debtsByComision[cid] = [];
+    debtsByComision[cid].push(d);
+    debtToComisionMap.set(d._id.toString(), cid);
+  }
+
+  const cancelDebtObjectIds = memberCancelDebts.map(d => d._id);
+  const legacyCancelTxs = cancelDebtObjectIds.length > 0
+    ? await db.collection('walletTransactions').find({
+        type: 'debit',
+        concept: 'payment',
+        debt_id: { $in: cancelDebtObjectIds },
+        installment_id: { $exists: false },
+        created_at: { $gte: dStart, $lte: dEnd }
+      }).toArray()
+    : [];
+
+  const instsByComision = {};
+  for (const inst of allApprovedInsts) {
+    const cid = inst.comision_id?.toString();
+    if (!cid) continue;
+    if (!instsByComision[cid]) instsByComision[cid] = [];
+    instsByComision[cid].push(inst);
+  }
+
+  const legacyTxsByComision = {};
+  for (const tx of legacyCancelTxs) {
+    const cid = tx.comision_id?.toString() || debtToComisionMap.get(tx.debt_id?.toString());
+    if (!cid) continue;
+    if (!legacyTxsByComision[cid]) legacyTxsByComision[cid] = [];
+    legacyTxsByComision[cid].push(tx);
+  }
+
+  const cancelPeriodMap = {};
+  for (const c of memberCancelComisiones) {
+    const cid = c._id.toString();
+    const cDebts = debtsByComision[cid] || [];
+    const totalPenalty = cDebts.reduce((sum, d) => sum + parseFloat(d.total_amount?.toString() || 0), 0) || Math.abs(Number(c.total_commission) || 0);
+    const remainingBalance = cDebts.reduce((sum, d) => sum + parseFloat(d.remaining_balance?.toString() || 0), 0);
+    const accumulatedDeducted = Math.max(0, parseFloat((totalPenalty - remainingBalance).toFixed(2)));
+
+    const cAllInsts = instsByComision[cid] || [];
+    const inPeriodInsts = cAllInsts.filter(i => i.approved_at && i.approved_at >= dStart && i.approved_at <= dEnd);
+    const cLegacyTxs = legacyTxsByComision[cid] || [];
+
+    let periodDeducted = 0;
+    let installmentNumbers = [];
+    const participantPeriodAmounts = {};
+
+    if (inPeriodInsts.length > 0) {
+      for (const inst of inPeriodInsts) {
+        installmentNumbers.push(inst.installment_number);
+        for (const it of (inst.items || [])) {
+          const amt = parseFloat(it.amount || 0);
+          if (!(amt > 0)) continue;
+          periodDeducted += amt;
+          const uid = it.user_id?.toString();
+          if (uid) {
+            participantPeriodAmounts[uid] = (participantPeriodAmounts[uid] || 0) - amt;
+          }
+        }
+      }
+      installmentNumbers.sort((a, b) => a - b);
+    } else if (cAllInsts.length === 0 && cLegacyTxs.length > 0) {
+      for (const tx of cLegacyTxs) {
+        const amt = parseFloat(tx.amount?.toString() || 0);
+        if (!(amt > 0)) continue;
+        periodDeducted += amt;
+        const uid = tx.user_id?.toString();
+        if (uid) {
+          participantPeriodAmounts[uid] = (participantPeriodAmounts[uid] || 0) - amt;
+        }
+      }
+    }
+
+    periodDeducted = parseFloat(periodDeducted.toFixed(2));
+    const effectiveCommission = periodDeducted > 0 ? -periodDeducted : 0;
+
+    cancelPeriodMap[cid] = {
+      periodDeducted,
+      effectiveCommission,
+      installmentNumbers,
+      participantPeriodAmounts,
+      totalPenalty,
+      remainingBalance,
+      accumulatedDeducted,
+    };
+  }
+
+  const getEffectiveCommission = (c) => {
+    const cid = c._id?.toString();
+    if (cid && Object.prototype.hasOwnProperty.call(cancelPeriodMap, cid)) {
+      return cancelPeriodMap[cid].effectiveCommission;
+    }
+    return Number(c.total_commission) || 0;
+  };
+
   // --- 1. RESUMEN MACRO ---
   const totalComisiones = comisiones.length;
   const uniqueLocationsSet = new Set();
@@ -281,7 +431,7 @@ async function getReporteCorteData(db, startDateStr, endDateStr, tipoFiltro = 'v
     const locName = c.location?.text || c.location || '';
     if (locName) uniqueLocationsSet.add(locName.trim());
     valorTotalVentas += Number(c.sale_price) || 0;
-    totalComisionado += Number(c.total_commission) || 0;
+    totalComisionado += getEffectiveCommission(c);
   });
 
   const ubicacionesUnicas = uniqueLocationsSet.size;
@@ -352,7 +502,7 @@ async function getReporteCorteData(db, startDateStr, endDateStr, tipoFiltro = 'v
       };
     }
     companyMap[compName].operaciones += 1;
-    companyMap[compName].importe += Number(c.total_commission) || 0;
+    companyMap[compName].importe += getEffectiveCommission(c);
   });
 
   const empresas = Object.values(companyMap).map(e => {
@@ -378,7 +528,7 @@ async function getReporteCorteData(db, startDateStr, endDateStr, tipoFiltro = 'v
       };
     }
     devMap[dName].operaciones += 1;
-    devMap[dName].importe += Number(c.total_commission) || 0;
+    devMap[dName].importe += getEffectiveCommission(c);
   });
 
   const desarrollos = Object.values(devMap).map(d => {
@@ -396,12 +546,21 @@ async function getReporteCorteData(db, startDateStr, endDateStr, tipoFiltro = 'v
   const userMap = {};
   users.forEach(u => userMap[u._id.toString()] = u);
 
+  const getEffectiveParticipantAmount = (p) => {
+    const cid = p.comision_id?.toString();
+    if (cid && Object.prototype.hasOwnProperty.call(cancelPeriodMap, cid)) {
+      const uid = p.user?.toString();
+      return cancelPeriodMap[cid].participantPeriodAmounts[uid] ?? 0;
+    }
+    return Number(p.commission_amount) || 0;
+  };
+
   const gerenteStats = {};
   participants.forEach(p => {
     if (p.role_in_comision === 'gerente') {
       const u = userMap[p.user?.toString()];
       const gName = u?.name || 'Desconocido';
-      const commAmount = Number(p.commission_amount) || 0;
+      const commAmount = getEffectiveParticipantAmount(p);
       if (!gerenteStats[gName]) {
         gerenteStats[gName] = {
           gerente: gName,
@@ -420,7 +579,7 @@ async function getReporteCorteData(db, startDateStr, endDateStr, tipoFiltro = 'v
     const g = gerenteStats[gName];
     const comIds = [...g.opsSet];
     const teamParts = participants.filter(p => comIds.includes(p.comision_id?.toString()));
-    g.equipo = teamParts.reduce((sum, p) => sum + (Number(p.commission_amount) || 0), 0);
+    g.equipo = teamParts.reduce((sum, p) => sum + getEffectiveParticipantAmount(p), 0);
   }
 
   const gerentes = Object.values(gerenteStats).map(g => ({
@@ -434,28 +593,6 @@ async function getReporteCorteData(db, startDateStr, endDateStr, tipoFiltro = 'v
   const totalGerenciaPropia = gerentes.reduce((sum, g) => sum + g.propia, 0);
 
   // --- 6. ANEXO: PADRÓN DETALLADO DE COMISIONES EN CORTE ---
-  const cancellationIds = comisiones.filter(c =>
-    Boolean(c.is_cancellation) ||
-    (c.concept?.text || c.concept || '').toString().toLowerCase().includes('cancelaci')
-  ).map(c => c._id);
-
-  const cancIdMatches = cancellationIds.flatMap(id => {
-    const list = [id];
-    if (typeof id === 'string' && ObjectId.isValid(id)) list.push(new ObjectId(id));
-    if (id instanceof ObjectId) list.push(id.toString());
-    return list;
-  });
-
-  const cancellationDebts = cancellationIds.length > 0
-    ? await db.collection('debts').find({ comision_id: { $in: cancIdMatches } }).toArray()
-    : [];
-  const debtsByComision = {};
-  for (const d of cancellationDebts) {
-    const cid = d.comision_id?.toString();
-    if (!debtsByComision[cid]) debtsByComision[cid] = [];
-    debtsByComision[cid].push(d);
-  }
-
   const allStatuses = await db.collection('estatus').find({}).toArray();
   const statusMap = Object.fromEntries(allStatuses.map(s => [s._id.toString(), s.name]));
 
@@ -470,20 +607,27 @@ async function getReporteCorteData(db, startDateStr, endDateStr, tipoFiltro = 'v
   }).map((c, idx) => {
     let cancellationDetail = null;
     const isCancel = Boolean(c.is_cancellation) || (c.concept?.text || c.concept || '').toString().toLowerCase().includes('cancelaci');
-    if (isCancel) {
-      const cDebts = debtsByComision[c._id.toString()] || [];
-      const totalPenalty = cDebts.reduce((sum, d) => sum + parseFloat(d.total_amount?.toString() || 0), 0) || Math.abs(Number(c.total_commission) || 0);
-      const remainingBalance = cDebts.reduce((sum, d) => sum + parseFloat(d.remaining_balance?.toString() || 0), 0);
-      const deductedAmount = Math.max(0, parseFloat((totalPenalty - remainingBalance).toFixed(2)));
+    const effComm = getEffectiveCommission(c);
+    if (isCancel && c.penalty_target !== 'cliente') {
+      const cp = cancelPeriodMap[c._id.toString()] || {
+        periodDeducted: 0,
+        installmentNumbers: [],
+        totalPenalty: Math.abs(Number(c.total_commission) || 0),
+        remainingBalance: Math.abs(Number(c.total_commission) || 0),
+        accumulatedDeducted: 0,
+      };
       cancellationDetail = {
-        totalPenalty,
-        totalPenaltyFormateada: formatCurrency(totalPenalty),
-        deductedAmount,
-        deductedFormateada: formatCurrency(deductedAmount),
-        remainingBalance,
-        remainingFormateada: formatCurrency(remainingBalance),
-        allPaid: remainingBalance <= 0,
-        isPartial: deductedAmount > 0 && remainingBalance > 0
+        periodAmount: cp.periodDeducted,
+        periodFormateada: formatCurrency(cp.periodDeducted),
+        installmentNumbers: cp.installmentNumbers,
+        totalPenalty: cp.totalPenalty,
+        totalPenaltyFormateada: formatCurrency(cp.totalPenalty),
+        deductedAmount: cp.accumulatedDeducted,
+        deductedFormateada: formatCurrency(cp.accumulatedDeducted),
+        remainingBalance: cp.remainingBalance,
+        remainingFormateada: formatCurrency(cp.remainingBalance),
+        allPaid: cp.remainingBalance <= 0.005,
+        isPartial: cp.accumulatedDeducted > 0 && cp.remainingBalance > 0.005
       };
     }
 
@@ -495,8 +639,8 @@ async function getReporteCorteData(db, startDateStr, endDateStr, tipoFiltro = 'v
       statusName: statusMap[c.status?.toString()] || 'N/A',
       cliente: (c.client_name || '').toUpperCase().trim(),
       precioVenta: formatCurrency(c.sale_price),
-      comisionTotal: formatCurrency(c.total_commission),
-      isNegative: Number(c.total_commission) < 0,
+      comisionTotal: formatCurrency(effComm),
+      isNegative: effComm < 0,
       cancellationDetail
     };
   });

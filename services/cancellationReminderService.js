@@ -26,8 +26,16 @@ async function checkAndNotifyCancellationReminders(mongoClient) {
 
     if (!cancelaciones.length) return;
 
-    // 3. Deudas asociadas a estas cancelaciones que aún tengan saldo pendiente
+    // 2.1 Omitir cancelaciones que ya tienen una parcialidad pendiente de autorización
     const comisionIds = cancelaciones.map(c => c._id);
+    const pendingInsts = await db.collection('cancellation_installments').find({
+      comision_id: { $in: comisionIds },
+      status: 'pending_approval',
+      total_amount: { $gt: 0 }
+    }).project({ comision_id: 1 }).toArray();
+    const pendingApprovalSet = new Set(pendingInsts.map(i => i.comision_id.toString()));
+
+    // 3. Deudas asociadas a estas cancelaciones que aún tengan saldo pendiente
     const debts = await db.collection('debts').find({
       comision_id: { $in: comisionIds },
       status: 'active'
@@ -48,6 +56,7 @@ async function checkAndNotifyCancellationReminders(mongoClient) {
 
     for (const c of cancelaciones) {
       const cKey = c._id.toString();
+      if (pendingApprovalSet.has(cKey)) continue; // Esperando aprobación de Dirección/Administración
       const activeDebts = debtsByComision[cKey] || [];
       if (!activeDebts.length) continue; // Si no tiene deudas pendientes activas, omitir
 
@@ -86,7 +95,7 @@ async function checkAndNotifyCancellationReminders(mongoClient) {
       if (!u) continue;
 
       const locList = info.locs.slice(0, 2).join(', ') + (info.locs.length > 2 ? ` y ${info.locs.length - 2} más` : '');
-      const message = `🔔 Recordatorio de Descomisiones: Tienes ${info.count} comisión(es) por cancelación pendiente(s) de saldar (${locList}). Recuerda registrar o actualizar tu sugerencia de descuento.`;
+      const message = `🔔 Recordatorio de Descomisiones: Tienes ${info.count} comisión(es) por cancelación pendiente(s) de saldar (${locList}). Recuerda registrar o corregir la parcialidad correspondiente.`;
 
       // Evitar duplicar el mismo recordatorio si ya se envió en las últimas 48 horas
       const recentNotif = await db.collection('notificaciones').findOne({
