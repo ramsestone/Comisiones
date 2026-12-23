@@ -1,1499 +1,1090 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <link rel="icon" type="image/svg+xml" href="/img/bill-icon.svg">
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cartera de Deudores — Asesores y Gerentes</title>
+  <link rel="icon" type="image/svg+xml" href="/img/bill-icon.svg">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cartera</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Space+Mono:wght@700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg:       #0f1e1e;
-      --surface:  #162828;
-      --border:   rgba(96,230,26,0.15);
-      --border-md:rgba(96,230,26,0.3);
-      --text-1:   #ffffff;
-      --text-2:   #8fada0;
-      --text-3:   rgba(143,173,160,0.55);
-      --accent:   #7af028;
-      --green-bg: rgba(96,230,26,0.15);
-      --green-tx: #7af028;
-      --green-br: rgba(96,230,26,0.35);
-      --amber-bg: rgba(240,165,0,0.12);
-      --amber-tx: #f0a500;
-      --amber-br: rgba(240,165,0,0.3);
-      --red-bg:   rgba(231,76,60,0.12);
-      --red-tx:   #e74c3c;
-      --red-br:   rgba(231,76,60,0.3);
-      --blue-bg:  rgba(56,197,245,0.12);
-      --blue-tx:  #38c5f5;
-      --blue-br:  rgba(56,197,245,0.3);
-      --gray-bg:  rgba(143,173,160,0.08);
-      --gray-tx:  #8fada0;
-      --gray-br:  rgba(143,173,160,0.25);
-      --radius:   10px;
-      --radius-sm:6px;
 
-      /* Variables mapeadas para la cartera */
-      --color-bg: var(--bg);
-      --color-surface: var(--surface);
-      --color-surface-2: rgba(255,255,255,0.03);
-      --color-text: var(--text-1);
-      --color-text-muted: var(--text-2);
-      --color-text-faint: var(--text-3);
-      --color-border: var(--border);
-      --color-border-strong: var(--border-md);
-      
-      --color-danger: var(--red-tx);
-      --color-danger-bg: var(--red-bg);
-      --color-danger-border: var(--red-br);
-      
-      --color-success: var(--green-tx);
-      --color-success-bg: var(--green-bg);
-      --color-success-border: var(--green-br);
-      
-      --color-amber: var(--amber-tx);
-      --color-amber-bg: var(--amber-bg);
-      
-      --color-info: var(--blue-tx);
-      --color-info-bg: var(--blue-bg);
-      --color-info-border: var(--blue-br);
-      
-      --radius-md: var(--radius-sm);
-      --radius-lg: var(--radius);
-      --font: 'Nunito', sans-serif;
+    :root {
+      --bg:        #0f1e1e;
+      --surface:   #162828;
+      --bg3:       #1c3030;
+      --border:    rgba(96,230,26,0.15);
+      --border-md: rgba(96,230,26,0.3);
+      --border-sm: rgba(96,230,26,0.09);
+      --text-1:    #ffffff;
+      --text-2:    #8fada0;
+      --text-3:    rgba(143,173,160,0.55);
+      --accent:    #7af028;
+      --green-bg:  rgba(96,230,26,0.15);
+      --green-tx:  #7af028;
+      --green-br:  rgba(96,230,26,0.35);
+      --amber-bg:  rgba(240,165,0,0.12);
+      --amber-tx:  #f0a500;
+      --amber-br:  rgba(240,165,0,0.3);
+      --red-bg:    rgba(231,76,60,0.12);
+      --red-tx:    #e74c3c;
+      --red-br:    rgba(231,76,60,0.3);
+      --blue-bg:   rgba(56,197,245,0.12);
+      --blue-tx:   #38c5f5;
+      --blue-br:   rgba(56,197,245,0.3);
+      --gray-bg:   rgba(143,173,160,0.08);
+      --gray-tx:   #8fada0;
+      --gray-br:   rgba(143,173,160,0.25);
+      --radius:    12px;
+      --radius-sm: 6px;
     }
+
     body {
-      font-family: var(--font);
-      background: var(--color-bg);
-      color: var(--color-text);
-      font-size: 14px;
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text-1);
       min-height: 100vh;
     }
-    
+
     .main-area { background: var(--bg); }
     .app-header { background: rgba(15,30,30,0.98); }
+    [hidden] { display: none !important; }
 
-    .page { width: 90%; max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
-
-    /* Header */
-    .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.75rem; }
-    .page-title { font-size: 20px; font-weight: 600; color: var(--color-text); }
-    .page-subtitle { font-size: 13px; color: var(--color-text-muted); margin-top: 3px; }
-    .page-date { font-size: 12px; color: var(--color-text-faint); text-align: right; margin-top: 4px; }
-
-    /* Stats row */
-    .stats-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 1.5rem; }
-    .stat { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 12px 14px; position: relative; }
-    .stat-label { font-size: 12px; color: var(--color-text-muted); margin-bottom: 4px; }
-    .stat-value { font-size: 20px; font-weight: 600; color: var(--color-text); }
-    .stat-value.danger { color: var(--color-danger); }
-    .stat-value.success { color: var(--color-success); }
-
-    /* Stat Clickable (Desglose) */
-    .stat-clickable {
-      cursor: pointer;
-      user-select: none;
-      transition: transform .15s, border-color .15s, box-shadow .15s;
+    /* ── Fondo atmosférico (coherente con Comisiones / Historial) ── */
+    .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .star { position: absolute; border-radius: 50%; animation: twinkle var(--dur) ease-in-out infinite alternate; }
+    @keyframes twinkle { from { opacity: 0.15; transform: scale(1); } to { opacity: 0.7; transform: scale(1.3); } }
+    .beam {
+      position: fixed; top: 0; right: 10%; width: 280px; height: 100vh;
+      background: linear-gradient(180deg, rgba(96,230,26,0.05) 0%, transparent 65%);
+      transform: skewX(-8deg); pointer-events: none; z-index: 0;
     }
-    .stat-clickable:hover {
-      transform: translateY(-2px);
-      border-color: var(--color-danger);
-      box-shadow: 0 4px 18px rgba(231,76,60,0.18);
-    }
-    .stat-clickable.active {
-      border-color: var(--color-danger);
-      background: linear-gradient(180deg, var(--color-surface), rgba(231,76,60,0.06));
-    }
-    .stat-header-flex {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-    .stat-badge-btn {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--color-danger-bg);
-      color: var(--color-danger);
-      border: 1px solid var(--color-danger-border);
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      transition: all .15s;
-    }
-    .stat-clickable:hover .stat-badge-btn, .stat-clickable.active .stat-badge-btn {
-      background: var(--color-danger);
-      color: #ffffff;
+    @media (prefers-reduced-motion: reduce) {
+      .star, .ca-kpi, .ca-grupo { animation: none !important; }
     }
 
-    /* Breakdown Toggle Button in Filter Bar */
-    .btn-toggle-ubi {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--color-danger-border);
-      background: var(--color-danger-bg);
-      color: var(--color-danger);
-      cursor: pointer;
-      font-family: var(--font);
-      transition: all .15s;
-      white-space: nowrap;
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
-    .btn-toggle-ubi:hover, .btn-toggle-ubi.active {
-      background: var(--color-danger);
-      color: #ffffff;
-      box-shadow: 0 2px 10px rgba(231,76,60,0.3);
-    }
-    .ubi-count-pill {
-      background: rgba(0,0,0,0.25);
-      font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 10px;
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Breakdown Section Panel */
-    .ubi-breakdown-section {
-      background: linear-gradient(145deg, rgba(22,40,40,0.95), rgba(15,30,30,0.98));
-      border: 1px solid rgba(231,76,60,0.35);
-      border-radius: var(--radius-lg);
-      padding: 1.25rem 1.4rem;
-      margin-bottom: 1.5rem;
-      box-shadow: 0 8px 28px rgba(0,0,0,0.3);
-      backdrop-filter: blur(10px);
-      animation: fadeInUbi .2s ease-out;
-    }
-    @keyframes fadeInUbi {
-      from { opacity: 0; transform: translateY(-8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .ubi-panel-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-      padding-bottom: 0.85rem;
-      border-bottom: 1px solid var(--color-border);
-    }
-    .ubi-panel-title-area {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .ubi-icon-box {
-      width: 38px;
-      height: 38px;
-      border-radius: var(--radius-md);
-      background: var(--color-danger-bg);
-      border: 1px solid var(--color-danger-border);
-      color: var(--color-danger);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 19px;
-    }
-    .ubi-panel-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--color-text);
-    }
-    .ubi-panel-sub {
-      font-size: 12px;
-      color: var(--color-text-muted);
-    }
-
-    /* Segmented Tabs */
-    .ubi-tabs {
-      display: flex;
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      padding: 3px;
-      gap: 3px;
-    }
-    .ubi-tab-btn {
-      background: transparent;
-      border: none;
-      color: var(--color-text-muted);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 13px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      font-family: var(--font);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all .15s;
-    }
-    .ubi-tab-btn:hover {
-      color: var(--color-text);
-    }
-    .ubi-tab-btn.active {
-      background: var(--color-danger);
-      color: #ffffff;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
-    }
-
-    .ubi-close-btn {
-      background: transparent;
-      border: 1px solid var(--color-border);
-      color: var(--color-text-faint);
-      font-size: 16px;
-      cursor: pointer;
-      padding: 6px 9px;
-      border-radius: var(--radius-sm);
-      line-height: 1;
-      transition: all .15s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .ubi-close-btn:hover {
-      color: var(--color-text);
-      border-color: var(--color-border-strong);
-      background: var(--color-surface-2);
-    }
-
-    /* Mini KPIs inside Breakdown */
-    .ubi-kpis {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 1.1rem;
-    }
-    .ubi-kpi-item {
-      background: var(--color-surface-2);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      padding: 8px 12px;
-    }
-    .ubi-kpi-lbl {
-      font-size: 11px;
-      color: var(--color-text-muted);
-      margin-bottom: 2px;
-    }
-    .ubi-kpi-val {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--color-text);
-    }
-    .ubi-kpi-val.red { color: var(--color-danger); }
-
-    /* Search in breakdown */
-    .ubi-search-box {
-      display: flex;
-      align-items: center;
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      padding: 7px 11px;
-      margin-bottom: 1rem;
-      gap: 8px;
-    }
-    .ubi-search-box i { color: var(--color-text-muted); font-size: 14px; }
-    .ubi-search-box input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--color-text);
-      font-family: var(--font);
-      outline: none;
-      font-size: 13px;
-    }
-    .ubi-search-box input::placeholder { color: var(--color-text-faint); }
-
-    /* Grid of breakdown items */
-    .ubi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 12px;
-      max-height: 500px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .ubi-card {
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      padding: 13px 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      transition: border-color .15s, transform .15s, box-shadow .15s;
+    /* ── Contenedor y encabezado ── */
+    .page {
       position: relative;
+      z-index: 1;
+      width: 92%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 2rem 0 4rem;
     }
-    .ubi-card:hover {
-      border-color: rgba(231,76,60,0.45);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    .ca-num {
+      font-family: 'Space Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
-    .ubi-card-head {
+    .ca-content :is(select, input, button):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .page-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
     }
-    .ubi-dev-badge {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .05em;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: var(--blue-bg);
-      color: var(--blue-tx);
-      border: 1px solid var(--blue-br);
-    }
-    .ubi-pct-badge {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--color-danger);
-    }
-    .ubi-name {
-      font-size: 15px;
-      font-weight: 700;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .ubi-amt-row {
+    .page-title-wrap {
       display: flex;
       align-items: baseline;
-      justify-content: space-between;
-    }
-    .ubi-amt {
-      font-size: 19px;
-      font-weight: 700;
-      color: var(--color-danger);
-      font-family: 'Space Mono', monospace;
-    }
-    .ubi-type-pill {
-      font-size: 10px;
-      color: var(--color-text-muted);
-      background: var(--color-surface-2);
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-    .ubi-bar-bg {
-      width: 100%;
-      height: 6px;
-      background: rgba(255,255,255,0.06);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .ubi-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #e74c3c, #f0a500);
-      border-radius: 999px;
-      transition: width .3s ease;
-    }
-    .ubi-debtors-list {
-      display: flex;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 4px;
-      margin-top: 2px;
-      font-size: 11px;
     }
-    .ubi-debtor-tag {
-      background: var(--color-surface-2);
-      border: 1px solid var(--color-border);
-      border-radius: 4px;
-      padding: 2px 6px;
-      color: var(--color-text-muted);
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 9px;
     }
-    .ubi-debtor-tag strong {
-      color: var(--color-text);
-    }
-    .ubi-filter-action {
-      margin-top: 4px;
-      display: flex;
-      justify-content: flex-end;
-    }
-    .btn-ubi-filter {
-      background: transparent;
-      border: 1px solid var(--color-border);
-      border-radius: 4px;
-      color: var(--color-text-muted);
-      font-size: 11px;
+    .page-title i { color: var(--accent); font-size: 22px; }
+    .page-count {
+      font-size: 13px;
+      color: var(--text-2);
       font-weight: 600;
-      padding: 4px 8px;
-      cursor: pointer;
+    }
+
+    .ca-period-wrap {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      transition: all .12s;
     }
-    .btn-ubi-filter:hover {
-      background: var(--color-surface-2);
-      color: var(--accent);
-      border-color: var(--green-br);
+    .ca-period-wrap i {
+      position: absolute;
+      left: 11px;
+      color: var(--blue-tx);
+      font-size: 15px;
+      pointer-events: none;
     }
-
-    /* Active filter indicator banner */
-    .filter-indicator-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--color-danger-bg);
-      border: 1px solid var(--color-danger-border);
-      border-radius: var(--radius-md);
-      padding: 9px 14px;
-      margin-bottom: 1.25rem;
-      font-size: 13px;
-      color: var(--color-text);
-      animation: fadeInUbi .15s ease-out;
-    }
-    .filter-indicator-bar strong { color: var(--color-danger); }
-
-    /* Debtor cards */
-    .debtor-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); margin-bottom: 10px; overflow: hidden; transition: border-color .15s; }
-    .debtor-card.expanded { border-color: var(--color-border-strong); }
-    .debtor-main { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; user-select: none; }
-    .debtor-main:hover { background: var(--color-surface-2); }
-
-    /* Avatar */
-    .avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
-    .av-a { background: var(--blue-bg); color: var(--blue-tx); }
-    .av-b { background: var(--green-bg); color: var(--green-tx); }
-    .av-c { background: var(--amber-bg); color: var(--amber-tx); }
-    .av-d { background: var(--red-bg); color: var(--red-tx); }
-    .av-e { background: var(--gray-bg); color: var(--gray-tx); }
-
-    .debtor-info { flex: 1; min-width: 0; }
-    .debtor-name { font-size: 14px; font-weight: 600; }
-    .debtor-role { font-size: 12px; color: var(--color-text-muted); }
-    .badges { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
-    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; border: 1px solid transparent; }
-    .badge i { font-size: 12px; }
-    .badge-deu { background: var(--color-danger-bg); color: var(--color-danger); border-color: var(--color-danger-border); }
-    .badge-com { background: var(--color-success-bg); color: var(--color-success); border-color: var(--color-success-border); }
-    .badge-sal { background: var(--color-info-bg); color: var(--color-info); border-color: var(--color-info-border); }
-    .badge-none { background: var(--color-surface-2); color: var(--color-text-faint); border-color: var(--color-border); }
-
-    .debtor-amounts { text-align: right; flex-shrink: 0; }
-    .amount-label { font-size: 11px; color: var(--color-text-muted); }
-    .amount-val { font-size: 15px; font-weight: 600; }
-    .amount-val.red { color: var(--color-danger); }
-    .amount-val.green { color: var(--color-success); }
-    .chevron { font-size: 18px; color: var(--color-text-faint); transition: transform .2s; margin-left: 8px; flex-shrink: 0; }
-    .expanded .chevron { transform: rotate(180deg); }
-
-    /* Panel */
-    .debtor-panel { border-top: 1px solid var(--color-border); padding: 14px 16px; display: none; }
-    .debtor-panel.open { display: block; }
-    .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .panel-box { background: var(--color-surface-2); border-radius: var(--radius-md); padding: 10px 12px; border: 1px solid var(--color-border); }
-    .panel-box-label { font-size: 11px; color: var(--color-text-muted); margin-bottom: 3px; }
-    .panel-box-val { font-size: 15px; font-weight: 600; color: var(--color-text); }
-    .panel-box-val.green { color: var(--color-success); }
-    .panel-box-val.red { color: var(--color-danger); }
-
-    /* Adjustment section */
-    .adj-section { border-top: 1px solid var(--color-border); padding-top: 12px; margin-top: 2px; }
-    .adj-title { font-size: 11px; font-weight: 600; color: var(--color-text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .06em; }
-    .adj-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .adj-row label { font-size: 13px; color: var(--color-text); flex: 1; display: flex; align-items: center; gap: 5px; }
-    .adj-row label i { font-size: 15px; color: var(--color-text-muted); }
-    .adj-row input[type=number] {
-      width: 120px; font-size: 13px;
-      border: 1px solid var(--color-border-strong);
-      border-radius: var(--radius-md);
-      padding: 6px 9px;
-      background: var(--color-surface);
-      color: var(--color-text);
-      font-family: var(--font);
-      outline: none;
-    }
-    .adj-row input[type=number]:focus { border-color: var(--color-info); }
-    .btn-adj {
-      font-size: 12px; padding: 6px 13px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--color-border-strong);
-      background: var(--color-surface);
-      color: var(--color-text);
-      cursor: pointer;
-      display: inline-flex; align-items: center; gap: 4px;
-      font-family: var(--font);
-      transition: background .12s, border-color .12s;
-      white-space: nowrap;
-      font-weight: 600;
-    }
-    .btn-adj:hover { background: var(--color-surface-2); }
-    .btn-adj.danger { border-color: var(--color-danger-border); color: var(--color-danger); }
-    .btn-adj.danger:hover { background: var(--color-danger-bg); }
-    .btn-adj.success { border-color: var(--color-success-border); color: var(--color-success); }
-    .btn-adj.success:hover { background: var(--color-success-bg); }
-    .adj-avail { font-size: 11px; color: var(--color-text-faint); margin-top: 4px; }
-    .adj-avail strong { color: var(--color-text-muted); }
-    .disabled-msg { font-size: 12px; color: var(--color-text-faint); font-style: italic; padding: 6px 0; display: flex; align-items: center; gap: 6px; }
-
-    /* Log */
-    .log-list { margin-top: 12px; border-top: 1px solid var(--color-border); padding-top: 10px; max-height: 140px; overflow-y: auto; }
-    .log-item { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 4px 0; color: var(--color-text-muted); border-bottom: 1px solid var(--color-border); gap: 8px; }
-    .log-item:last-child { border-bottom: none; }
-    .log-type { font-weight: 600; white-space: nowrap; }
-    .log-type.red { color: var(--color-danger); }
-    .log-type.green { color: var(--color-success); }
-    .log-type.amber { color: var(--color-amber); }
-    .log-desc { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .log-monto { white-space: nowrap; font-weight: 600; color: var(--color-text); }
-    .log-fecha { white-space: nowrap; color: var(--color-text-faint); }
-
-    /* Toast */
-    #toast {
-      position: fixed;
-      bottom: 1.5rem; right: 1.5rem;
-      background: #1c3030; color: #fff;
-      border: 1px solid rgba(96,230,26,0.3);
-      font-size: 13px;
-      padding: 10px 16px;
-      border-radius: var(--radius-sm);
-      opacity: 0; pointer-events: none;
-      transition: opacity .2s;
-      z-index: 999; max-width: 280px;
-    }
-    #toast.show { opacity: 1; }
-
-    /* Search Bar & Filters */
-    .filter-bar {
-      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
-      margin-bottom: 1.5rem;
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      padding: 10px 14px;
-    }
-    .search-container { margin-bottom: 0; display: flex; align-items: center; background: transparent; border: none; padding: 0; }
-    .search-container i { color: var(--color-text-muted); font-size: 16px; margin-right: 10px; }
-    .search-container input { flex: 1; background: transparent; border: none; color: var(--color-text); font-family: var(--font); outline: none; font-size: 14px; }
-    .search-container input::placeholder { color: var(--color-text-faint); }
-
     .filter-select {
-      padding: 8px 12px;
-      border: 1px solid var(--color-border-strong);
-      border-radius: var(--radius-md);
+      padding: 7px 14px 7px 32px;
+      border: 1px solid var(--blue-br);
+      border-radius: var(--radius-sm);
       font-size: 13px;
-      font-family: var(--font);
+      font-weight: 600;
+      font-family: 'Nunito', sans-serif;
       color: var(--blue-tx);
       background: var(--blue-bg);
       outline: none;
       cursor: pointer;
       transition: all .15s;
-      min-width: 170px;
+      min-width: 190px;
+      color-scheme: dark;
     }
     .filter-select:hover, .filter-select:focus {
       border-color: var(--blue-tx);
-      background: var(--color-surface);
-      color: var(--color-text);
+      background: var(--bg);
+      color: var(--text-1);
     }
     .filter-select option {
-      background: var(--color-surface);
-      color: var(--color-text);
+      background: var(--bg);
+      color: var(--text-1);
     }
 
-    .filter-clear {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 12px; font-weight: 600; padding: 8px 13px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--red-br);
-      background: var(--red-bg);
+    /* ── Resumen KPI ── */
+    .ca-resumen {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 1.25rem;
+    }
+    .ca-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: fadeUp .3s ease both;
+      transition: border-color .15s;
+    }
+    .ca-kpi:hover { border-color: var(--border-md); }
+    .ca-kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ca-kpi dt {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+    .ca-kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      border: 1px solid;
+    }
+    .ca-kpi-icon.green { background: var(--green-bg); color: var(--green-tx); border-color: var(--green-br); }
+    .ca-kpi-icon.blue  { background: var(--blue-bg);  color: var(--blue-tx);  border-color: var(--blue-br); }
+    .ca-kpi-icon.amber { background: var(--amber-bg); color: var(--amber-tx); border-color: var(--amber-br); }
+    .ca-kpi-icon.red   { background: var(--red-bg);   color: var(--red-tx);   border-color: var(--red-br); }
+    .ca-kpi dd {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .ca-kpi:first-child dd { font-size: 1.38rem; }
+    .ca-kpi dd.green { color: var(--green-tx); }
+    .ca-kpi dd.blue  { color: var(--blue-tx); }
+    .ca-kpi dd.amber { color: var(--amber-tx); }
+    .ca-kpi dd.red   { color: var(--red-tx); }
+    .ca-kpi small {
+      font-size: 0.72rem;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text-2);
+    }
+    .ca-kpi-alert {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       color: var(--red-tx);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* ── Barra de filtros (estilo .filter-bar de Comisiones) ── */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .filter-search-wrap {
+      position: relative;
+      flex: 1 1 260px;
+      min-width: 200px;
+    }
+    .filter-search-wrap i {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      font-size: 13px;
+      pointer-events: none;
+    }
+    .filter-search-wrap input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 600;
+      color: var(--text-1);
+      background: var(--bg);
+      outline: none;
+      transition: border-color .15s;
+    }
+    .filter-search-wrap input::placeholder { color: var(--text-3); font-weight: 400; }
+    .filter-search-wrap input:focus { border-color: var(--border-md); }
+
+    .ca-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
       cursor: pointer;
-      font-family: var(--font);
-      transition: opacity .15s;
+      transition: all .15s;
+      user-select: none;
+    }
+    .ca-check:hover { border-color: var(--border-md); color: var(--text-1); }
+    .ca-check input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      color-scheme: dark;
+      cursor: pointer;
+    }
+
+    /* ── Badges semánticos ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      border: 1px solid;
       white-space: nowrap;
     }
-    .filter-clear:hover { opacity: .85; }
-    .filter-clear.hidden { display: none; }
+    .badge i { font-size: 12px; }
+    .b-co { background: var(--red-bg);   color: var(--red-tx);   border-color: var(--red-br); }
+    .b-am { background: var(--amber-bg); color: var(--amber-tx); border-color: var(--amber-br); }
+    .b-ca { background: var(--gray-bg);  color: var(--gray-tx);  border-color: var(--gray-br); }
+    .b-bl { background: var(--blue-bg);  color: var(--blue-tx);  border-color: var(--blue-br); }
+    .b-ap { background: var(--green-bg); color: var(--green-tx); border-color: var(--green-br); }
 
-    /* ── Starfield + Beam + Dots ── */
-    .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-    .star  { position: absolute; border-radius: 50%; animation: twinkle var(--dur) ease-in-out infinite alternate; }
-    @keyframes twinkle { from { opacity: 0.2; transform: scale(1); } to { opacity: 1; transform: scale(1.4); } }
-    .beam  { position: fixed; top: 0; right: 15%; width: 260px; height: 100vh; background: linear-gradient(180deg, rgba(96,230,26,0.07) 0%, transparent 70%); transform: skewX(-8deg); pointer-events: none; z-index: 0; }
+    /* ── Botones ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-md);
+      background: transparent;
+      cursor: pointer;
+      color: var(--text-1);
+      transition: background .15s, border-color .15s;
+      font-family: 'Nunito', sans-serif;
+    }
+    .btn:hover { background: var(--bg3); }
+    .btn-green { color: var(--green-tx); border-color: var(--green-br); background: var(--green-bg); }
+    .btn-green:hover { background: rgba(96,230,26,0.24); }
+    .btn-sm { font-size: 11.5px; padding: 5px 10px; }
 
-    @media (max-width: 600px) {
-      .stats-row { grid-template-columns: 1fr 1fr; }
-      .panel-grid { grid-template-columns: 1fr 1fr; }
-      .adj-row { flex-wrap: wrap; }
-      .adj-row input[type=number] { width: 100%; }
-      .btn-adj { width: 100%; justify-content: center; }
+    /* ── Grupos de gerencias / cuentas ── */
+    .ca-grupo {
+      margin-bottom: 1.15rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      animation: fadeUp .28s ease both;
+    }
+    .ca-grupo-head, .ca-fila {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) repeat(3, 148px) 28px;
+      gap: 14px;
+      align-items: center;
+      padding: 0.95rem 1.25rem;
+    }
+    .ca-grupo-head {
+      background: rgba(15,30,30,0.4);
+      border-bottom: 1px solid var(--border);
+    }
+    .ca-grp-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .ca-grp-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(96,230,26,0.2), rgba(96,230,26,0.06));
+      border: 1px solid var(--green-br);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .ca-grupo-head h2 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-1);
+      overflow-wrap: anywhere;
+    }
+    .ca-grupo-head p {
+      margin-top: 1px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .ca-col {
+      text-align: right;
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+    .ca-vacio {
+      padding: 1.25rem;
+      font-size: 13px;
+      color: var(--text-2);
+      text-align: center;
+    }
+
+    /* ── Filas de cuenta ── */
+    .ca-cuenta + .ca-cuenta { border-top: 1px solid var(--border-sm); }
+    .ca-fila {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .ca-fila:hover, .ca-cuenta.abierta .ca-fila { background: rgba(96,230,26,0.05); }
+    .ca-content .ca-fila:focus-visible { outline-offset: -2px; }
+
+    .ca-persona {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .ca-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 1px solid;
+    }
+    .ca-avatar.ok     { background: var(--green-bg); color: var(--green-tx); border-color: var(--green-br); }
+    .ca-avatar.normal { background: var(--blue-bg);  color: var(--blue-tx);  border-color: var(--blue-br); }
+    .ca-avatar.debt   { background: var(--amber-bg); color: var(--amber-tx); border-color: var(--amber-br); }
+    .ca-avatar.neg    { background: var(--red-bg);   color: var(--red-tx);   border-color: var(--red-br); }
+
+    .ca-persona-info { min-width: 0; flex: 1; }
+    .ca-nombre {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-1);
+      overflow-wrap: anywhere;
+    }
+    .ca-notas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .ca-monto {
+      text-align: right;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .ca-monto.fuerte { font-size: 0.94rem; }
+    .ca-monto.pos   { color: var(--green-tx); }
+    .ca-monto.neg   { color: var(--red-tx); }
+    .ca-monto.proc  { color: var(--blue-tx); }
+    .ca-monto.desc  { color: var(--amber-tx); }
+    .ca-monto.cero  { color: var(--text-3); }
+    .ca-monto .ca-etq { display: none; }
+
+    .ca-chevron {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(96,230,26,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 11px;
+      transition: transform .25s ease, background .15s, border-color .15s;
+      justify-self: end;
+    }
+    .ca-cuenta.abierta .ca-chevron {
+      transform: rotate(180deg);
+      background: var(--green-bg);
+      border-color: var(--accent);
+    }
+
+    /* ── Panel de detalle expandible ── */
+    .ca-detalle {
+      padding: 1.25rem;
+      background: rgba(10, 20, 20, 0.72);
+      border-top: 1px solid var(--border);
+    }
+    .ca-dos {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .ca-dos.solo-uno { grid-template-columns: minmax(0, 1fr); }
+    .ca-panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+    .ca-panel-card h3 {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .ca-panel-card h3 i { color: var(--accent); font-size: 15px; }
+    .ca-subsec + .ca-subsec {
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-sm);
+    }
+
+    .ca-cuadre div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 4px;
+      font-size: 0.84rem;
+    }
+    .ca-cuadre dt { color: var(--text-2); font-weight: 600; }
+    .ca-cuadre dd { font-weight: 700; }
+    .ca-cuadre dd.pos { color: var(--green-tx); }
+    .ca-cuadre dd.neg { color: var(--red-tx); }
+    .ca-cuadre dd.proc { color: var(--blue-tx); }
+    .ca-cuadre dd.desc { color: var(--amber-tx); }
+    .ca-cuadre .total {
+      margin-top: 6px;
+      padding: 9px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border-md);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+    }
+    .ca-cuadre .total + div { margin-top: 8px; }
+    .ca-cuadre .total dt { color: var(--text-1); font-weight: 800; }
+
+    .corr-banner {
+      margin-top: 0.85rem;
+      padding: 9px 12px;
+      background: var(--red-bg);
+      border: 1px solid var(--red-br);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--red-tx);
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .corr-banner i { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+    .ca-lista {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ca-lista li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border-sm);
+      font-size: 0.82rem;
+    }
+    .ca-lista-info { min-width: 0; flex: 1; font-weight: 600; }
+    .ca-lista small {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-2);
+      line-height: 1.35;
+    }
+    .ca-lista .ca-num { text-align: right; font-weight: 700; }
+    .ca-lista .ca-num.blue  { color: var(--blue-tx); }
+    .ca-lista .ca-num.amber { color: var(--amber-tx); }
+    .ca-lista .ca-num.red   { color: var(--red-tx); }
+
+    .ca-mov-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 0.6rem;
+    }
+    .ca-mov-head h3 { margin: 0; }
+    .ca-tabla {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .ca-tabla th {
+      padding: 8px 10px 8px 0;
+      text-align: left;
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      border-bottom: 1px solid var(--border);
+    }
+    .ca-tabla td {
+      padding: 10px 14px 10px 0;
+      border-bottom: 1px solid var(--border-sm);
+      vertical-align: top;
+    }
+    .ca-tabla tbody tr:last-child td { border-bottom: 0; }
+    .ca-tabla tbody tr:hover { background: rgba(96,230,26,0.03); }
+    .ca-tabla td small {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.73rem;
+      color: var(--text-2);
+    }
+    .ca-tabla :is(th, td):nth-child(n+3) {
+      text-align: right;
+      padding-right: 0;
+      padding-left: 14px;
+    }
+    .ca-tabla .entra { color: var(--green-tx); font-weight: 700; }
+    .ca-tabla .sale  { color: var(--red-tx);   font-weight: 700; }
+
+    .ca-nota { font-size: 0.8rem; color: var(--text-2); line-height: 1.45; }
+
+    /* ── Estados (carga / vacío / error) ── */
+    .state-msg {
+      text-align: center;
+      padding: 3.5rem 1rem;
+      color: var(--text-2);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .state-msg .spinner {
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto 12px;
+    }
+    .ca-retry-wrap { text-align: center; margin-top: -2rem; margin-bottom: 2rem; }
+    .ca-cargando { opacity: 0.55; transition: opacity .15s; }
+
+    /* ── Responsivo ── */
+    @media (max-width: 1080px) {
+      .ca-resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ca-dos { grid-template-columns: minmax(0, 1fr); }
+      .ca-col { display: none; }
+      .ca-grupo-head { grid-template-columns: minmax(0, 1fr); }
+      .ca-fila { grid-template-columns: repeat(3, minmax(0, 1fr)) 28px; row-gap: 10px; }
+      .ca-persona { grid-column: 1 / 4; }
+      .ca-chevron { grid-column: 4; grid-row: 1; }
+      .ca-monto { text-align: left; }
+      .ca-monto .ca-etq {
+        display: block;
+        margin-bottom: 2px;
+        font-family: 'Nunito', sans-serif;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-3);
+      }
+    }
+    @media (max-width: 760px) {
+      .page { width: 94%; padding: 1.5rem 0 3rem; }
+      .ca-resumen { grid-template-columns: minmax(0, 1fr); }
+      .ca-fila { grid-template-columns: minmax(0, 1fr) 28px; padding: 0.9rem 1rem; }
+      .ca-persona { grid-column: 1; }
+      .ca-chevron { grid-column: 2; }
+      .ca-monto { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; grid-column: 1 / 3; }
+      .ca-detalle { padding: 0.95rem; }
+      .ca-tabla thead { display: none; }
+      .ca-tabla tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--border-sm); }
+      .ca-content .ca-tabla td { display: block; padding: 0; border: 0; text-align: left; }
+      .ca-tabla td:nth-child(3) { margin-top: 4px; }
+      .ca-tabla td:is(:nth-child(1), :nth-child(4)) { font-size: 0.74rem; color: var(--text-2); }
+      .ca-tabla td:nth-child(4)::before { content: 'Saldo: '; }
+      .ca-cuadre div, .ca-lista li { flex-wrap: wrap; gap: 4px 12px; }
+      .ca-lista .ca-num { text-align: left; }
     }
   </style>
 </head>
 <body>
 
-<div class="stars" id="stars"></div>
-<div class="beam"></div>
+<div class="stars" id="stars" aria-hidden="true"></div>
+<div class="beam" aria-hidden="true"></div>
 
 <%- include('partials/sidebar') %>
 <div class="main-area">
 <%- include('partials/header') %>
 
-<main class="page">
+<main class="page ca-content">
   <div class="page-header">
-    <div>
-      <h1 class="page-title">Cartera de deudores</h1>
-      <div class="page-subtitle">Asesores y gerentes · Ajustes de préstamos y cancelaciones</div>
+    <div class="page-title-wrap">
+      <h1 class="page-title"><i class="ti ti-wallet"></i> Cartera</h1>
+      <span class="page-count" id="caCount"></span>
     </div>
-    <div class="page-date" id="fecha-hoy"></div>
-  </div>
-
-  <div class="stats-row">
-    <div class="stat stat-clickable" id="stat-card-deuda" onclick="toggleUbiBreakdown()" title="Haz clic para ver el desglose por ubicaciones">
-      <div class="stat-header-flex">
-        <div class="stat-label">Total deuda activa</div>
-        <span class="stat-badge-btn"><i class="ti ti-map-pin"></i> Ver desglose</span>
-      </div>
-      <div class="stat-value danger" id="tot-deuda">$0</div>
-    </div>
-    <div class="stat"><div class="stat-label">Comisiones disponibles</div><div class="stat-value success" id="tot-com">$0</div></div>
-    <div class="stat"><div class="stat-label">Saldo a favor total</div><div class="stat-value success" id="tot-sal">$0</div></div>
-    <div class="stat"><div class="stat-label">Saldo neto</div><div class="stat-value" id="tot-net">$0</div></div>
-  </div>
-
-  <!-- PANEL DE DESGLOSE VISUAL POR UBICACIONES -->
-  <div id="ubi-breakdown-section" class="ubi-breakdown-section" style="display: none;">
-    <div class="ubi-panel-top">
-      <div class="ubi-panel-title-area">
-        <div class="ubi-icon-box"><i class="ti ti-building-community"></i></div>
-        <div>
-          <div class="ubi-panel-title">Desglose de Deuda Activa por Ubicación</div>
-          <div class="ubi-panel-sub">Unidades canceladas y préstamos que componen el saldo deudor (<span id="ubi-sub-total" style="color:var(--color-danger);font-weight:700;">$0</span>)</div>
-        </div>
-      </div>
-
-      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <div class="ubi-tabs">
-          <button type="button" class="ubi-tab-btn active" id="tab-ubi" onclick="setUbiTab('ubicacion')"><i class="ti ti-map-pin"></i> Ubicación</button>
-          <button type="button" class="ubi-tab-btn" id="tab-des" onclick="setUbiTab('desarrollo')"><i class="ti ti-layout-grid"></i> Desarrollo</button>
-          <button type="button" class="ubi-tab-btn" id="tab-tipo" onclick="setUbiTab('tipo')"><i class="ti ti-tags"></i> Tipo / Préstamos</button>
-        </div>
-        <button type="button" class="ubi-close-btn" onclick="toggleUbiBreakdown(false)" title="Cerrar desglose">
-          <i class="ti ti-x"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- Mini KPIs -->
-    <div class="ubi-kpis">
-      <div class="ubi-kpi-item">
-        <div class="ubi-kpi-lbl">Deuda Total</div>
-        <div class="ubi-kpi-val red" id="ubi-kpi-total">$0</div>
-      </div>
-      <div class="ubi-kpi-item">
-        <div class="ubi-kpi-lbl">Ubicaciones / Conceptos</div>
-        <div class="ubi-kpi-val" id="ubi-kpi-count">0</div>
-      </div>
-      <div class="ubi-kpi-item">
-        <div class="ubi-kpi-lbl">Desarrollos Involucrados</div>
-        <div class="ubi-kpi-val" id="ubi-kpi-des-count">0</div>
-      </div>
-      <div class="ubi-kpi-item">
-        <div class="ubi-kpi-lbl">Asesores con Deuda</div>
-        <div class="ubi-kpi-val" id="ubi-kpi-debtors-count">0</div>
-      </div>
-    </div>
-
-    <!-- Search in Breakdown -->
-    <div class="ubi-search-box">
-      <i class="ti ti-search"></i>
-      <input type="text" id="ubi-search-input" placeholder="Buscar por nombre de ubicación, desarrollo o asesor..." oninput="renderUbiBreakdownGrid()" />
-    </div>
-
-    <!-- Grid Container -->
-    <div class="ubi-grid" id="ubi-cards-grid">
-      <!-- Inyectado dinámicamente -->
+    <div class="ca-period-wrap" id="caPeriodoWrap" hidden>
+      <i class="ti ti-calendar"></i>
+      <select id="caPeriodo" class="filter-select" aria-label="Periodo"></select>
     </div>
   </div>
 
-  <!-- Banner de filtro activo por ubicación -->
-  <div id="ubi-filter-banner" class="filter-indicator-bar" style="display: none;">
-    <div>
-      <i class="ti ti-filter" style="margin-right: 6px; color: var(--color-danger);"></i>
-      Filtrando cartera por: <strong id="ubi-filter-name"></strong>
+  <div id="caCuerpo">
+    <dl class="ca-resumen" id="caResumen" hidden></dl>
+    <div class="filter-bar" id="caFiltros" hidden>
+      <div class="filter-search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" id="caBuscar" autocomplete="off" aria-label="Buscar persona o gerencia" placeholder="Buscar persona o gerencia…">
+      </div>
+      <label class="ca-check"><input type="checkbox" id="caTodas"> Mostrar cuentas sin movimientos</label>
     </div>
-    <button type="button" class="btn-adj danger" style="padding: 4px 10px; font-size: 11px;" onclick="clearUbiFilter()">
-      <i class="ti ti-x"></i> Quitar filtro
-    </button>
+    <div id="caGrupos"></div>
   </div>
 
-  <div class="filter-bar">
-    <div class="search-container" style="margin-bottom:0; flex:1; min-width: 220px; border:none; padding:0; background:transparent;">
-      <i class="fas fa-search" style="margin-left: 4px;"></i>
-      <input type="text" id="search-user" placeholder="Buscar asesor o gerente por nombre..." oninput="filterUsers()" autocomplete="off" />
-    </div>
-
-    <button type="button" class="btn-toggle-ubi" id="btn-toggle-ubi" onclick="toggleUbiBreakdown()">
-      <i class="ti ti-map-pin"></i> Desglose por Ubicaciones
-      <span class="ubi-count-pill" id="ubi-btn-count">0</span>
-    </button>
-
-    <select class="filter-select" id="filter-role" onchange="filterUsers()">
-      <option value="">Todos los roles</option>
-      <option value="Asesor">Asesores</option>
-      <option value="Gerente">Gerentes</option>
-    </select>
-
-    <select class="filter-select" id="filter-status" onchange="filterUsers()">
-      <option value="">Todos los estados</option>
-      <option value="with-debt">Con deuda activa</option>
-      <option value="with-positive">Con saldo positivo</option>
-      <option value="can-adjust">Con saldo disponible para abonar</option>
-      <option value="net-negative">Con saldo neto negativo</option>
-      <option value="no-movements">Sin movimientos</option>
-    </select>
-
-    <button type="button" class="filter-clear hidden" id="filter-clear" onclick="clearFilters()">
-      <i class="fas fa-times"></i> Limpiar
-    </button>
+  <div class="state-msg" id="caEstado" role="status">
+    <div class="spinner" id="caSpinner"></div>
+    <span id="caEstadoTxt">Cargando cartera…</span>
   </div>
-
-  <div id="debtors-container"></div>
+  <div class="ca-retry-wrap">
+    <button class="btn btn-green" id="caReintentar" type="button" hidden><i class="ti ti-refresh"></i> Reintentar</button>
+  </div>
 </main>
-
-<div id="toast"></div>
-
-</div><!-- /.main-area -->
+</div>
 
 <script>
-  // Script dinámico de Cartera de deudores
-  const fmt = n => '$' + Math.abs(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-  let debtors = [];
-
-  async function loadCartera(silent = false) {
-    if (!silent) {
-      document.getElementById('debtors-container').innerHTML = '<div class="state-msg"><div class="spinner"></div>Cargando cartera...</div>';
+(function () {
+  // ── Fondo de estrellas coherente con Comisiones ───────────────────
+  (function () {
+    const starsEl = document.getElementById('stars');
+    if (!starsEl) return;
+    const colors = ['#ffffff', '#7af028', '#c8e88a', '#60e61a'];
+    for (let i = 0; i < 95; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2.5 + 0.8;
+      s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random() * 100}%;left:${Math.random() * 100}%;background:${colors[i % colors.length]};--dur:${1.5 + Math.random() * 3}s;animation-delay:${Math.random() * 3}s;opacity:${Math.random() * 0.5 + 0.15};`;
+      starsEl.appendChild(s);
     }
-    const currentScroll = window.scrollY;
-    try {
-      const r = await fetch('/api/wallet/cartera');
-      const j = await r.json();
-      if(j.success) {
-        debtors = j.data;
-        renderAll();
-        recalcTotals();
-        updateUbiBadge();
-        if (ubiBreakdownOpen) {
-          renderUbiBreakdownGrid();
-        }
-        if (silent) {
-          window.scrollTo(0, currentScroll);
-        }
-      } else {
-        showToast('Error: ' + j.message);
-      }
-    } catch(e) {
-      showToast('Error al conectar con el servidor');
-    }
-  }
+  })();
 
-  /* ── TOTALES ── */
-  function recalcTotals(sourceList = debtors) {
-    let td = 0, tc = 0, ts = 0;
-    sourceList.forEach(d => { td += d.deuda; tc += d.comision; ts += d.saldo; });
-    document.getElementById('tot-deuda').textContent = fmt(td);
-    document.getElementById('tot-com').textContent = fmt(tc);
-    document.getElementById('tot-sal').textContent = fmt(ts);
-    const net = (tc + ts) - td;
-    const nel = document.getElementById('tot-net');
-    nel.textContent = (net >= 0 ? '+' : '-') + fmt(Math.abs(net));
-    nel.className = 'stat-value ' + (net >= 0 ? 'success' : 'danger');
-  }
+  const { escapeHtml: esc } = window.notifUtils;
+  const $ = id => document.getElementById(id);
+  let datos = null;
+  let consulta = 0;
+  const abiertas = new Set(); // "grupo:cuenta"; una persona puede estar en varias gerencias
 
-  /* ── TOAST ── */
-  let toastTimer;
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
-  }
+  // ── Formato ───────────────────────────────────────────────────────
+  const pesos = v => (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const conSigno = v => (v > 0 ? '+' : '') + pesos(v);
+  const fecha = v => new Date(v).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+  const dia = v => (v ? new Date(v).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
+  const normal = v => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const une = (...partes) => partes.filter(Boolean).map(esc).join(' · ');
+  const iniciales = nombre => (String(nombre || '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('') || '?').toUpperCase();
 
-  /* ── HISTORIAL ── */
-  function renderLog(d) {
-    if (!d.log || !d.log.length) return '<div class="disabled-msg">Sin movimientos registrados.</div>';
-    return '<div class="log-list">' + d.log.map(l => `
-      <div class="log-item">
-        <span class="log-type ${l.tipo === 'deu' ? 'red' : l.tipo === 'pen' ? 'red' : l.tipo === 'com' ? 'green' : 'amber'}">
-          ${l.tipo === 'deu' ? '− Débito' : l.tipo === 'pen' ? '+ Deuda' : l.tipo === 'com' ? '+ Comisión' : '+ Crédito'}
-        </span>
-        <span class="log-desc">${l.t}</span>
-        <span class="log-monto">${fmt(l.monto)}</span>
-        <span class="log-fecha">${l.fecha}</span>
-      </div>`).join('') + '</div>';
-  }
+  const COLUMNAS = {
+    abierto: [['saldo', 'Disponible'], ['en_proceso', 'En proceso'], ['estimado', 'Estimado a cobrar']],
+    cerrado: [['comisiones', 'Comisiones'], ['descuentos', 'Descuentos'], ['pagado', 'Pagado']],
+  };
+  const columnas = () => COLUMNAS[datos.periodo.abierto ? 'abierto' : 'cerrado'];
 
-  /* ── APLICAR AJUSTE ── */
-  window.applyAdj = async function(id, type, inputId) {
-    if (typeof event !== 'undefined' && event && event.preventDefault) event.preventDefault();
-    const d = debtors.find(x => x.id === id);
-    const inp = document.getElementById(inputId);
-    const val = parseFloat(inp.value);
-    if (isNaN(val) || val <= 0) { showToast('Ingresa un monto válido mayor a 0'); return; }
-    
-    const avail = d.comision + d.saldo;
-    if (avail <= 0) { showToast('Sin comisión activa ni saldo a favor para aplicar'); return; }
-    if (val > avail) { showToast('El monto a abonar excede el saldo positivo disponible (' + fmt(avail) + ')'); return; }
-
-    if (type === 'prestamo') {
-      const loanDebts = (d.active_debts || []).filter(ad => ad.type === 'loan' && !ad.is_cancellation);
-      const loanDeuda = loanDebts.reduce((s, x) => s + (x.balance || 0), 0);
-
-      if (loanDebts.length === 0 || loanDeuda <= 0) {
-        showToast('Solo se pueden abonar préstamos desde Cartera. Las cancelaciones se gestionan en Comisiones (Parcialidades).');
-        return;
-      }
-
-      if (val > loanDeuda) {
-        showToast('El monto no puede ser mayor a la deuda de préstamos activa (' + fmt(loanDeuda) + ')');
-        return;
-      }
-
-      const targetDebt = loanDebts[0];
-      if (val > targetDebt.balance) {
-        showToast('El monto no puede ser mayor al saldo del préstamo seleccionado (' + fmt(targetDebt.balance) + ')');
-        return;
-      }
-      
-      const btn = typeof event !== 'undefined' && event ? event.currentTarget : null;
-      let originalText = '';
-      if (btn) {
-        originalText = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Aplicando...';
-        btn.disabled = true;
-      }
-
-      // Pagar únicamente al primer préstamo activo (no a penalizaciones por cancelación)
-      const debtId = targetDebt.id;
-
-      try {
-        const r = await fetch(`/api/wallet/debts/${debtId}/payment`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ amount: val, description: 'Descuento aplicado desde Cartera (Restar Préstamo)' })
-        });
-        const j = await r.json();
-        if(j.success) {
-          showToast(`✓ Descontado ${fmt(val)} del préstamo de ${d.name}`);
-          inp.value = '';
-          await loadCartera(true);
-        } else {
-          showToast(j.message || 'Error al aplicar pago');
-        }
-      } catch(e) {
-        showToast('Error de conexión');
-      } finally {
-        if (btn) {
-          btn.innerHTML = originalText;
-          btn.disabled = false;
-        }
-      }
-    }
-  }
-
-  /* ── AUMENTAR DEUDA (PRÉSTAMO/CANCELACIÓN) ── */
-  window.addDebt = async function(id, type, inputId) {
-    if (typeof event !== 'undefined' && event && event.preventDefault) event.preventDefault();
-    const d = debtors.find(x => x.id === id);
-    const inp = document.getElementById(inputId);
-    const val = parseFloat(inp.value);
-    if (isNaN(val) || val <= 0) { showToast('Ingresa un monto válido mayor a 0'); return; }
-
-    const btn = typeof event !== 'undefined' && event ? event.currentTarget : null;
-    let originalText = '';
-    if (btn) {
-      originalText = btn.innerHTML;
-      btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Registrando...';
-      btn.disabled = true;
-    }
-
-    try {
-      const r = await fetch('/api/wallet/debts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id: id,
-          type: type, // 'loan' o 'penalty'
-          description: type === 'loan' ? 'Préstamo manual' : 'Cargo por cancelación / penalización',
-          total_amount: val
-        })
-      });
-      const j = await r.json();
-      if(j.success) {
-        showToast(`✓ ${type === 'loan' ? 'Préstamo' : 'Cancelación'} registrado a ${d.name}`);
-        inp.value = '';
-        await loadCartera(true);
-      } else {
-        showToast(j.message || 'Error al registrar deuda');
-      }
-    } catch(e) {
-      showToast('Error de conexión');
-    } finally {
-      if (btn) {
-        btn.innerHTML = originalText;
-        btn.disabled = false;
-      }
-    }
-  }
-
-  /* ── FILTRAR ── */
-  let filterText = '';
-  let filterRole = '';
-  let filterStatus = '';
-
-  window.filterUsers = function() {
-    filterText = (document.getElementById('search-user')?.value || '').toLowerCase().trim();
-    filterRole = document.getElementById('filter-role')?.value || '';
-    filterStatus = document.getElementById('filter-status')?.value || '';
-
-    updateClearBtn();
-    renderAll();
-  }
-
-  function updateClearBtn() {
-    const active = filterText || filterRole || filterStatus;
-    const btn = document.getElementById('filter-clear');
-    if (btn) btn.classList.toggle('hidden', !active);
-  }
-
-  window.clearFilters = function() {
-    if (document.getElementById('search-user')) document.getElementById('search-user').value = '';
-    if (document.getElementById('filter-role')) document.getElementById('filter-role').value = '';
-    if (document.getElementById('filter-status')) document.getElementById('filter-status').value = '';
-    filterText = '';
-    filterRole = '';
-    filterStatus = '';
-    updateClearBtn();
-    renderAll();
-  }
-
-  /* ── RENDER TARJETA ── */
-  function renderCard(d) {
-    const avail = d.comision + d.saldo;
-    const canAdj = avail > 0;
-    const neto = avail - d.deuda;
-    const loanDebts = (d.active_debts || []).filter(ad => ad.type === 'loan' && !ad.is_cancellation);
-    const loanDeuda = loanDebts.reduce((s, x) => s + (x.balance || 0), 0);
-
-    let adjHTML = '';
-    if (loanDebts.length > 0 && canAdj) {
-      adjHTML = `
-      <div class="adj-section">
-        <div class="adj-title">Abonar a Préstamo (usar saldo)</div>
-        <div class="adj-row">
-          <label><i class="ti ti-receipt-refund"></i> Restar de préstamo activo</label>
-          <input type="number" id="inp-pre-${d.id}" placeholder="Monto $" min="1" step="0.01" />
-          <button type="button" class="btn-adj success" onclick="applyAdj('${d.id}','prestamo','inp-pre-${d.id}')">
-            <i class="ti ti-minus"></i> Abonar
-          </button>
-        </div>
-        <div class="adj-avail">
-          Préstamos activos: <strong>${fmt(loanDeuda)}</strong>
-          &nbsp;·&nbsp; Disponible para descuento: <strong>${fmt(avail)}</strong>
-          ${d.comision > 0 ? ` &nbsp;·&nbsp; Comisión: <strong>${fmt(d.comision)}</strong>` : ''}
-          ${d.saldo > 0 ? ` &nbsp;·&nbsp; Saldo a favor: <strong>${fmt(d.saldo)}</strong>` : ''}
-        </div>
-      </div>`;
-    } else if (loanDebts.length === 0 && d.deuda > 0) {
-      adjHTML = `
-      <div class="adj-section">
-        <div class="disabled-msg">
-          <i class="ti ti-lock"></i>
-          Las penalizaciones por cancelación se gestionan desde Comisiones mediante Parcialidades. Aquí solo se abonan préstamos.
-        </div>
-      </div>`;
-    } else if (!canAdj) {
-      adjHTML = `
-      <div class="adj-section">
-        <div class="disabled-msg">
-          <i class="ti ti-lock"></i>
-          Sin comisión activa ni saldo a favor para abonar.
-        </div>
-      </div>`;
+  // ── Resumen general ───────────────────────────────────────────────
+  function pintarResumen() {
+    const cuentas = Object.values(datos.cuentas);
+    const suma = (campo, filtro = () => true) => cuentas.filter(filtro).reduce((t, c) => t + c[campo], 0);
+    let tarjetas;
+    if (datos.periodo.abierto) {
+      const contra = cuentas.filter(c => c.saldo < 0);
+      const deuda = suma('deuda_descomisiones') + suma('deuda_prestamos');
+      const disp = cuentas.length === 1 ? cuentas[0].saldo : suma('saldo', c => c.saldo > 0);
+      const extraContra = contra.length && cuentas.length > 1
+        ? `<span class="ca-kpi-alert"><i class="ti ti-alert-triangle"></i> ${plural(contra.length, 'cuenta', 'cuentas')} en contra: ${pesos(-suma('saldo', c => c.saldo < 0))}</span>`
+        : '';
+      tarjetas = [
+        { t: 'Disponible por cobrar', v: disp, cls: disp < 0 ? 'red' : 'green', icon: 'ti-wallet', icls: disp < 0 ? 'red' : 'green', n: 'Comisiones aprobadas, menos descuentos aplicados' + (extraContra ? '' : ''), extra: extraContra },
+        { t: 'Comisiones en proceso', v: suma('en_proceso'), cls: 'blue', icon: 'ti-clock-hour-4', icls: 'blue', n: 'Aún sin aprobar' },
+        { t: 'Descuentos por autorizar', v: suma('por_autorizar'), cls: 'amber', icon: 'ti-percentage', icls: 'amber', n: 'Se restarán del disponible' },
+        { t: 'Deuda pendiente', v: deuda, cls: deuda > 0 ? 'red' : 'green', icon: 'ti-receipt-refund', icls: deuda > 0 ? 'red' : 'green', n: 'Descomisiones y préstamos por cubrir' },
+      ];
     } else {
-      adjHTML = `
-      <div class="adj-section">
-        <div class="disabled-msg">
-          <i class="ti ti-info-circle"></i>
-          Sin préstamos activos para abonar desde Cartera.
-        </div>
-      </div>`;
+      const sal = suma('saldo');
+      tarjetas = [
+        { t: 'Pagado en el corte', v: suma('pagado'), cls: 'green', icon: 'ti-circle-check', icls: 'green', n: '' },
+        { t: 'Comisiones aprobadas', v: suma('comisiones'), cls: 'blue', icon: 'ti-cash', icls: 'blue', n: '' },
+        { t: 'Descuentos aplicados', v: suma('descuentos'), cls: 'amber', icon: 'ti-receipt-refund', icls: 'amber', n: 'Descomisiones y préstamos' },
+        { t: 'Saldo al cierre', v: sal, cls: sal < 0 ? 'red' : (sal > 0 ? 'green' : ''), icon: 'ti-scale', icls: sal < 0 ? 'red' : 'green', n: '' },
+      ];
     }
+    $('caResumen').innerHTML = tarjetas.map((k, i) => `
+      <div class="ca-kpi" style="animation-delay:${i * 40}ms">
+        <div class="ca-kpi-top">
+          <dt>${k.t}</dt>
+          <span class="ca-kpi-icon ${k.icls}"><i class="ti ${k.icon}"></i></span>
+        </div>
+        <dd class="ca-num ${k.cls}">${pesos(k.v)}</dd>
+        ${k.n || k.extra ? `<small>${k.n}${k.extra || ''}</small>` : ''}
+      </div>`).join('');
+    $('caResumen').hidden = false;
 
-    const addDebtHTML = `
-      <div class="adj-section" style="border-top: none; padding-top: 6px;">
-        <div class="adj-title">Registrar Nueva Deuda</div>
-        <div class="adj-row">
-          <label><i class="ti ti-cash-banknote"></i> Dar préstamo</label>
-          <input type="number" id="inp-new-pre-${d.id}" placeholder="Monto $" min="1" step="0.01" />
-          <button type="button" class="btn-adj danger" onclick="addDebt('${d.id}','loan','inp-new-pre-${d.id}')">
-            <i class="ti ti-plus"></i> Registrar
-          </button>
-        </div>
-        <div class="adj-row">
-          <label><i class="ti ti-file-alert"></i> Penalización / Cancelación</label>
-          <input type="number" id="inp-new-can-${d.id}" placeholder="Monto $" min="1" step="0.01" />
-          <button type="button" class="btn-adj danger" onclick="addDebt('${d.id}','penalty','inp-new-can-${d.id}')">
-            <i class="ti ti-plus"></i> Registrar
-          </button>
-        </div>
-      </div>
-    `;
-
-    const avatarHtml = d.picture 
-      ? `<img src="${d.picture}" class="avatar" style="object-fit: cover;" alt="Avatar" />`
-      : `<div class="avatar ${d.avc}">${d.av}</div>`;
-
-    return `
-    <div class="debtor-card" id="card-${d.id}">
-      <div class="debtor-main" onclick="toggleCard('${d.id}')">
-        ${avatarHtml}
-        <div class="debtor-info">
-          <div class="debtor-name">${d.name}</div>
-          <div class="debtor-role">${d.role}</div>
-          <div class="badges">
-            ${d.deuda > 0 ? `<span class="badge badge-deu"><i class="ti ti-alert-circle"></i> Deuda: ${fmt(d.deuda)}</span>` : ''}
-            ${d.comision > 0 ? `<span class="badge badge-com"><i class="ti ti-cash"></i> Comisión: ${fmt(d.comision)}</span>` : ''}
-            ${d.saldo > 0 ? `<span class="badge badge-sal"><i class="ti ti-wallet"></i> Saldo a favor: ${fmt(d.saldo)}</span>` : ''}
-            ${d.deuda === 0 && d.comision === 0 && d.saldo === 0 ? `<span class="badge badge-none">Sin movimientos</span>` : ''}
-          </div>
-        </div>
-        <div class="debtor-amounts">
-          <div class="amount-label">Neto</div>
-          <div class="amount-val ${neto >= 0 ? 'green' : 'red'}">${neto >= 0 ? '+' : '-'}${fmt(Math.abs(neto))}</div>
-        </div>
-        <i class="ti ti-chevron-down chevron"></i>
-      </div>
-      <div class="debtor-panel" id="panel-${d.id}">
-        <div class="panel-grid">
-          <div class="panel-box"><div class="panel-box-label">Deuda pendiente</div><div class="panel-box-val red">${fmt(d.deuda)}</div></div>
-          <div class="panel-box"><div class="panel-box-label">Comisión activa</div><div class="panel-box-val green">${fmt(d.comision)}</div></div>
-          <div class="panel-box"><div class="panel-box-label">Saldo a favor</div><div class="panel-box-val green">${fmt(d.saldo)}</div></div>
-          <div class="panel-box"><div class="panel-box-label">Disponible para ajuste</div><div class="panel-box-val ${canAdj ? 'green' : ''}">${fmt(avail)}</div></div>
-        </div>
-        ${renderDebtorUbis(d)}
-        ${adjHTML}
-        ${addDebtHTML}
-        ${renderLog(d)}
-      </div>
-    </div>`;
+    const totalCuentas = cuentas.length;
+    $('caCount').textContent = `${plural(totalCuentas, 'cuenta', 'cuentas')} · ${datos.periodo.nombre || (datos.periodo.abierto ? 'Periodo actual' : 'Corte cerrado')}`;
   }
 
-  /* ── DESGLOSE DE DEUDAS DEL ASESOR ── */
-  function renderDebtorUbis(d) {
-    if (d.deuda <= 0) return '';
-    const ubis = extractDebtsFromDebtor(d);
-    if (!ubis || !ubis.length) return '';
+  // ── Grupos y cuentas ──────────────────────────────────────────────
+  function notaDe(c, grupo) {
+    const badges = [];
+    if (c.saldo < 0) {
+      badges.push(`<span class="badge b-co"><i class="ti ti-alert-triangle"></i> Saldo en contra</span>`);
+    }
+    const deuda = (c.deuda_descomisiones || 0) + (c.deuda_prestamos || 0);
+    if (deuda > 0) {
+      badges.push(`<span class="badge b-am"><i class="ti ti-alert-circle"></i> Deuda: ${pesos(deuda)}</span>`);
+    }
+    const otras = datos.grupos.filter(g => g.gerente && g.id !== grupo.id && g.cuentas.includes(c.id)).map(g => g.gerente);
+    if (grupo.gerente && otras.length) {
+      badges.push(`<span class="badge b-ca"><i class="ti ti-users-group"></i> También en: ${esc(otras.join(', '))}</span>`);
+    }
+    return badges.length ? `<span class="ca-notas">${badges.join('')}</span>` : '';
+  }
 
+  function colorMonto(campo, valor) {
+    if (!valor) return 'cero';
+    if (campo === 'saldo' || campo === 'estimado' || campo === 'pagado') return valor < 0 ? 'neg' : 'pos';
+    if (campo === 'en_proceso' || campo === 'comisiones') return 'proc';
+    if (campo === 'descuentos') return 'desc';
+    return '';
+  }
+
+  function avatarClase(c) {
+    if (c.saldo < 0) return 'neg';
+    const deuda = (c.deuda_descomisiones || 0) + (c.deuda_prestamos || 0);
+    if (deuda > 0) return 'debt';
+    if (c.saldo > 0) return 'ok';
+    return 'normal';
+  }
+
+  function filaCuenta(c, grupo) {
+    const clave = `${grupo.id}:${c.id}`;
+    const montos = columnas().map(([campo, etq], i, todas) =>
+      `<span class="ca-monto ca-num${i === todas.length - 1 ? ' fuerte' : ''} ${colorMonto(campo, c[campo])}"><span class="ca-etq">${etq}</span>${pesos(c[campo])}</span>`).join('');
     return `
-      <div class="adj-section" style="border-top: none; padding-top: 4px; margin-bottom: 10px;">
-        <div class="adj-title" style="color: var(--color-danger); display: flex; align-items: center; justify-content: space-between;">
-          <span style="display: flex; align-items: center; gap: 5px;"><i class="ti ti-map-pin"></i> Desglose de deuda activa (${fmt(d.deuda)})</span>
-          <span style="font-size: 10px; color: var(--color-text-faint);">${ubis.length} concepto(s)</span>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px;">
-          ${ubis.map(u => `
-            <div style="display: flex; justify-content: space-between; align-items: center; background: var(--color-surface-2); border: 1px solid var(--color-border); padding: 8px 12px; border-radius: var(--radius-sm); gap: 10px;">
-              <div style="min-width: 0;">
-                <div style="font-weight: 700; color: #fff; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${u.location}</div>
-                <div style="font-size: 11px; color: var(--color-text-muted);">${u.development} · <span style="color: var(--color-danger);">${u.type}</span></div>
-              </div>
-              <div style="text-align: right; flex-shrink: 0;">
-                <div style="font-weight: 700; color: var(--color-danger); font-family: 'Space Mono', monospace; font-size: 14px;">${fmt(u.balance)}</div>
+      <div class="ca-cuenta" data-clave="${clave}" data-id="${c.id}">
+        <button class="ca-fila" type="button" aria-expanded="false" aria-controls="det-${clave}">
+          <span class="ca-persona">
+            <span class="ca-avatar ${avatarClase(c)}">${esc(iniciales(c.nombre))}</span>
+            <span class="ca-persona-info">
+              <span class="ca-nombre">${esc(c.nombre)}</span>
+              ${notaDe(c, grupo)}
+            </span>
+          </span>
+          ${montos}
+          <span class="ca-chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
+        </button>
+        <div class="ca-detalle" id="det-${clave}" hidden></div>
+      </div>`;
+  }
+
+  function pintarGrupos() {
+    const terminos = normal($('caBuscar').value).split(/\s+/).filter(Boolean);
+    const coincide = texto => terminos.every(t => normal(texto).includes(t));
+    const todas = $('caTodas').checked;
+
+    const html = datos.grupos.map((g, gi) => {
+      const todosDelGrupo = g.cuentas.map(id => datos.cuentas[id]);
+      const porGrupo = !terminos.length || coincide(g.nombre);
+      const visibles = todosDelGrupo.filter(c => (porGrupo || coincide(c.nombre))
+        && (todas || c.con_movimientos || g.id === 'propia' || (terminos.length && coincide(c.nombre))));
+      if (!visibles.length && terminos.length && !porGrupo) return '';
+      const ocultas = porGrupo ? todosDelGrupo.length - visibles.length : 0;
+      const icono = g.id === 'propia' ? 'ti-user-circle' : 'ti-users';
+      return `
+        <section class="ca-grupo" style="animation-delay:${gi * 35}ms">
+          <div class="ca-grupo-head">
+            <div class="ca-grp-title-wrap">
+              <span class="ca-grp-icon"><i class="ti ${icono}"></i></span>
+              <div>
+                <h2>${esc(g.nombre)}</h2>
+                ${g.id === 'propia' ? '' : `<p>${plural(visibles.length, 'cuenta', 'cuentas')}${ocultas ? ` · ${ocultas} sin movimientos` : ''}</p>`}
               </div>
             </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-  }
-
-  /* ── EXPANDIR / COLAPSAR ── */
-  const expanded = new Set();
-  window.toggleCard = function(id) {
-    const card = document.getElementById('card-' + id);
-    const panel = document.getElementById('panel-' + id);
-    if (expanded.has(id)) {
-      expanded.delete(id);
-      card.classList.remove('expanded');
-      panel.classList.remove('open');
-    } else {
-      expanded.add(id);
-      card.classList.add('expanded');
-      panel.classList.add('open');
-    }
-  }
-
-  /* ── EXTRACTOR ROBUSTO DE DEUDAS ── */
-  function extractDebtsFromDebtor(d) {
-    const list = [];
-    if (d.active_debts && d.active_debts.length > 0) {
-      d.active_debts.forEach((ad, idx) => {
-        let ubi = ad.location;
-        let des = ad.development || 'General';
-        let tipo = ad.type === 'loan' ? 'Préstamo' : 'Penalización por cancelación';
-        let desc = ad.description || '';
-
-        if (!ubi || ubi === 'Sin ubicación') {
-          if (desc) {
-            const match = desc.match(/cancelaci[oó]n\s*[-–:]\s*(.+)/i);
-            if (match && match[1]) ubi = match[1].trim();
-          }
-        }
-
-        if (!ubi || ubi === 'Sin ubicación') {
-          const penLogs = (d.log || []).filter(l => l.tipo === 'pen');
-          if (penLogs[idx]) {
-            const match = (penLogs[idx].t || '').match(/cancelaci[oó]n\s*[-–:]\s*(.+)/i);
-            if (match && match[1]) ubi = match[1].trim();
-            else ubi = penLogs[idx].t;
-          }
-        }
-
-        list.push({
-          id: ad.id,
-          balance: ad.balance || 0,
-          location: ubi || (ad.type === 'loan' ? 'Préstamo personal' : 'Ubicación sin especificar'),
-          development: des,
-          type: tipo,
-          description: desc,
-          debtorName: d.name,
-          debtorRole: d.role
-        });
-      });
-    } else if (d.deuda > 0) {
-      const penLogs = (d.log || []).filter(l => l.tipo === 'pen');
-      if (penLogs.length > 0) {
-        penLogs.forEach(l => {
-          const match = (l.t || '').match(/cancelaci[oó]n\s*[-–:]\s*(.+)/i);
-          list.push({
-            balance: l.monto || d.deuda,
-            location: match ? match[1].trim() : l.t,
-            development: 'General',
-            type: /prestamo/i.test(l.t || '') ? 'Préstamo' : 'Penalización por cancelación',
-            description: l.t,
-            debtorName: d.name,
-            debtorRole: d.role
-          });
-        });
-      } else {
-        list.push({
-          balance: d.deuda,
-          location: 'Préstamo personal',
-          development: 'General',
-          type: 'Préstamo',
-          description: 'Deuda activa',
-          debtorName: d.name,
-          debtorRole: d.role
-        });
-      }
-    }
-    return list;
-  }
-
-  function getAllActiveDebts() {
-    const all = [];
-    debtors.forEach(d => {
-      const uDebts = extractDebtsFromDebtor(d);
-      all.push(...uDebts);
-    });
-    return all;
-  }
-
-  /* ── CONTROLADOR DE DESGLOSE VISUAL POR UBICACIONES ── */
-  let ubiBreakdownOpen = false;
-  let currentUbiTab = 'ubicacion'; // 'ubicacion' | 'desarrollo' | 'tipo'
-  let filterUbi = '';
-
-  window.toggleUbiBreakdown = function(force) {
-    if (typeof force === 'boolean') {
-      ubiBreakdownOpen = force;
-    } else {
-      ubiBreakdownOpen = !ubiBreakdownOpen;
-    }
-
-    const sec = document.getElementById('ubi-breakdown-section');
-    const btn = document.getElementById('btn-toggle-ubi');
-    const statCard = document.getElementById('stat-card-deuda');
-
-    if (ubiBreakdownOpen) {
-      sec.style.display = 'block';
-      if (btn) btn.classList.add('active');
-      if (statCard) statCard.classList.add('active');
-      renderUbiBreakdownGrid();
-      sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } else {
-      sec.style.display = 'none';
-      if (btn) btn.classList.remove('active');
-      if (statCard) statCard.classList.remove('active');
-    }
-  };
-
-  window.setUbiTab = function(tab) {
-    currentUbiTab = tab;
-    ['tab-ubi', 'tab-des', 'tab-tipo'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('active');
-    });
-    const activeEl = document.getElementById(tab === 'ubicacion' ? 'tab-ubi' : (tab === 'desarrollo' ? 'tab-des' : 'tab-tipo'));
-    if (activeEl) activeEl.classList.add('active');
-    renderUbiBreakdownGrid();
-  };
-
-  function updateUbiBadge() {
-    const all = getAllActiveDebts();
-    const count = new Set(all.map(x => x.location)).size;
-    const badge = document.getElementById('ubi-btn-count');
-    if (badge) badge.textContent = count;
-  }
-
-  function renderUbiBreakdownGrid() {
-    const allDebts = getAllActiveDebts();
-    const q = (document.getElementById('ubi-search-input')?.value || '').toLowerCase().trim();
-
-    // Calcular Gran Total
-    let granTotal = 0;
-    allDebts.forEach(x => granTotal += x.balance);
-
-    document.getElementById('ubi-kpi-total').textContent = fmt(granTotal);
-    document.getElementById('ubi-sub-total').textContent = fmt(granTotal);
-
-    const uniqueUbis = new Set(allDebts.map(x => x.location));
-    const uniqueDes = new Set(allDebts.map(x => x.development).filter(x => x && x !== 'General'));
-    const uniqueDebtors = new Set(allDebts.map(x => x.debtorName));
-
-    document.getElementById('ubi-kpi-count').textContent = uniqueUbis.size;
-    document.getElementById('ubi-kpi-des-count').textContent = uniqueDes.size || (uniqueUbis.size > 0 ? 1 : 0);
-    document.getElementById('ubi-kpi-debtors-count').textContent = uniqueDebtors.size;
-
-    // Agrupaciones
-    const groups = {};
-
-    allDebts.forEach(d => {
-      let key = '';
-      let title = '';
-      let subtitle = '';
-      let badgeType = '';
-
-      if (currentUbiTab === 'ubicacion') {
-        key = d.location;
-        title = d.location;
-        subtitle = d.development !== 'General' ? d.development : (d.type || 'Deuda activa');
-        badgeType = d.type.includes('Cancelación') ? 'Cancelación' : 'Préstamo';
-      } else if (currentUbiTab === 'desarrollo') {
-        key = d.development || 'General';
-        title = d.development || 'General';
-        subtitle = 'Desarrollo / Proyecto';
-        badgeType = 'Desarrollo';
-      } else {
-        key = d.type.includes('Cancelación') ? 'Penalización por Cancelación' : 'Préstamo Personal';
-        title = key;
-        subtitle = key.includes('Cancelación') ? 'Deducciones por operaciones canceladas' : 'Créditos y adelantos otorgados';
-        badgeType = key.includes('Cancelación') ? 'Cancelaciones' : 'Préstamos';
-      }
-
-      if (!groups[key]) {
-        groups[key] = {
-          title,
-          subtitle,
-          badgeType,
-          total: 0,
-          debtorsMap: {},
-          locationsSet: new Set()
-        };
-      }
-
-      groups[key].total += d.balance;
-      groups[key].locationsSet.add(d.location);
-
-      if (!groups[key].debtorsMap[d.debtorName]) {
-        groups[key].debtorsMap[d.debtorName] = { amount: 0, role: d.debtorRole };
-      }
-      groups[key].debtorsMap[d.debtorName].amount += d.balance;
-    });
-
-    let entries = Object.values(groups);
-
-    // Filtro por búsqueda
-    if (q) {
-      entries = entries.filter(g => {
-        const matchTitle = g.title.toLowerCase().includes(q);
-        const matchSub = g.subtitle.toLowerCase().includes(q);
-        const matchDebtor = Object.keys(g.debtorsMap).some(n => n.toLowerCase().includes(q));
-        const matchLoc = Array.from(g.locationsSet).some(l => l.toLowerCase().includes(q));
-        return matchTitle || matchSub || matchDebtor || matchLoc;
-      });
-    }
-
-    // Ordenar descendente por total
-    entries.sort((a, b) => b.total - a.total);
-
-    const grid = document.getElementById('ubi-cards-grid');
-    if (entries.length === 0) {
-      grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--color-text-faint); padding: 2.5rem;"><i class="ti ti-search" style="font-size: 24px; display: block; margin-bottom: 8px;"></i>No se encontraron conceptos de deuda que coincidan con la búsqueda.</div>';
-      return;
-    }
-
-    grid.innerHTML = entries.map(g => {
-      const pct = granTotal > 0 ? ((g.total / granTotal) * 100) : 0;
-      const debtorsList = Object.entries(g.debtorsMap).map(([name, info]) => `
-        <span class="ubi-debtor-tag">
-          <strong>${name}</strong> (${fmt(info.amount)})
-        </span>
-      `).join('');
-
-      return `
-        <div class="ubi-card">
-          <div class="ubi-card-head">
-            <span class="ubi-dev-badge">${g.badgeType}</span>
-            <span class="ubi-pct-badge">${pct.toFixed(1)}% del total</span>
+            ${columnas().map(([, etq]) => `<span class="ca-col">${etq}</span>`).join('')}
+            <span></span>
           </div>
-
-          <div class="ubi-name" title="${g.title}">${g.title}</div>
-          <div style="font-size: 11px; color: var(--color-text-muted); margin-top: -4px;">${g.subtitle}</div>
-
-          <div class="ubi-amt-row">
-            <div class="ubi-amt">${fmt(g.total)}</div>
-            <div class="ubi-type-pill">${Object.keys(g.debtorsMap).length} involucrado(s)</div>
-          </div>
-
-          <div class="ubi-bar-bg">
-            <div class="ubi-bar-fill" style="width: ${Math.min(100, Math.max(2, pct))}%;"></div>
-          </div>
-
-          <div class="ubi-debtors-list">
-            ${debtorsList}
-          </div>
-
-          <div class="ubi-filter-action">
-            <button type="button" class="btn-ubi-filter" onclick="filterByUbicacion('${g.title.replace(/'/g, "\\'")}')">
-              <i class="ti ti-filter"></i> Filtrar asesores de este concepto
-            </button>
-          </div>
-        </div>
-      `;
+          ${visibles.map(c => filaCuenta(c, g)).join('') || '<p class="ca-vacio">Sin movimientos en este periodo.</p>'}
+        </section>`;
     }).join('');
-  }
 
-  window.filterByUbicacion = function(ubiName) {
-    filterUbi = ubiName;
-    const banner = document.getElementById('ubi-filter-banner');
-    const nameEl = document.getElementById('ubi-filter-name');
-    if (banner && nameEl) {
-      nameEl.textContent = ubiName;
-      banner.style.display = 'flex';
-    }
-    renderAll();
-    const c = document.getElementById('debtors-container');
-    if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  window.clearUbiFilter = function() {
-    filterUbi = '';
-    const banner = document.getElementById('ubi-filter-banner');
-    if (banner) banner.style.display = 'none';
-    renderAll();
-  };
-
-  /* ── RENDER COMPLETO ── */
-  function renderAll() {
-    const list = debtors.filter(d => {
-      // 1. Búsqueda por texto (nombre / rol)
-      if (filterText) {
-        const hay = (d.name + ' ' + d.role).toLowerCase();
-        if (!hay.includes(filterText)) return false;
-      }
-
-      // 2. Filtro por Rol
-      if (filterRole) {
-        if (!d.role.toLowerCase().includes(filterRole.toLowerCase())) return false;
-      }
-
-      // 3. Filtro por Ubicación activa seleccionada
-      if (filterUbi) {
-        const debUbis = extractDebtsFromDebtor(d);
-        const matches = debUbis.some(u => 
-          u.location.toLowerCase().includes(filterUbi.toLowerCase()) || 
-          u.development.toLowerCase().includes(filterUbi.toLowerCase()) ||
-          u.type.toLowerCase().includes(filterUbi.toLowerCase())
-        );
-        if (!matches) return false;
-      }
-
-      // 4. Filtro por Estado de cuenta
-      const avail = d.comision + d.saldo;
-      const net = avail - d.deuda;
-
-      if (filterStatus === 'with-debt' && d.deuda <= 0) return false;
-      if (filterStatus === 'with-positive' && avail <= 0) return false;
-      if (filterStatus === 'can-adjust' && (avail <= 0 || d.deuda <= 0)) return false;
-      if (filterStatus === 'net-negative' && net >= 0) return false;
-      if (filterStatus === 'no-movements' && (d.deuda !== 0 || d.comision !== 0 || d.saldo !== 0)) return false;
-
-      return true;
-    });
-
-    recalcTotals(list);
-
-    if (list.length === 0) {
-      document.getElementById('debtors-container').innerHTML = '<div class="state-msg"><i class="ti ti-users"></i>No hay asesores ni gerentes que coincidan con los filtros aplicados</div>';
-      return;
-    }
-    const prev = new Set(expanded);
-    document.getElementById('debtors-container').innerHTML = list.map(renderCard).join('');
-    prev.forEach(id => {
-      const card = document.getElementById('card-' + id);
-      const panel = document.getElementById('panel-' + id);
-      if (card && panel) { card.classList.add('expanded'); panel.classList.add('open'); }
+    $('caGrupos').innerHTML = html;
+    mostrarEstado(html ? '' : 'Ninguna persona o gerencia coincide con la búsqueda.', false);
+    document.querySelectorAll('.ca-cuenta').forEach(el => {
+      if (abiertas.has(el.dataset.clave)) abrir(el);
     });
   }
 
-  /* ── ESTRELLAS (Opcional, igual a comisiones) ── */
-  function initStars() {
-    const c = document.getElementById('stars');
-    if(!c) return;
-    for(let i=0; i<30; i++) {
-      let s = document.createElement('div');
-      s.className = 'star';
-      s.style.width = s.style.height = (Math.random()*2 + 1) + 'px';
-      s.style.left = Math.random()*100 + '%';
-      s.style.top = Math.random()*100 + '%';
-      s.style.background = 'rgba(96,230,26,'+ (Math.random()*0.5 + 0.2) +')';
-      s.style.setProperty('--dur', (Math.random()*3 + 2) + 's');
-      c.appendChild(s);
+  // ── Detalle de una cuenta ─────────────────────────────────────────
+  const detalles = new Map();
+
+  function pedirDetalle(id, periodo) {
+    const clave = `${periodo}:${id}`;
+    if (!detalles.has(clave)) {
+      const p = fetch(`/api/wallet/cartera/${id}?periodo=${encodeURIComponent(periodo)}`, { credentials: 'include' })
+        .then(r => r.json())
+        .then(j => { if (!j.success) throw new Error(j.message); return j.data; });
+      p.catch(() => detalles.delete(clave));
+      detalles.set(clave, p);
+    }
+    return detalles.get(clave);
+  }
+
+  function cuadre(d) {
+    const c = d.cuenta;
+    const linea = (t, v, clase = '', valCls = '') => `<div class="${clase}"><dt>${t}</dt><dd class="ca-num ${valCls}">${v}</dd></div>`;
+    const lineas = [];
+    if (d.periodo.id !== 'todo') lineas.push(linea('Saldo anterior', pesos(c.inicial), '', c.inicial < 0 ? 'neg' : ''));
+    lineas.push(linea('Comisiones aprobadas', conSigno(c.comisiones), '', c.comisiones > 0 ? 'pos' : ''));
+    if (c.otros) lineas.push(linea('Otros abonos', conSigno(c.otros), '', c.otros > 0 ? 'pos' : ''));
+    lineas.push(linea('Descuentos por descomisiones y préstamos', conSigno(-c.descuentos), '', c.descuentos > 0 ? 'desc' : ''));
+    lineas.push(linea('Pagos de comisiones', conSigno(-c.pagado), '', c.pagado > 0 ? 'desc' : ''));
+    lineas.push(linea(d.periodo.abierto ? 'Disponible' : 'Saldo al cierre', pesos(c.saldo), 'total', c.saldo < 0 ? 'neg' : 'pos'));
+    if (d.periodo.abierto) {
+      lineas.push(linea('Comisiones en proceso', conSigno(c.en_proceso), '', c.en_proceso > 0 ? 'proc' : ''));
+      lineas.push(linea('Descuentos por autorizar', conSigno(-c.por_autorizar), '', c.por_autorizar > 0 ? 'desc' : ''));
+      lineas.push(linea('Estimado a cobrar', pesos(c.estimado), 'total', c.estimado < 0 ? 'neg' : 'pos'));
+    }
+    const aviso = c.saldo < 0
+      ? '<div class="corr-banner"><i class="ti ti-alert-triangle"></i><span>Esta cuenta tiene saldo en contra: los pagos y descuentos registrados suman más que las comisiones aprobadas.</span></div>' : '';
+    return `<section class="ca-panel-card"><h3><i class="ti ti-calculator"></i> Resumen</h3><dl class="ca-cuadre">${lineas.join('')}</dl>${aviso}</section>`;
+  }
+
+  function lista(titulo, icono, filas, pintar) {
+    if (!filas.length) return '';
+    return `<div class="ca-subsec"><h3><i class="ti ${icono}"></i> ${titulo} <span class="badge b-ca">${filas.length}</span></h3><ul class="ca-lista">${filas.map(pintar).join('')}</ul></div>`;
+  }
+
+  const fila = (titulo, detalle, monto, valCls = '', nota = '') => `
+    <li><div class="ca-lista-info">${titulo}<small>${detalle}</small></div><div class="ca-num ${valCls}">${monto}${nota ? `<small>${nota}</small>` : ''}</div></li>`;
+
+  function pendientes(d) {
+    const html =
+      lista('Comisiones en proceso', 'ti-clock-hour-4', d.en_proceso, f => fila(une(f.ubicacion, f.concepto), une(f.estatus, f.desarrollo, dia(f.fecha)), pesos(f.monto), 'blue')) +
+      lista('Descuentos por autorizar', 'ti-percentage', d.por_autorizar, f => fila(une(f.ubicacion, f.concepto), une(f.estatus, fecha(f.fecha)), pesos(-f.monto), 'amber')) +
+      lista('Deuda pendiente', 'ti-receipt-refund', d.deudas, f => fila(une(f.tipo, f.ubicacion || f.descripcion), une(f.desarrollo, fecha(f.fecha)), pesos(f.restante), 'red', `de ${pesos(f.total)}`)) +
+      lista('Descomisiones por aprobar', 'ti-alert-circle', d.descomisiones_por_aprobar, f => fila(une(f.ubicacion, f.concepto), une(f.estatus, f.desarrollo, dia(f.fecha)), pesos(f.monto), 'amber'));
+    return `<section class="ca-panel-card">${html || '<h3><i class="ti ti-check"></i> Pendientes</h3><p class="ca-nota">Sin comisiones en proceso ni deudas pendientes.</p>'}</section>`;
+  }
+
+  function movimientos(d, principal) {
+    const historico = d.periodo.id === 'todo';
+    const filas = d.movimientos.map(m => `
+      <tr>
+        <td class="ca-nota">${fecha(m.fecha)}</td>
+        <td><strong style="color:var(--text-1);">${esc(m.titulo)}</strong><small>${une(m.ubicacion, m.concepto, m.desarrollo)}</small></td>
+        <td class="ca-num ${m.monto > 0 ? 'entra' : 'sale'}">${conSigno(m.monto)}</td>
+        <td class="ca-num" style="color:${m.saldo < 0 ? 'var(--red-tx)' : 'var(--text-1)'};">${pesos(m.saldo)}</td>
+      </tr>`).join('');
+    const boton = principal === 'todo' ? ''
+      : `<button class="btn btn-sm" type="button" data-historico="${historico ? '' : '1'}"><i class="ti ${historico ? 'ti-calendar' : 'ti-history'}"></i> ${historico ? 'Ver solo el periodo' : 'Ver todo el histórico'}</button>`;
+    return `
+      <div class="ca-panel-card">
+        <div class="ca-mov-head">
+          <h3><i class="ti ti-arrows-transfer-down"></i> ${historico ? 'Histórico de movimientos' : 'Movimientos del periodo'}</h3>
+          ${boton}
+        </div>
+        ${filas ? `<table class="ca-tabla">
+          <thead><tr><th>Fecha</th><th>Movimiento</th><th>Monto</th><th>Saldo</th></tr></thead>
+          <tbody>${filas}</tbody></table>` : '<p class="ca-nota">Sin movimientos en este periodo.</p>'}
+      </div>`;
+  }
+
+  async function abrir(el) {
+    const cont = el.querySelector('.ca-detalle');
+    const periodo = datos.periodo.id;
+    abiertas.add(el.dataset.clave);
+    el.classList.add('abierta');
+    el.querySelector('.ca-fila').setAttribute('aria-expanded', 'true');
+    cont.hidden = false;
+    if (!cont.innerHTML) cont.innerHTML = '<p class="ca-nota">Cargando movimientos…</p>';
+    try {
+      const d = await pedirDetalle(el.dataset.id, periodo);
+      cont.innerHTML = `
+        <div class="ca-dos${d.periodo.abierto ? '' : ' solo-uno'}">
+          ${cuadre(d)}
+          ${d.periodo.abierto ? pendientes(d) : ''}
+        </div>
+        <div class="ca-movs">${movimientos(d, periodo)}</div>`;
+    } catch (e) {
+      cont.innerHTML = '<p class="ca-nota">No se pudo cargar el detalle.</p><button class="btn btn-sm btn-green" type="button" data-reintentar="1" style="margin-top:8px;"><i class="ti ti-refresh"></i> Reintentar</button>';
     }
   }
 
-  /* ── INIT ── */
-  document.getElementById('fecha-hoy').textContent =
-    new Date().toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  
-  loadCartera();
-  initStars();
+  function cerrar(el) {
+    abiertas.delete(el.dataset.clave);
+    el.classList.remove('abierta');
+    el.querySelector('.ca-fila').setAttribute('aria-expanded', 'false');
+    el.querySelector('.ca-detalle').hidden = true;
+  }
 
+  $('caGrupos').addEventListener('click', async e => {
+    const el = e.target.closest('.ca-cuenta');
+    if (!el) return;
+    if (e.target.closest('.ca-fila')) return el.classList.contains('abierta') ? cerrar(el) : abrir(el);
+    if (e.target.closest('[data-reintentar]')) return abrir(el);
+    const boton = e.target.closest('[data-historico]');
+    if (!boton) return;
+    const principal = datos.periodo.id;
+    boton.disabled = true;
+    try {
+      const d = await pedirDetalle(el.dataset.id, boton.dataset.historico ? 'todo' : principal);
+      el.querySelector('.ca-movs').innerHTML = movimientos(d, principal);
+      el.querySelector('[data-historico]').focus();
+    } catch (err) {
+      boton.disabled = false;
+      boton.textContent = 'No se pudo cargar. Reintentar';
+    }
+  });
+
+  // ── Carga ─────────────────────────────────────────────────────────
+  function mostrarEstado(texto, cargando = false) {
+    $('caEstadoTxt').textContent = texto;
+    $('caSpinner').hidden = !cargando;
+    $('caEstado').hidden = !texto;
+  }
+
+  async function cargar(periodo) {
+    const esta = ++consulta;
+    $('caCuerpo').classList.add('ca-cargando');
+    $('caReintentar').hidden = true;
+    if (!datos) mostrarEstado('Cargando cartera…', true);
+    try {
+      const r = await fetch('/api/wallet/cartera?periodo=' + encodeURIComponent(periodo), { credentials: 'include' });
+      const j = await r.json();
+      if (esta !== consulta) return;
+      if (!j.success) throw new Error(j.message);
+      const primera = !datos;
+      datos = j.data;
+      detalles.clear();
+      $('caPeriodo').innerHTML = datos.periodos.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('');
+      $('caPeriodo').value = datos.periodo.id;
+      $('caPeriodoWrap').hidden = false;
+      const propia = datos.grupos.find(g => g.id === 'propia');
+      $('caFiltros').hidden = datos.grupos.length === 1 && Boolean(propia);
+      if (primera && propia && propia.cuentas.length) abiertas.add(`propia:${propia.cuentas[0]}`);
+      pintarResumen();
+      pintarGrupos();
+    } catch (e) {
+      if (esta !== consulta) return;
+      $('caGrupos').innerHTML = '';
+      $('caResumen').hidden = true;
+      $('caCount').textContent = '';
+      mostrarEstado('No se pudo cargar la cartera.', false);
+      $('caReintentar').hidden = false;
+    } finally {
+      if (esta === consulta) $('caCuerpo').classList.remove('ca-cargando');
+    }
+  }
+
+  let espera;
+  $('caBuscar').addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(pintarGrupos, 150); });
+  $('caTodas').addEventListener('change', pintarGrupos);
+  $('caPeriodo').addEventListener('change', e => cargar(e.target.value));
+  $('caReintentar').addEventListener('click', () => cargar($('caPeriodo').value || 'actual'));
+  cargar('actual');
+})();
 </script>
 </body>
 </html>

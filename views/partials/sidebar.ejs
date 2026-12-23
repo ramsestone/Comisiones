@@ -34,11 +34,18 @@
     </li>
     <% } %>
 
-    <% if (typeof user !== 'undefined' && user && user.roleName !== 'Asesor') { %>
     <li>
       <a href="/cartera-deudores" class="<%= (typeof currentPage !== 'undefined' && currentPage === 'cartera-deudores') ? 'active' : '' %>">
         <i class="fas fa-wallet"></i>
-        <span>Cartera de Deudores</span>
+        <span>Cartera</span>
+      </a>
+    </li>
+
+    <% if (typeof user !== 'undefined' && user && user.roleName !== 'Asesor') { %>
+    <li>
+      <a href="/prestamos" class="<%= (typeof currentPage !== 'undefined' && currentPage === 'prestamos') ? 'active' : '' %>">
+        <i class="fas fa-hand-holding-dollar"></i>
+        <span>Préstamos</span>
       </a>
     </li>
     <% } %>

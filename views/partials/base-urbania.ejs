@@ -1,0 +1,42 @@
+<%# Fondo, colores y marca comunes de las pantallas con el kit de Grupo Urbania. Va en <head>. %>
+<link rel="icon" type="image/svg+xml" href="/img/bill-icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<link rel="stylesheet" href="/styles/layout.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f1e1e; --surface: #162828;
+    --verde: #61a60e; --borde: rgba(97,166,14,0.25); --borde-suave: rgba(97,166,14,0.14); --tinte: rgba(97,166,14,0.12);
+    --texto: #ffffff; --texto-2: #8fada0;
+    --fuente: 'Montserrat', Helvetica, Arial, sans-serif;
+  }
+  body { font-family: var(--fuente); background: var(--bg); color: var(--texto); min-height: 100vh; }
+  .main-area { background: var(--bg); }
+  .app-header { background: rgba(15,30,30,0.98); }
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star { position: absolute; border-radius: 50%; opacity: 0.1; animation: twinkle var(--dur) ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity: 0.1; } to { opacity: 0.7; } }
+  @media (prefers-reduced-motion: reduce) { .star { animation: none; } }
+  .marca { display: flex; align-items: center; gap: 12px; margin-top: 3rem; }
+  .marca .u { width: 40px; height: 40px; background: var(--verde); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 21px; }
+  .marca .nombre { font-weight: 800; font-size: 0.95rem; }
+  .marca .lema { font-weight: 500; font-size: 0.75rem; color: var(--texto-2); }
+  [hidden] { display: none !important; }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const cielo = document.createElement('div');
+    cielo.className = 'stars';
+    cielo.setAttribute('aria-hidden', 'true');
+    const colores = ['#ffffff', '#61a60e', '#e8f5d8'];
+    for (let i = 0; i < 80; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const t = Math.random() * 2 + 0.4;
+      s.style.cssText = `width:${t}px;height:${t}px;top:${Math.random() * 100}%;left:${Math.random() * 100}%;background:${colores[i % colores.length]};--dur:${1.5 + Math.random() * 3}s;animation-delay:${Math.random() * 3}s`;
+      cielo.appendChild(s);
+    }
+    document.body.prepend(cielo);
+  });
+</script>

@@ -62,9 +62,14 @@ router.get('/notificaciones', checkRole(), (req, res) => {
   res.render('notificaciones', { title: 'Notificaciones', currentPage: 'notificaciones' });
 });
 
+// Todos: cada rol ve solo las cuentas que le corresponden
+router.get('/cartera-deudores', checkRole(), (req, res) => {
+  res.render('cartera-deudores', { title: 'Cartera', currentPage: 'cartera-deudores' });
+});
+
 // Solo Gerente, Director, Administrador
-router.get('/cartera-deudores', checkRole(['Gerente', 'Director', 'Administrador']), (req, res) => {
-  res.render('cartera-deudores', { title: 'Cartera de Deudores', currentPage: 'cartera-deudores' });
+router.get('/prestamos', checkRole(['Gerente', 'Director', 'Administrador']), (req, res) => {
+  res.render('prestamos', { title: 'Préstamos', currentPage: 'prestamos' });
 });
 
 // KPIs Dashboard

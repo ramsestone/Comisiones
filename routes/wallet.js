@@ -2,6 +2,7 @@ const express = require('express');
 const { ObjectId, Decimal128 } = require('mongodb');
 const router = express.Router();
 const { authenticate, authorize } = require('../JWT/authCookies');
+const { resumenCartera, detalleCartera } = require('../services/carteraService');
 
 const DB_NAME = 'roles_usuarios';
 
@@ -20,6 +21,10 @@ const DB_NAME = 'roles_usuarios';
 // | GET    | /api/wallet/:user_id/transactions           | Historial + Saldo     |      —      |
 // +--------+---------------------------------------------+-----------------------+-------------+
 // | POST   | /api/wallet/:user_id/transactions/credit    | Crédito manual        |      —      |
+// +--------+---------------------------------------------+-----------------------+-------------+
+// | GET    | /api/wallet/cartera                         | Estados de cuenta     |      —      |
+// +--------+---------------------------------------------+-----------------------+-------------+
+// | GET    | /api/wallet/cartera/:user_id                | Detalle de una cuenta |      —      |
 // +--------+---------------------------------------------+-----------------------+-------------+
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -638,189 +643,36 @@ router.post('/:user_id/transactions/credit', authenticate, authorize(['Administr
 // =============================================================================
 
 /**
- * GET /api/wallet/cartera
- * Devuelve el resumen agregado para todos los asesores y gerentes.
+ * GET /api/wallet/cartera?periodo=actual|todo|YYYY-MM-DD
+ * Estado de cuenta de cada persona, agrupado por gerencia. Cada rol recibe solo
+ * las cuentas que puede ver (ver services/carteraService.js).
  */
-router.get('/cartera', authenticate, authorize(['Administrador', 'Director', 'Gerente']), async (req, res) => {
+router.get('/cartera', authenticate, async (req, res) => {
     try {
         const db = req.app.locals.mongoClient.db(DB_NAME);
-
-        const currentUserId = new ObjectId(req.user.id);
-        const roleName = req.user.roleName;
-
-        let matchStage = { active: true };
-        if (roleName === 'Gerente') {
-            const subAdvisors = await db.collection('usuarios')
-                .find({ manager_ids: currentUserId })
-                .project({ _id: 1 })
-                .toArray();
-            const subIds = subAdvisors.map(a => a._id);
-            matchStage = {
-                active: true,
-                $or: [
-                    { _id: currentUserId },
-                    { _id: { $in: subIds } }
-                ]
-            };
-        }
-
-        const cartera = await db.collection('usuarios').aggregate([
-            { $match: matchStage },
-            {
-                $lookup: {
-                    from: 'roles',
-                    localField: 'role',
-                    foreignField: '_id',
-                    as: 'roleInfo',
-                }
-            },
-            { $unwind: { path: '$roleInfo', preserveNullAndEmptyArrays: true } },
-            {
-                $match: {
-                    'roleInfo.name': { $regex: /Asesor|Gerent/i }
-                }
-            },
-            {
-                $lookup: {
-                    from: 'debts',
-                    let: { userId: '$_id' },
-                    pipeline: [
-                        { $match: { $expr: { $eq: ['$user_id', '$$userId'] } } },
-                        {
-                            $lookup: {
-                                from: 'comisiones-ubicaciones',
-                                localField: 'comision_id',
-                                foreignField: '_id',
-                                as: 'comisionInfo'
-                            }
-                        },
-                        { $unwind: { path: '$comisionInfo', preserveNullAndEmptyArrays: true } }
-                    ],
-                    as: 'all_debts'
-                }
-            },
-            {
-                $lookup: {
-                    from: 'walletTransactions',
-                    let: { userId: '$_id' },
-                    pipeline: [
-                        { $match: { $expr: { $eq: ['$user_id', '$$userId'] } } },
-                        { $sort: { created_at: -1 } }
-                    ],
-                    as: 'transactions'
-                }
-            }
-        ]).toArray();
-
-        const formatted = cartera.map(user => {
-            let deuda = 0;
-            let comision = 0;
-            let saldo = 0;
-
-            const active_debts = user.all_debts.filter(d => d.status === 'active');
-
-            active_debts.forEach(d => {
-                deuda += parseFloat(d.remaining_balance?.toString() || 0);
-            });
-
-            let commissionCredits = 0;
-            let otherCredits = 0;
-            let totalDebits = 0;
-
-            user.transactions.forEach(t => {
-                const amount = parseFloat(t.amount?.toString() || 0);
-                if (t.type === 'credit') {
-                    if (t.concept === 'commission') commissionCredits += amount;
-                    else otherCredits += amount;
-                } else if (t.type === 'debit') {
-                    totalDebits += amount;
-                }
-            });
-
-            const totalCredits = commissionCredits + otherCredits;
-            const netSaldo = Math.max(0, parseFloat((totalCredits - totalDebits).toFixed(2)));
-            
-            comision = Math.min(commissionCredits, netSaldo);
-            saldo = parseFloat((netSaldo - comision).toFixed(2));
-
-            let allLogs = [
-                ...user.transactions.map(t => ({
-                    id: t._id,
-                    t: t.description || t.concept,
-                    tipo: t.type === 'debit' ? 'deu' : (t.concept === 'commission' ? 'com' : 'sal'),
-                    monto: parseFloat(t.amount?.toString() || 0),
-                    fecha: t.created_at
-                })),
-                ...user.all_debts.map(d => ({
-                    id: d._id,
-                    t: d.description || (d.type === 'loan' ? 'Préstamo' : 'Penalización por cancelación'),
-                    tipo: 'pen',
-                    monto: parseFloat(d.total_amount?.toString() || 0),
-                    fecha: d.created_at
-                }))
-            ];
-
-            allLogs.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
-
-            const log = allLogs.slice(0, 10).map(l => ({
-                id: l.id,
-                t: l.t,
-                tipo: l.tipo,
-                monto: l.monto,
-                fecha: new Date(l.fecha).toISOString().slice(0, 10),
-            }));
-
-            const av = (user.name || '').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
-
-            return {
-                id: user._id,
-                name: user.name,
-                role: user.roleInfo?.name || 'Asesor',
-                av: av,
-                avc: 'av-a',
-                picture: user.picture || null,
-                deuda,
-                comision,
-                saldo,
-                active_debts: active_debts.map(d => {
-                    let ubi = d.comisionInfo?.location?.text || d.comisionInfo?.location?.name || (typeof d.comisionInfo?.location === 'string' ? d.comisionInfo.location : null);
-                    let des = d.comisionInfo?.development?.text || d.comisionInfo?.development?.name || (typeof d.comisionInfo?.development === 'string' ? d.comisionInfo.development : null);
-                    if (!ubi && d.description) {
-                        const match = d.description.match(/cancelaci[oó]n\s*[-–:]\s*(.+)/i);
-                        if (match && match[1]) ubi = match[1].trim();
-                        else if (d.type === 'penalty') ubi = d.description;
-                    }
-                    return {
-                        id: d._id,
-                        balance: parseFloat(d.remaining_balance?.toString() || 0),
-                        total_amount: parseFloat(d.total_amount?.toString() || 0),
-                        type: d.type,
-                        comision_id: d.comision_id ? d.comision_id.toString() : null,
-                        is_cancellation: Boolean(d.comision_id) || d.type === 'penalty',
-                        description: d.description || '',
-                        location: ubi || (d.type === 'loan' ? 'Préstamo personal' : 'Sin ubicación'),
-                        development: des || 'General',
-                        created_at: d.created_at
-                    };
-                }),
-                log
-            };
-        });
-
-        // Ordenar por nombre
-        formatted.sort((a, b) => a.name.localeCompare(b.name));
-
-        const colors = ['av-a', 'av-b', 'av-c', 'av-d', 'av-e'];
-        formatted.forEach((f, i) => { f.avc = colors[i % colors.length]; });
-
-        return res.status(200).json({
-            success: true,
-            data: formatted
-        });
-
+        const data = await resumenCartera(db, req.user, req.query.periodo);
+        return res.status(200).json({ success: true, data });
     } catch (error) {
         console.error('[GET /api/wallet/cartera]', error);
-        return res.status(500).json({ success: false, message: 'Error interno' });
+        return res.status(500).json({ success: false, message: 'Error al consultar la cartera', data: null });
+    }
+});
+
+/**
+ * GET /api/wallet/cartera/:user_id?periodo=
+ * Movimientos, comisiones en proceso y deudas de una cuenta.
+ */
+router.get('/cartera/:user_id', authenticate, async (req, res) => {
+    try {
+        const db = req.app.locals.mongoClient.db(DB_NAME);
+        const data = await detalleCartera(db, req.user, req.params.user_id, req.query.periodo);
+        if (!data) {
+            return res.status(404).json({ success: false, message: 'Cuenta no disponible', data: null });
+        }
+        return res.status(200).json({ success: true, data });
+    } catch (error) {
+        console.error('[GET /api/wallet/cartera/:user_id]', error);
+        return res.status(500).json({ success: false, message: 'Error al consultar la cuenta', data: null });
     }
 });
 

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Préstamos</title>
+  <%- include('partials/base-urbania') %>
+  <style>
+    .pr-content { position: relative; z-index: 1; max-width: 1020px; width: 92%; margin: 0 auto; padding: 2rem 0 3rem; }
+    .pr-content h1 { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.6rem; }
+    .pr-aviso { padding: 4rem 1.5rem; text-align: center; background: var(--surface); border: 1px solid var(--borde); border-radius: 18px; }
+    .pr-icono { width: 56px; height: 56px; margin: 0 auto 1.2rem; display: flex; align-items: center; justify-content: center; border-radius: 16px; border: 1px solid var(--borde); background: var(--tinte); color: var(--verde); font-size: 1.3rem; }
+    .pr-aviso h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.6rem; }
+    .pr-aviso p { max-width: 46ch; margin: 0 auto; font-size: 0.9rem; line-height: 1.6; color: var(--texto-2); }
+  </style>
+</head>
+<body>
+
+<%- include('partials/sidebar') %>
+<div class="main-area">
+<%- include('partials/header') %>
+
+<main class="pr-content">
+  <h1>Préstamos</h1>
+  <section class="pr-aviso">
+    <div class="pr-icono"><i class="fas fa-hand-holding-dollar"></i></div>
+    <h2>Próximamente</h2>
+    <p>Aquí podrás registrar y dar seguimiento a los préstamos. Sus abonos se verán reflejados en Cartera.</p>
+  </section>
+  <%- include('partials/marca-urbania') %>
+</main>
+</div>
+</body>
+</html>
