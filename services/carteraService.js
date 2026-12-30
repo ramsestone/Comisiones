@@ -1,4 +1,5 @@
 const { ObjectId } = require('mongodb');
+const { getSystemConfig } = require('./systemConfigService');
 
 // La cartera funciona como una cuenta: las comisiones aprobadas entran, los abonos a
 // descomisiones y préstamos se descuentan y los pagos de comisiones salen.
@@ -25,6 +26,8 @@ const diaTexto = (f) => f.toLocaleDateString('es-MX', { timeZone: ZONA, day: 'nu
  * Cada periodo cubre (desde, hasta]; el actual no tiene fin.
  */
 async function obtenerPeriodos(db) {
+  const cfg = await getSystemConfig(db);
+  const diasMismoCorte = Number(cfg.cartera?.dias_mismo_corte) || DIAS_MISMO_CORTE;
   const pagos = await db.collection('walletTransactions').aggregate([
     { $match: { type: 'debit', concept: 'payment', debt_id: null } },
     { $group: { _id: { $dateToString: { date: '$created_at', format: '%Y-%m-%d', timezone: ZONA } }, ultimo: { $max: '$created_at' }, primero: { $min: '$created_at' } } },
@@ -34,7 +37,7 @@ async function obtenerPeriodos(db) {
   const cortes = [];
   for (const p of pagos) {
     const previo = cortes[cortes.length - 1];
-    if (previo && p.primero - previo.ultimo <= DIAS_MISMO_CORTE * DIA) previo.ultimo = p.ultimo;
+    if (previo && p.primero - previo.ultimo <= diasMismoCorte * DIA) previo.ultimo = p.ultimo;
     else cortes.push({ ultimo: p.ultimo });
   }
 
@@ -59,20 +62,25 @@ const elegirPeriodo = (periodos, id) => periodos.find(p => p.id === id) || perio
 // ─── Permisos ─────────────────────────────────────────────────────────────────
 
 /**
- * Cuentas que puede ver cada rol: Dirección y Administración, todas las de asesores
- * y gerentes; Gerencia, la suya y las de su equipo; Asesor, solo la suya.
+ * Cuentas que puede ver cada rol: Dirección, Administración y Desarrollador, todas las
+ * de directores, gerentes y asesores; Gerencia, la suya y las de su equipo; Asesor, solo la suya.
  */
 async function cuentasVisibles(db, usuario) {
   const yo = new ObjectId(usuario.id);
   const filtro = { active: true };
+  const verTodas = ['Director', 'Administrador', 'Desarrollador'].includes(usuario.roleName);
   if (usuario.roleName === 'Gerente') filtro.$or = [{ _id: yo }, { manager_ids: yo }];
-  else if (!['Director', 'Administrador'].includes(usuario.roleName)) filtro._id = yo;
+  else if (!verTodas) filtro._id = yo;
+
+  const rolesVisibles = verTodas
+    ? ['Director', 'Gerente', 'Asesor']
+    : ['Asesor', 'Gerente'];
 
   return db.collection('usuarios').aggregate([
     { $match: filtro },
     { $lookup: { from: 'roles', localField: 'role', foreignField: '_id', as: 'r' } },
     { $project: { name: 1, manager_ids: 1, rol: { $first: '$r.name' } } },
-    { $match: { rol: { $in: ['Asesor', 'Gerente'] } } },
+    { $match: { rol: { $in: rolesVisibles } } },
   ]).toArray();
 }
 
@@ -123,11 +131,12 @@ async function pendientesDe(db, ids) {
     .toArray();
   const porId = new Map(comisiones.map(c => [c._id.toString(), c]));
 
-  const [participantes, parcialidades] = await Promise.all([
+  const [participantes, parcialidades, abonosPrestamo] = await Promise.all([
     db.collection('comisiones-participantes')
       .find({ user: { $in: ids }, comision_id: { $in: comisiones.map(c => c._id) } })
       .project({ comision_id: 1, user: 1, commission_amount: 1, adjusted_commission: 1 }).toArray(),
     db.collection('cancellation_installments').find({ status: { $in: ['pending_approval', 'correction'] } }).toArray(),
+    db.collection('loan_installments').find({ status: { $in: ['pending_approval', 'correction'] } }).toArray(),
   ]);
 
   const res = new Map(ids.map(id => [id.toString(), { comisiones: [], descuentos: [], descomisiones: [] }]));
@@ -162,6 +171,29 @@ async function pendientesDe(db, ids) {
         estatus: i.status === 'correction' ? 'En corrección' : 'Por autorizar',
         fecha: i.created_at,
         monto: r2(num(it.amount)),
+      });
+    }
+  }
+
+  if (abonosPrestamo.length) {
+    const loanIds = [...new Set(abonosPrestamo.map(a => a.loan_id).filter(Boolean))];
+    const prestamos = await db.collection('loans')
+      .find({ _id: { $in: loanIds } })
+      .project({ beneficiary_id: 1, description: 1 })
+      .toArray();
+    const prestamoPorId = new Map(prestamos.map(l => [l._id.toString(), l]));
+    for (const a of abonosPrestamo) {
+      const loan = prestamoPorId.get(String(a.loan_id));
+      if (!loan) continue;
+      const destino = res.get(String(loan.beneficiary_id));
+      if (!destino || !(num(a.amount) > 0)) continue;
+      destino.descuentos.push({
+        ubicacion: 'Préstamo',
+        desarrollo: loan.description || '',
+        concepto: `Abono #${a.installment_number}`,
+        estatus: a.status === 'correction' ? 'En corrección' : 'Por autorizar',
+        fecha: a.created_at,
+        monto: r2(num(a.amount)),
       });
     }
   }
@@ -237,8 +269,10 @@ async function resumenCartera(db, usuario, periodoId) {
       { id: yo, nombre: 'Mi gerencia', cuentas: equipoDe(yo) },
     ];
   } else {
+    const directores = usuarios.filter(u => u.rol === 'Director');
     const gerentes = usuarios.filter(u => u.rol === 'Gerente');
     grupos = [
+      ...(directores.length ? [{ id: 'directores', nombre: 'Directores', cuentas: idsDe(directores) }] : []),
       { id: 'gerentes', nombre: 'Gerentes', cuentas: idsDe(gerentes) },
       ...gerentes.map(g => ({ id: g._id.toString(), nombre: `Gerencia de ${g.name}`, gerente: g.name, cuentas: equipoDe(g._id.toString()) })),
     ];
@@ -289,7 +323,10 @@ async function detalleCartera(db, usuario, cuentaId, periodoId) {
     if (periodo.desde && t.created_at <= periodo.desde) continue;
     const deuda = deudaPorId.get(String(t.debt_id));
     const [tipo, titulo] = describirMovimiento(t, deuda);
-    movimientos.push({ id: t._id, fecha: t.created_at, tipo, titulo, ...lugar(t.comision_id ? t : deuda), monto: r2(monto), saldo: r2(saldo) });
+    const metaLugar = (!t.comision_id && deuda?.type === 'loan')
+      ? { ubicacion: 'Préstamo', desarrollo: (deuda.description || '').replace(/^Préstamo — /, ''), concepto: '' }
+      : lugar(t.comision_id ? t : deuda);
+    movimientos.push({ id: t._id, fecha: t.created_at, tipo, titulo, ...metaLugar, monto: r2(monto), saldo: r2(saldo) });
   }
 
   const saldos = await saldosDe(db, ids, periodo);

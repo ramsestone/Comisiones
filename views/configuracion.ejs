@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Configuración</title>
+  <%- include('partials/base-urbania') %>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <style>
+    :root {
+      --bg2: #122222;
+      --bg3: #1b3131;
+      --green: #60e61a;
+      --green-dim: rgba(96, 230, 26, 0.14);
+      --green-br: rgba(96, 230, 26, 0.34);
+      --purple: #a78bfa;
+      --purple-bg: rgba(139, 92, 246, 0.14);
+      --purple-br: rgba(139, 92, 246, 0.4);
+      --blue: #38c5f5;
+      --blue-bg: rgba(56, 197, 245, 0.12);
+      --blue-br: rgba(56, 197, 245, 0.35);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-br: rgba(245, 158, 11, 0.38);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --red-br: rgba(239, 68, 68, 0.38);
+      --muted: #8fada0;
+    }
+
+    body { font-family: 'Nunito', var(--fuente); }
+    .cf-wrap {
+      position: relative; z-index: 1;
+      max-width: 1240px; width: 94%;
+      margin: 0 auto; padding: 1.6rem 0 4rem;
+    }
+
+    .cf-top {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 1.35rem;
+    }
+    .cf-title {
+      font-size: 1.5rem; font-weight: 900; letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 0.65rem;
+    }
+    .cf-title-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--purple-bg); border: 1px solid var(--purple-br);
+      color: var(--purple); display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .cf-dev-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0.25rem 0.7rem; border-radius: 999px;
+      background: var(--purple-bg); border: 1px solid var(--purple-br);
+      color: #ddd6fe; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .cf-sub { color: var(--muted); font-size: 0.86rem; margin-top: 0.25rem; }
+
+    /* Tabs */
+    .cf-tabs {
+      display: flex; flex-wrap: wrap; gap: 0.45rem;
+      background: rgba(0,0,0,0.28); padding: 0.35rem;
+      border-radius: 14px; border: 1px solid rgba(143,173,160,0.14);
+      margin-bottom: 1.35rem;
+    }
+    .cf-tab {
+      background: transparent; border: none; color: var(--muted);
+      font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 800;
+      padding: 0.52rem 1rem; border-radius: 10px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      transition: all 0.16s ease;
+    }
+    .cf-tab:hover { color: #fff; }
+    .cf-tab.active {
+      background: var(--purple-bg); color: #ede9fe;
+      box-shadow: inset 0 0 0 1px var(--purple-br);
+    }
+
+    .cf-panel { display: none; flex-direction: column; gap: 1.1rem; }
+    .cf-panel.active { display: flex; }
+
+    /* Cards */
+    .cf-card {
+      background: var(--surface); border: 1px solid var(--borde-suave);
+      border-radius: 16px; padding: 1.25rem 1.35rem;
+      display: flex; flex-direction: column; gap: 0.95rem;
+    }
+    .cf-card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.7rem;
+      padding-bottom: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .cf-card-title {
+      font-size: 1rem; font-weight: 900; color: #fff;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .cf-card-title i { color: var(--purple); }
+    .cf-card-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
+
+    /* Stats Grid */
+    .cf-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; }
+    .cf-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+    .cf-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.95rem; }
+
+    .cf-stat {
+      background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px; padding: 0.9rem 1rem;
+    }
+    .cf-stat span { display: block; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .cf-stat strong { display: block; font-family: 'Space Mono', monospace; font-size: 1.15rem; margin-top: 0.25rem; color: #fff; }
+    .cf-stat small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; }
+    .cf-stat.ok strong { color: var(--green); }
+    .cf-stat.warn strong { color: #fcd34d; }
+    .cf-stat.err strong { color: var(--red); }
+    .cf-stat.blue strong { color: var(--blue); }
+
+    .cf-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.7rem; font-weight: 800; padding: 0.2rem 0.6rem;
+      border-radius: 999px; border: 1px solid transparent;
+    }
+    .cf-badge.ok { background: var(--green-dim); color: var(--green); border-color: var(--green-br); }
+    .cf-badge.warn { background: var(--amber-bg); color: #fcd34d; border-color: var(--amber-br); }
+    .cf-badge.err { background: var(--red-bg); color: var(--red); border-color: var(--red-br); }
+    .cf-badge.purple { background: var(--purple-bg); color: #ddd6fe; border-color: var(--purple-br); }
+    .cf-badge.blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-br); }
+
+    /* Forms */
+    .cf-field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .cf-field label {
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--muted);
+    }
+    .cf-field input, .cf-field select, .cf-field textarea {
+      width: 100%; background: var(--bg3);
+      border: 1px solid rgba(143,173,160,0.26); border-radius: 10px;
+      padding: 0.58rem 0.85rem; color: #fff;
+      font-family: 'Nunito', sans-serif; font-size: 0.88rem; outline: none;
+      transition: border-color 0.16s;
+    }
+    .cf-field input:focus, .cf-field select:focus, .cf-field textarea:focus { border-color: var(--purple); }
+    .cf-field textarea { min-height: 68px; resize: vertical; }
+
+    /* Switch */
+    .cf-switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; padding: 0.75rem 0.9rem; border-radius: 12px;
+      background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.06);
+    }
+    .cf-switch-row strong { font-size: 0.88rem; color: #fff; display: block; }
+    .cf-switch-row small { font-size: 0.75rem; color: var(--muted); display: block; }
+    .cf-switch {
+      position: relative; width: 44px; height: 24px; flex-shrink: 0; cursor: pointer;
+    }
+    .cf-switch input { opacity: 0; width: 0; height: 0; }
+    .cf-switch-slider {
+      position: absolute; inset: 0; background: rgba(255,255,255,0.14);
+      border-radius: 999px; transition: 0.18s;
+    }
+    .cf-switch-slider::before {
+      content: ''; position: absolute; width: 18px; height: 18px;
+      left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: 0.18s;
+    }
+    .cf-switch input:checked + .cf-switch-slider { background: var(--green); }
+    .cf-switch input:checked + .cf-switch-slider::before { transform: translateX(20px); background: #0a180a; }
+    .cf-switch.danger input:checked + .cf-switch-slider { background: var(--red); }
+
+    /* Buttons */
+    .cf-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      border-radius: 10px; padding: 0.54rem 1rem;
+      font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 800;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .cf-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .cf-btn-primary { background: var(--green); color: #0b180b; }
+    .cf-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .cf-btn-purple { background: var(--purple-bg); border-color: var(--purple-br); color: #ede9fe; }
+    .cf-btn-purple:hover:not(:disabled) { background: rgba(139,92,246,0.28); }
+    .cf-btn-amber { background: var(--amber-bg); border-color: var(--amber-br); color: #fcd34d; }
+    .cf-btn-amber:hover:not(:disabled) { background: rgba(245,158,11,0.24); }
+    .cf-btn-red { background: var(--red-bg); border-color: var(--red-br); color: var(--red); }
+    .cf-btn-red:hover:not(:disabled) { background: rgba(239,68,68,0.24); }
+    .cf-btn-ghost { background: rgba(255,255,255,0.04); border-color: rgba(143,173,160,0.24); color: var(--muted); }
+    .cf-btn-ghost:hover:not(:disabled) { color: #fff; background: rgba(255,255,255,0.08); }
+    .cf-btn-sm { padding: 0.38rem 0.72rem; font-size: 0.76rem; }
+
+    /* Tables */
+    .cf-table-wrap { width: 100%; overflow-x: auto; max-height: 440px; overflow-y: auto; }
+    .cf-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    .cf-table th {
+      position: sticky; top: 0; background: #102020; z-index: 2;
+      text-align: left; font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .cf-table td {
+      padding: 0.62rem 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.04);
+      vertical-align: top; color: #e2e8f0;
+    }
+    .cf-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .cf-mono { font-family: 'Space Mono', monospace; font-size: 0.76rem; }
+
+    .cf-json {
+      background: #0a1414; border: 1px solid rgba(143,173,160,0.2);
+      border-radius: 10px; padding: 0.75rem; margin-top: 0.45rem;
+      font-family: 'Space Mono', monospace; font-size: 0.72rem; color: #a7f3d0;
+      max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    }
+
+    .cf-dev-pills { display: flex; flex-wrap: wrap; gap: 6px; max-height: 130px; overflow-y: auto; }
+    .cf-dev-pill {
+      font-size: 0.71rem; padding: 0.22rem 0.55rem; border-radius: 7px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+      color: #cbd5e1; cursor: pointer;
+    }
+    .cf-dev-pill.qt { border-color: var(--blue-br); color: #bae6fd; background: var(--blue-bg); }
+
+    .cf-banner-preview {
+      border-radius: 10px; padding: 0.62rem 0.9rem; font-size: 0.82rem; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .cf-banner-preview.info { background: var(--blue-bg); border: 1px solid var(--blue-br); color: #bae6fd; }
+    .cf-banner-preview.warning { background: var(--amber-bg); border: 1px solid var(--amber-br); color: #fde68a; }
+    .cf-banner-preview.danger { background: var(--red-bg); border: 1px solid var(--red-br); color: #fecaca; }
+
+    .cf-cron-card {
+      background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.7rem;
+    }
+    .cf-cron-meta { font-size: 0.74rem; color: var(--muted); line-height: 1.45; }
+
+    #cfToast {
+      position: fixed; bottom: 1.8rem; right: 1.8rem;
+      background: rgba(18,34,34,0.97); border: 1px solid var(--green-br);
+      color: #fff; font-size: 0.84rem; font-weight: 700;
+      padding: 0.75rem 1.1rem; border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s; z-index: 999999; max-width: 390px;
+    }
+    #cfToast.show { opacity: 1; transform: translateY(0); }
+    #cfToast.err { border-color: var(--red-br); color: #fecaca; }
+  </style>
+</head>
+<body>
+
+<%- include('partials/sidebar') %>
+<div class="main-area">
+<%- include('partials/header') %>
+
+<main class="cf-wrap">
+  <div class="cf-top">
+    <div>
+      <h1 class="cf-title">
+        <span class="cf-title-icon"><i class="fas fa-sliders"></i></span>
+        Configuración del Sistema
+        <span class="cf-dev-chip"><i class="fas fa-code"></i> Solo Desarrollador</span>
+      </h1>
+      <p class="cf-sub">Salud del entorno, reglas de negocio, crons, avisos globales, auditoría y soporte.</p>
+    </div>
+    <button type="button" class="cf-btn cf-btn-ghost" onclick="loadOverview()">
+      <i class="fas fa-rotate"></i> Actualizar
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="cf-tabs" id="cfTabs">
+    <button class="cf-tab active" data-tab="salud" onclick="switchTab(this)"><i class="fas fa-heart-pulse"></i> Estado y Salud</button>
+    <button class="cf-tab" data-tab="reglas" onclick="switchTab(this)"><i class="fas fa-scale-balanced"></i> Reglas de Negocio</button>
+    <button class="cf-tab" data-tab="crons" onclick="switchTab(this)"><i class="fas fa-clock"></i> Crons y Avisos</button>
+    <button class="cf-tab" data-tab="auditoria" onclick="switchTab(this)"><i class="fas fa-shield-halved"></i> Auditoría</button>
+    <button class="cf-tab" data-tab="soporte" onclick="switchTab(this)"><i class="fas fa-toolbox"></i> Soporte</button>
+  </div>
+
+  <!-- TAB 1: ESTADO Y SALUD -->
+  <section class="cf-panel active" id="panel-salud">
+    <div class="cf-card">
+      <div class="cf-card-head">
+        <div class="cf-card-title"><i class="fas fa-server"></i> Entorno y Conexiones</div>
+        <span class="cf-badge purple" id="sysEnvBadge">Cargando…</span>
+      </div>
+      <div class="cf-grid-4" id="sysCards"></div>
+    </div>
+
+    <div class="cf-card">
+      <div class="cf-card-head">
+        <div class="cf-card-title"><i class="fas fa-database"></i> Documentos por Colección</div>
+      </div>
+      <div class="cf-grid-4" id="colCards"></div>
+    </div>
+
+    <div class="cf-card">
+      <div class="cf-card-head">
+        <div>
+          <div class="cf-card-title"><i class="fas fa-stethoscope"></i> Integridad de Cartera</div>
+          <div class="cf-card-desc">Detecta créditos duplicados, deudas o transacciones huérfanas y desfases de saldo en <code>walletTransactions</code>.</div>
+        </div>
+        <button type="button" class="cf-btn cf-btn-purple cf-btn-sm" onclick="scanIntegrity()">
+          <i class="fas fa-magnifying-glass"></i> Ejecutar Diagnóstico
+        </button>
+      </div>
+      <div id="integrityBox" class="cf-card-desc">Presiona <strong>Ejecutar Diagnóstico</strong> para escanear la cartera actual.</div>
+    </div>
+  </section>
+
+  <!-- TAB 2: REGLAS DE NEGOCIO -->
+  <section class="cf-panel" id="panel-reglas">
+    <div class="cf-card">
+      <div class="cf-card-head">
+        <div class="cf-card-title"><i class="fas fa-map-location-dot"></i> Directores y Plazas</div>
+        <button type="button" class="cf-btn cf-btn-primary cf-btn-sm" onclick="savePlazas()">
+          <i class="fas fa-save"></i> Guardar Plazas
+        </button>
+      </div>
+      <div class="cf-grid-2">
+        <div class="cf-field">
+          <label for="cfgQroDirector">Director de Querétaro (username)</label>
+          <select id="cfgQroDirector"></select>
+        </div>
+        <div class="cf-field">
+          <label for="cfgQroIds">IDs de respaldo para Querétaro (separados por coma)</label>
+          <input type="text" id="cfgQroIds" placeholder="10, 21, 30, 15, 33, 36"/>
+        </div>
+      </div>
+      <div>
+        <div class="cf-card-desc" style="margin-bottom:6px;">Desarrollos en caché EK (haz clic en un ID para agregar/quitar del respaldo):</div>
+        <div class="cf-dev-pills" id="ekDevPills"></div>
+      </div>
+    </div>
+
+    <div class="cf-card">
+      <div class="cf-card-head">
+        <div>
+          <div class="cf-card-title"><i class="fas fa-percent"></i> Tabulador de Porcentajes (<code>percentages.v1</code>)</div>
+          <div class="cf-card-desc">Valores mostrados en porcentaje (ej. <code>0.6</code> = 0.60%). Requiere motivo de auditoría.</div>
+        </div>
+        <button type="button" class="cf-btn cf-btn-primary cf-btn-sm" onclick="savePercentages()">
+          <i class="fas fa-save"></i> Guardar Tasas
+        </button>
+      </div>
+      <div class="cf-grid-3" id="pctGrid"></div>
+      <div class="cf-field">
+        <label for="pctReason">Motivo del cambio (auditoría) *</label>
+        <input type="text" id="pctReason" placeholder="Ej. Ajuste de tabulador aprobado por Dirección…"/>
+      </div>
+    </div>
+
+    <div class="cf-card">
+      <div class="cf-card-head">
+        <div class="cf-card-title"><i class="fas fa-wallet"></i> Parámetros de Cartera y Corte</div>
+        <button type="button" class="cf-btn cf-btn-primary cf-btn-sm" onclick="saveCarteraCorte()">
+          <i class="fas fa-save"></i> Guardar Parámetros
+        </button>
+      </div>
+      <div class="cf-grid-4">
+        <div class="cf-field">
+          <label for="cfgDiasCorte">Días mismo corte (Cartera)</label>
+          <input type="number" id="cfgDiasCorte" min="1" max="31"/>
+        </div>
+        <div class="cf-field">
+          <label for="cfgCorteInicio">Último Corte — Inicio</label>
+          <input type="date" id="cfgCorteInicio"/>
+        </div>
+        <div class="cf-field">
+          <label for="cfgCorteFin">Último Corte — Fin</label>
+          <input type="date" id="cfgCorteFin"/>
+        </div>
+        <div class="cf-field">
+          <label for="cfgCorteLabel">Etiqueta acceso rápido (KPIs)</label>
+          <input type="text" id="cfgCorteLabel" placeholder="Último Corte (...)"/>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CRONS Y AVISOS -->
+  <section class="cf-panel" id="panel-crons">
+    <div class="cf-card">
+      <div class="cf-card-head">
+        <div class="cf-card-title"><i class="fas fa-gears"></i> Tareas Automáticas (Crons)</div>
+        <button type="button" class="cf-btn cf-btn-primary cf-btn-sm" onclick="saveCrons()">
+          <i class="fas fa-save"></i> Guardar Crons
+        </button>
+      </div>
+      <div class="cf-grid-3" id="cronsGrid"></div>
+    </div>
+
+    <div class="cf-card">
+      <div class="cf-card-head">
+        <div class="cf-card-title"><i class="fas fa-bullhorn"></i> Notificaciones y Aviso Global</div>
+        <button type="button" class="cf-btn cf-btn-primary cf-btn-sm" onclick="saveNotifications()">
+          <i class="fas fa-save"></i> Guardar Avisos
+        </button>
+      </div>
+      <div class="cf-switch-row">
+        <div>
+          <strong>Modo silencioso global</strong>
+          <small>Pausa la inserción de nuevas notificaciones (comisiones, préstamos y recordatorios) mientras realizas pruebas o ajustes masivos.</small>
+        </div>
+        <label class="cf-switch danger">
+          <input type="checkbox" id="cfgSilentMode"/>
+          <span class="cf-switch-slider"></span>
+        </label>
+      </div>
+      <div class="cf-switch-row">
+        <div>
+          <strong>Mostrar banner global en el encabezado</strong>
+          <small>Visible para todos los usuarios debajo de la barra superior.</small>
+        </div>
+        <label class="cf-switch">
+          <input type="checkbox" id="cfgBannerEnabled" onchange="updateBannerPreview()"/>
+          <span class="cf-switch-slider"></span>
+        </label>
+      </div>
+      <div class="cf-grid-2">
+        <div class="cf-field">
+          <label for="cfgBannerType">Estilo del aviso</label>
+          <select id="cfgBannerType" onchange="updateBannerPreview()">
+            <option value="info">Informativo (Azul)</option>
+            <option value="warning">Advertencia (Ámbar)</option>
+            <option value="danger">Urgente / Crítico (Rojo)</option>
+          </select>
+        </div>
+        <div class="cf-field">
+          <label for="cfgBannerText">Texto del anuncio (máx. 300 caracteres)</label>
+          <input type="text" id="cfgBannerText" maxlength="300" placeholder="Ej. Cierre de corte hoy a las 18:00 hrs." oninput="updateBannerPreview()"/>
+        </div>
+      </div>
+      <div id="bannerPreviewWrap" style="display:none;">
+        <div class="cf-card-desc" style="margin-bottom:5px;">Vista previa:</div>
+        <div id="bannerPreview" class="cf-banner-preview info"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: AUDITORÍA -->
+  <section class="cf-panel" id="panel-auditoria">
+    <div class="cf-card">
+      <div class="cf-card-head">
+        <div class="cf-card-title"><i class="fas fa-shield-halved"></i> Registro de Auditoría (<code>dev_audit_logs</code>)</div>
+        <span class="cf-badge purple" id="auditTotalBadge">0 registros</span>
+      </div>
+      <div class="cf-grid-4">
+        <div class="cf-field">
+          <label for="audQ">Buscar</label>
+          <input type="text" id="audQ" placeholder="Actor, motivo, acción…" onkeydown="if(event.key==='Enter')loadAudit(1)"/>
+        </div>
+        <div class="cf-field">
+          <label for="audAction">Acción</label>
+          <select id="audAction" onchange="loadAudit(1)"><option value="">Todas</option></select>
+        </div>
+        <div class="cf-field">
+          <label for="audTarget">Tipo de entidad</label>
+          <select id="audTarget" onchange="loadAudit(1)"><option value="">Todos</option></select>
+        </div>
+        <div class="cf-field" style="justify-content:flex-end;">
+          <button type="button" class="cf-btn cf-btn-purple" onclick="loadAudit(1)"><i class="fas fa-filter"></i> Filtrar</button>
+        </div>
+      </div>
+      <div class="cf-table-wrap">
+        <table class="cf-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Actor</th>
+              <th>Acción</th>
+              <th>Entidad</th>
+              <th>Motivo</th>
+              <th>Diff</th>
+            </tr>
+          </thead>
+          <tbody id="auditTbody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="cf-card-desc" id="auditPageInfo">Página 1 de 1</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="cf-btn cf-btn-ghost cf-btn-sm" id="audPrev" onclick="loadAudit(AUDIT_PAGE - 1)">Anterior</button>
+          <button type="button" class="cf-btn cf-btn-ghost cf-btn-sm" id="audNext" onclick="loadAudit(AUDIT_PAGE + 1)">Siguiente</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: SOPORTE Y MANTENIMIENTO -->
+  <section class="cf-panel" id="panel-soporte">
+    <div class="cf-card">
+      <div class="cf-card-head">
+        <div>
+          <div class="cf-card-title"><i class="fas fa-user-secret"></i> Simulación de Rol ("Ver como…")</div>
+          <div class="cf-card-desc">Previsualiza el sistema exactamente como otro usuario en <strong>modo solo lectura</strong>. Cualquier escritura queda bloqueada hasta salir de la simulación.</div>
+        </div>
+      </div>
+      <div class="cf-grid-2">
+        <div class="cf-field">
+          <label for="impSearch">Filtrar usuarios</label>
+          <input type="text" id="impSearch" placeholder="Nombre, usuario o rol…" oninput="renderImpersonateOptions()"/>
+        </div>
+        <div class="cf-field">
+          <label for="impUser">Usuario a simular</label>
+          <div style="display:flex; gap:8px;">
+            <select id="impUser"></select>
+            <button type="button" class="cf-btn cf-btn-red" onclick="startImpersonation()"><i class="fas fa-eye"></i> Simular</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cf-card">
+      <div class="cf-card-head">
+        <div>
+          <div class="cf-card-title"><i class="fas fa-broom"></i> Limpieza de Notificaciones Leídas</div>
+          <div class="cf-card-desc">Elimina únicamente notificaciones marcadas como <strong>leídas</strong> con más de N días de antigüedad.</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap;">
+        <div class="cf-field" style="width:180px;">
+          <label for="purgeDays">Antigüedad mayor a (días)</label>
+          <input type="number" id="purgeDays" min="1" max="3650" value="30"/>
+        </div>
+        <button type="button" class="cf-btn cf-btn-amber" onclick="purgeNotifications()">
+          <i class="fas fa-trash-can"></i> Purgar Notificaciones Leídas
+        </button>
+      </div>
+    </div>
+
+    <div class="cf-card">
+      <div class="cf-card-head">
+        <div class="cf-card-title"><i class="fas fa-list-ol"></i> Catálogo de Estatus (solo lectura)</div>
+      </div>
+      <div class="cf-table-wrap">
+        <table class="cf-table">
+          <thead><tr><th>Orden</th><th>Nombre</th><th>Descripción</th><th>ObjectId</th></tr></thead>
+          <tbody id="estatusTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <%- include('partials/marca-urbania') %>
+</main>
+</div>
+
+<div id="cfToast"></div>
+
+<script>
+  let OVERVIEW = null;
+  let AUDIT_PAGE = 1;
+  let AUDIT_PAGES = 1;
+  let AUDIT_ITEMS = [];
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const fmtDt = (d) => d ? new Date(d).toLocaleString('es-MX', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : 'Nunca';
+  const fmtUptime = (sec) => {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    return h > 0 ? `${h}h ${m}m` : `${m}m ${sec % 60}s`;
+  };
+
+  let toastTimer;
+  function toast(msg, err = false) {
+    const el = document.getElementById('cfToast');
+    el.textContent = msg;
+    el.className = err ? 'show err' : 'show';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = err ? 'err' : ''; }, 3800);
+  }
+
+  function switchTab(btn) {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.cf-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.cf-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + tab)?.classList.add('active');
+    if (tab === 'auditoria' && !AUDIT_ITEMS.length) loadAudit(1);
+  }
+
+  async function loadOverview() {
+    try {
+      const r = await fetch('/api/config/overview', { credentials: 'include', cache: 'no-store' });
+      const j = await r.json();
+      if (!j.success) { toast(j.message || 'Error al cargar configuración', true); return; }
+      OVERVIEW = j.data;
+      renderSystem();
+      renderBusinessRules();
+      renderCronsAndAlerts();
+      renderSupport();
+    } catch (e) {
+      toast('Error de conexión al cargar configuración', true);
+    }
+  }
+
+  function renderSystem() {
+    const sys = OVERVIEW.system;
+    const isAtlas = /Atlas/i.test(sys.dbTarget);
+    document.getElementById('sysEnvBadge').textContent = `${sys.env.toUpperCase()} · ${sys.dbTarget}`;
+    document.getElementById('sysEnvBadge').className = `cf-badge ${isAtlas ? 'warn' : 'ok'}`;
+
+    document.getElementById('sysCards').innerHTML = `
+      <div class="cf-stat ${isAtlas ? 'warn' : 'ok'}">
+        <span>Base de datos MongoDB</span>
+        <strong>${esc(sys.dbTarget)}</strong>
+        <small>${esc(sys.dbName)} · Ping ${sys.mongoLatencyMs} ms</small>
+      </div>
+      <div class="cf-stat ${sys.sqlConnected ? 'ok' : 'err'}">
+        <span>SQL Server V10 (EK)</span>
+        <strong>${sys.sqlConnected ? 'Conectado' : 'Desconectado'}</strong>
+        <small>Sincronización de desarrollos y ubicaciones</small>
+      </div>
+      <div class="cf-stat blue">
+        <span>Servidor Node.js</span>
+        <strong>${esc(sys.nodeVersion)}</strong>
+        <small>Uptime: ${fmtUptime(sys.uptimeSec)}</small>
+      </div>
+      <div class="cf-stat">
+        <span>Memoria en uso</span>
+        <strong>${sys.memoryMb.rss} MB</strong>
+        <small>Heap usado: ${sys.memoryMb.heapUsed} MB</small>
+      </div>`;
+
+    const colLabels = {
+      usuarios_activos: 'Usuarios activos',
+      comisiones: 'Comisiones',
+      participaciones: 'Participaciones',
+      prestamos: 'Préstamos',
+      movimientos_cartera: 'Mov. Cartera',
+      deudas: 'Deudas',
+      notificaciones_total: 'Notificaciones',
+      notificaciones_sin_leer: 'Sin leer',
+      auditoria_dev: 'Logs auditoría',
+    };
+    document.getElementById('colCards').innerHTML = Object.entries(sys.collections).map(([k, v]) => `
+      <div class="cf-stat">
+        <span>${esc(colLabels[k] || k)}</span>
+        <strong>${Number(v || 0).toLocaleString('es-MX')}</strong>
+      </div>`).join('');
+  }
+
+  async function scanIntegrity() {
+    const box = document.getElementById('integrityBox');
+    box.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Escaneando colecciones de cartera…';
+    try {
+      const r = await fetch('/api/wallet/dev-integrity', { credentials: 'include', cache: 'no-store' });
+      const j = await r.json();
+      if (!j.success) { box.innerHTML = `<span style="color:var(--red);">${esc(j.message)}</span>`; return; }
+      const d = j.data || {};
+      const dup = (d.duplicate_credits || []).length;
+      const od = (d.orphan_debts || []).length;
+      const ot = (d.orphan_txs || []).length;
+      const mm = (d.debt_mismatches || []).length;
+      const totalIssues = dup + od + ot + mm;
+
+      box.innerHTML = `
+        <div class="cf-grid-4" style="margin-bottom:0.8rem;">
+          <div class="cf-stat ${dup ? 'err' : 'ok'}"><span>Créditos duplicados</span><strong>${dup}</strong></div>
+          <div class="cf-stat ${od ? 'err' : 'ok'}"><span>Deudas huérfanas</span><strong>${od}</strong></div>
+          <div class="cf-stat ${ot ? 'err' : 'ok'}"><span>Transacciones huérfanas</span><strong>${ot}</strong></div>
+          <div class="cf-stat ${mm ? 'warn' : 'ok'}"><span>Desfases de deuda</span><strong>${mm}</strong></div>
+        </div>
+        ${totalIssues === 0
+          ? '<span class="cf-badge ok"><i class="fas fa-check"></i> Cartera íntegra, sin anomalías detectadas.</span>'
+          : `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span class="cf-badge err">${totalIssues} problema(s) detectado(s)</span>
+              <a href="/cartera-deudores" class="cf-btn cf-btn-amber cf-btn-sm" style="text-decoration:none;"><i class="fas fa-wallet"></i> Abrir Integridad en Cartera</a>
+            </div>`}`;
+    } catch (e) {
+      box.innerHTML = '<span style="color:var(--red);">Error al ejecutar diagnóstico.</span>';
+    }
+  }
+
+  function renderBusinessRules() {
+    const cfg = OVERVIEW.config;
+    const dirSel = document.getElementById('cfgQroDirector');
+    dirSel.innerHTML = (OVERVIEW.directors || []).map(d =>
+      `<option value="${esc(d.username)}">${esc(d.name)} (@${esc(d.username)})</option>`
+    ).join('');
+    dirSel.value = cfg.plazas?.queretaro_director_username || 'b.urien';
+    const fallbackIds = (cfg.plazas?.queretaro_fallback_ids || []).map(String);
+    document.getElementById('cfgQroIds').value = fallbackIds.join(', ');
+
+    const idSet = new Set(fallbackIds);
+    document.getElementById('ekDevPills').innerHTML = (OVERVIEW.ekDevelopments || []).map(d => `
+      <span class="cf-dev-pill ${idSet.has(String(d.id)) || d.estado_clave === 'QT' ? 'qt' : ''}" onclick="toggleFallbackId('${esc(d.id)}')" title="Estado: ${esc(d.estado_clave || '—')}">
+        #${esc(d.id)} ${esc(d.nombre)}
+      </span>`).join('') || '<span class="cf-card-desc">Sin desarrollos en caché.</span>';
+
+    const pct = OVERVIEW.percentages || { traditional: {}, shared: {}, multipoint: {} };
+    const labels = { manager1: 'Gerente 1', manager2: 'Gerente 2', advisor1: 'Asesor 1', advisor2: 'Asesor 2' };
+    const groupTitles = { traditional: 'Tradicional', shared: 'Compartida', multipoint: 'Multipunto' };
+    document.getElementById('pctGrid').innerHTML = Object.entries(groupTitles).map(([gk, gt]) => `
+      <div class="cf-cron-card">
+        <strong style="font-size:0.9rem;color:#fff;">${gt}</strong>
+        ${Object.entries(pct[gk] || {}).map(([rk, val]) => `
+          <div class="cf-field">
+            <label>${labels[rk] || rk} (%)</label>
+            <input type="number" step="0.01" min="0" max="50" data-pct-group="${gk}" data-pct-role="${rk}" value="${Number((Number(val || 0) * 100).toFixed(4))}"/>
+          </div>`).join('')}
+      </div>`).join('');
+
+    document.getElementById('cfgDiasCorte').value = cfg.cartera?.dias_mismo_corte ?? 5;
+    document.getElementById('cfgCorteInicio').value = cfg.corte?.ultimo_corte_inicio || '';
+    document.getElementById('cfgCorteFin').value = cfg.corte?.ultimo_corte_fin || '';
+    document.getElementById('cfgCorteLabel').value = cfg.corte?.ultimo_corte_label || '';
+  }
+
+  function toggleFallbackId(id) {
+    const inp = document.getElementById('cfgQroIds');
+    const list = inp.value.split(',').map(s => s.trim()).filter(Boolean);
+    const idx = list.indexOf(String(id));
+    if (idx >= 0) list.splice(idx, 1);
+    else list.push(String(id));
+    inp.value = list.join(', ');
+  }
+
+  async function savePlazas() {
+    const payload = {
+      plazas: {
+        queretaro_director_username: document.getElementById('cfgQroDirector').value,
+        queretaro_fallback_ids: document.getElementById('cfgQroIds').value,
+      },
+      reason: 'Actualización de Directores y Plazas',
+    };
+    const r = await fetch('/api/config/settings', {
+      method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const j = await r.json();
+    if (!j.success) return toast(j.message, true);
+    toast(j.message);
+    await loadOverview();
+  }
+
+  async function savePercentages() {
+    const reason = document.getElementById('pctReason').value.trim();
+    if (reason.length < 3) return toast('Indica un motivo de auditoría (mínimo 3 caracteres).', true);
+    const rates = { traditional: {}, shared: {}, multipoint: {} };
+    document.querySelectorAll('[data-pct-group]').forEach(inp => {
+      rates[inp.dataset.pctGroup][inp.dataset.pctRole] = (parseFloat(inp.value) || 0) / 100;
+    });
+    const r = await fetch('/api/config/percentages', {
+      method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rates, reason }),
+    });
+    const j = await r.json();
+    if (!j.success) return toast(j.message, true);
+    document.getElementById('pctReason').value = '';
+    toast(j.message);
+    await loadOverview();
+  }
+
+  async function saveCarteraCorte() {
+    const payload = {
+      cartera: { dias_mismo_corte: parseInt(document.getElementById('cfgDiasCorte').value, 10) },
+      corte: {
+        ultimo_corte_inicio: document.getElementById('cfgCorteInicio').value,
+        ultimo_corte_fin: document.getElementById('cfgCorteFin').value,
+        ultimo_corte_label: document.getElementById('cfgCorteLabel').value.trim(),
+      },
+      reason: 'Actualización de parámetros de Cartera y Corte',
+    };
+    const r = await fetch('/api/config/settings', {
+      method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const j = await r.json();
+    if (!j.success) return toast(j.message, true);
+    toast(j.message);
+    await loadOverview();
+  }
+
+  function renderCronsAndAlerts() {
+    const cfg = OVERVIEW.config;
+    const cs = cfg.cron_status || {};
+    const jobs = [
+      {
+        key: 'ek_sync',
+        title: 'Sincronización EK (V10)',
+        schedule: 'Cada 10 minutos',
+        enabledId: 'cfgCronEk',
+        enabled: Boolean(cfg.crons?.ek_sync_enabled),
+        extra: '',
+      },
+      {
+        key: 'pending_reminders',
+        title: 'Recordatorio de Pendientes',
+        schedule: 'Revisión cada hora',
+        enabledId: 'cfgCronPending',
+        enabled: Boolean(cfg.crons?.pending_reminders_enabled),
+        extra: `<div class="cf-field"><label>Horas sin actividad</label><input type="number" id="cfgPendingHours" min="1" max="720" value="${cfg.crons?.pending_inactivity_hours ?? 24}"/></div>`,
+      },
+      {
+        key: 'cancellation_reminders',
+        title: 'Recordatorio de Descomisiones',
+        schedule: 'Días 1, 10 y 20 · 09:00',
+        enabledId: 'cfgCronCancel',
+        enabled: Boolean(cfg.crons?.cancellation_reminders_enabled),
+        extra: `<div class="cf-field"><label>Ventana anti-duplicado (hrs)</label><input type="number" id="cfgCancelDedupe" min="1" max="720" value="${cfg.crons?.cancellation_dedupe_hours ?? 48}"/></div>`,
+      },
+    ];
+
+    document.getElementById('cronsGrid').innerHTML = jobs.map(j => {
+      const st = cs[j.key];
+      const badge = !st
+        ? '<span class="cf-badge blue">Sin ejecuciones registradas</span>'
+        : (st.ok
+          ? `<span class="cf-badge ok">OK · ${st.duration_ms}ms</span>`
+          : `<span class="cf-badge err">Error</span>`);
+      return `
+        <div class="cf-cron-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-size:0.9rem;color:#fff;">${j.title}</strong>
+            <label class="cf-switch"><input type="checkbox" id="${j.enabledId}" ${j.enabled ? 'checked' : ''}/><span class="cf-switch-slider"></span></label>
+          </div>
+          <div class="cf-cron-meta">${j.schedule} · Última: ${fmtDt(st?.last_run_at)}${st?.manual ? ' (manual)' : ''}</div>
+          <div>${badge}</div>
+          ${st?.error ? `<div style="font-size:0.73rem;color:var(--red);">${esc(st.error)}</div>` : (st?.message ? `<div style="font-size:0.73rem;color:#a7f3d0;">${esc(st.message)}</div>` : '')}
+          ${j.extra}
+          <button type="button" class="cf-btn cf-btn-purple cf-btn-sm" onclick="runCronNow('${j.key}', this)">
+            <i class="fas fa-play"></i> Ejecutar ahora
+          </button>
+        </div>`;
+    }).join('');
+
+    document.getElementById('cfgSilentMode').checked = Boolean(cfg.notifications?.silent_mode);
+    document.getElementById('cfgBannerEnabled').checked = Boolean(cfg.notifications?.global_banner_enabled);
+    document.getElementById('cfgBannerType').value = cfg.notifications?.global_banner_type || 'info';
+    document.getElementById('cfgBannerText').value = cfg.notifications?.global_banner_text || '';
+    updateBannerPreview();
+  }
+
+  function updateBannerPreview() {
+    const enabled = document.getElementById('cfgBannerEnabled').checked;
+    const type = document.getElementById('cfgBannerType').value;
+    const text = document.getElementById('cfgBannerText').value.trim();
+    const wrap = document.getElementById('bannerPreviewWrap');
+    const prev = document.getElementById('bannerPreview');
+    if (!enabled || !text) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    prev.className = `cf-banner-preview ${type}`;
+    const icon = type === 'danger' ? 'fa-circle-exclamation' : (type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-info');
+    prev.innerHTML = `<i class="fas ${icon}"></i><span>${esc(text)}</span>`;
+  }
+
+  async function saveCrons() {
+    const payload = {
+      crons: {
+        ek_sync_enabled: document.getElementById('cfgCronEk').checked,
+        pending_reminders_enabled: document.getElementById('cfgCronPending').checked,
+        pending_inactivity_hours: parseInt(document.getElementById('cfgPendingHours').value, 10),
+        cancellation_reminders_enabled: document.getElementById('cfgCronCancel').checked,
+        cancellation_dedupe_hours: parseInt(document.getElementById('cfgCancelDedupe').value, 10),
+      },
+      reason: 'Actualización de tareas programadas (crons)',
+    };
+    const r = await fetch('/api/config/settings', {
+      method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const j = await r.json();
+    if (!j.success) return toast(j.message, true);
+    toast(j.message);
+    await loadOverview();
+  }
+
+  async function runCronNow(jobKey, btn) {
+    btn.disabled = true;
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Ejecutando…';
+    try {
+      const r = await fetch(`/api/config/crons/${jobKey}/run`, { method: 'POST', credentials: 'include' });
+      const j = await r.json();
+      if (!j.success) toast(j.message, true);
+      else toast(j.message);
+      await loadOverview();
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  }
+
+  async function saveNotifications() {
+    const payload = {
+      notifications: {
+        silent_mode: document.getElementById('cfgSilentMode').checked,
+        global_banner_enabled: document.getElementById('cfgBannerEnabled').checked,
+        global_banner_type: document.getElementById('cfgBannerType').value,
+        global_banner_text: document.getElementById('cfgBannerText').value.trim(),
+      },
+      reason: 'Actualización de modo silencioso / aviso global',
+    };
+    const r = await fetch('/api/config/settings', {
+      method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const j = await r.json();
+    if (!j.success) return toast(j.message, true);
+    if (window.renderGlobalSystemBanner) {
+      window.renderGlobalSystemBanner(j.data?.notifications || payload.notifications, { ignoreDismissed: true });
+    }
+    toast(j.message);
+    await loadOverview();
+  }
+
+  async function loadAudit(page = 1) {
+    if (page < 1) page = 1;
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: '25',
+      q: document.getElementById('audQ').value.trim(),
+      action: document.getElementById('audAction').value,
+      target_type: document.getElementById('audTarget').value,
+    });
+    const r = await fetch(`/api/config/audit-logs?${params}`, { credentials: 'include', cache: 'no-store' });
+    const j = await r.json();
+    if (!j.success) return toast(j.message, true);
+    const d = j.data;
+    AUDIT_ITEMS = d.items || [];
+    AUDIT_PAGE = d.page;
+    AUDIT_PAGES = d.pages;
+    document.getElementById('auditTotalBadge').textContent = `${d.total} registros`;
+    document.getElementById('auditPageInfo').textContent = `Página ${d.page} de ${d.pages}`;
+    document.getElementById('audPrev').disabled = d.page <= 1;
+    document.getElementById('audNext').disabled = d.page >= d.pages;
+
+    const actSel = document.getElementById('audAction');
+    const curAct = actSel.value;
+    actSel.innerHTML = '<option value="">Todas</option>' + (d.actions || []).map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+    actSel.value = curAct;
+
+    const tgtSel = document.getElementById('audTarget');
+    const curTgt = tgtSel.value;
+    tgtSel.innerHTML = '<option value="">Todos</option>' + (d.targetTypes || []).map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+    tgtSel.value = curTgt;
+
+    document.getElementById('auditTbody').innerHTML = AUDIT_ITEMS.length ? AUDIT_ITEMS.map((item, idx) => `
+      <tr>
+        <td class="cf-mono" style="white-space:nowrap;">${fmtDt(item.created_at)}</td>
+        <td><strong>${esc(item.actor_name)}</strong><br><small style="color:var(--muted);">@${esc(item.actor_username || '—')}</small></td>
+        <td><span class="cf-badge purple">${esc(item.action)}</span></td>
+        <td class="cf-mono">${esc(item.target_type)}<br><small style="color:var(--muted);">${esc(item.target_id || '')}</small></td>
+        <td>${esc(item.reason || '—')}</td>
+        <td><button type="button" class="cf-btn cf-btn-ghost cf-btn-sm" onclick="toggleAuditJson(${idx})"><i class="fas fa-code"></i></button></td>
+      </tr>
+      <tr id="audJson-${idx}" style="display:none;"><td colspan="6"><div class="cf-json">${esc(JSON.stringify({ before: item.before, after: item.after, meta: item.meta }, null, 2))}</div></td></tr>`
+    ).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.5rem;">Sin registros de auditoría.</td></tr>';
+  }
+
+  function toggleAuditJson(idx) {
+    const row = document.getElementById('audJson-' + idx);
+    if (row) row.style.display = row.style.display === 'none' ? '' : 'none';
+  }
+
+  function renderSupport() {
+    renderImpersonateOptions();
+    document.getElementById('estatusTbody').innerHTML = (OVERVIEW.estatus || []).map(e => `
+      <tr>
+        <td class="cf-mono">${esc(e.order)}</td>
+        <td><strong>${esc(e.name)}</strong></td>
+        <td style="color:var(--muted);">${esc(e.description || '')}</td>
+        <td class="cf-mono" style="color:var(--muted);">${esc(e._id)}</td>
+      </tr>`).join('');
+  }
+
+  function renderImpersonateOptions() {
+    const q = (document.getElementById('impSearch').value || '').trim().toLowerCase();
+    const users = (OVERVIEW?.impersonatableUsers || []).filter(u => {
+      if (!q) return true;
+      return `${u.name} ${u.username} ${u.roleName}`.toLowerCase().includes(q);
+    });
+    document.getElementById('impUser').innerHTML = users.map(u =>
+      `<option value="${u._id}">[${esc(u.roleName)}] ${esc(u.name)} (@${esc(u.username)})</option>`
+    ).join('') || '<option value="">Sin coincidencias</option>';
+  }
+
+  async function startImpersonation() {
+    const user_id = document.getElementById('impUser').value;
+    if (!user_id) return toast('Selecciona un usuario válido.', true);
+    const r = await fetch('/api/config/impersonate', {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_id }),
+    });
+    const j = await r.json();
+    if (!j.success) return toast(j.message, true);
+    toast(j.message);
+    setTimeout(() => { window.location.href = '/comisiones'; }, 400);
+  }
+
+  async function purgeNotifications() {
+    const days = parseInt(document.getElementById('purgeDays').value, 10);
+    if (!Number.isFinite(days) || days < 1) return toast('Ingresa un número válido de días (>= 1).', true);
+    if (!confirm(`¿Eliminar definitivamente todas las notificaciones LEÍDAS con más de ${days} días?`)) return;
+    const r = await fetch('/api/config/maintenance/purge-notifications', {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ days }),
+    });
+    const j = await r.json();
+    if (!j.success) return toast(j.message, true);
+    toast(j.message);
+    await loadOverview();
+  }
+
+  document.addEventListener('DOMContentLoaded', loadOverview);
+</script>
+</body>
+</html>

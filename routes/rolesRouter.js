@@ -17,7 +17,8 @@ router.get('/', authenticate, authorize(['Administrador', 'Director']), async (r
     try {
         const db = req.app.locals.mongoClient.db(DB_NAME);
 
-        const roles = await db.collection('roles').find({}).toArray();
+        const filter = req.user.roleName === 'Desarrollador' ? {} : { name: { $ne: 'Desarrollador' } };
+        const roles = await db.collection('roles').find(filter).toArray();
 
         return res.status(200).json({
             success: true,

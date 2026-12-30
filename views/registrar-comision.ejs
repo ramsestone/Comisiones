@@ -623,16 +623,21 @@
             cursor: pointer;
         }
 
+        label.mp-checkbox-inline,
         .mp-checkbox-inline {
             display: flex;
             align-items: center;
             gap: 12px;
             padding: 18px 20px;
+            margin-bottom: 0;
+            text-transform: none;
+            letter-spacing: 0;
             background: rgba(96, 230, 26, 0.1);
             border: 1px solid rgba(96, 230, 26, 0.3);
             border-radius: 12px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            user-select: none;
+            transition: all 0.25s ease;
         }
 
         .mp-checkbox-inline:hover {
@@ -640,11 +645,22 @@
             border-color: rgba(96, 230, 26, 0.5);
         }
 
+        .mp-checkbox-inline:has(input:checked) {
+            background: rgba(96, 230, 26, 0.16);
+            border-color: rgba(96, 230, 26, 0.55);
+        }
+
+        .mp-checkbox-inline:has(input:disabled) {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .mp-checkbox-inline input[type="checkbox"] {
             width: 22px;
             height: 22px;
             cursor: pointer;
             accent-color: #60e61a;
+            flex-shrink: 0;
         }
 
         .mp-checkbox-inline .checkbox-label {
@@ -653,6 +669,42 @@
             color: #ffffff;
             text-transform: none;
             letter-spacing: 0;
+            margin: 0;
+            cursor: inherit;
+        }
+
+        .radio-group label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            margin: 0;
+            border-radius: 10px;
+            background: rgba(96, 230, 26, 0.08);
+            border: 1px solid rgba(96, 230, 26, 0.25);
+            color: #ffffff;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+
+        .radio-group label:hover {
+            background: rgba(96, 230, 26, 0.14);
+            border-color: rgba(96, 230, 26, 0.45);
+        }
+
+        .radio-group label:has(input:checked) {
+            background: rgba(96, 230, 26, 0.18);
+            border-color: rgba(96, 230, 26, 0.6);
+        }
+
+        .radio-group input[type="radio"] {
+            accent-color: #60e61a;
+            cursor: pointer;
             margin: 0;
         }
 
@@ -883,24 +935,6 @@
             flex: 1;
         }
 
-        .select-dropdown::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .select-dropdown::-webkit-scrollbar-track {
-            background: rgba(30, 30, 30, 0.5);
-            border-radius: 10px;
-        }
-
-        .select-dropdown::-webkit-scrollbar-thumb {
-            background: rgba(96, 230, 26, 0.5);
-            border-radius: 10px;
-        }
-
-        .select-dropdown::-webkit-scrollbar-thumb:hover {
-            background: rgba(96, 230, 26, 0.7);
-        }
-
         @media (max-width: 768px) {
             h1 {
                 font-size: 2rem;
@@ -1059,20 +1093,6 @@
             padding: 24px 32px;
             overflow-y: auto;
             flex: 1;
-        }
-
-        .novu-modal-body::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .novu-modal-body::-webkit-scrollbar-track {
-            background: rgba(30, 30, 30, 0.5);
-            border-radius: 6px;
-        }
-
-        .novu-modal-body::-webkit-scrollbar-thumb {
-            background: rgba(96, 230, 26, 0.4);
-            border-radius: 6px;
         }
 
         .payload-section-label {
@@ -1832,10 +1852,10 @@
                                         </div>
                                         <div class="form-group">
                                             <label><i class="fas fa-shield-alt"></i> Multipunto</label>
-                                            <div class="mp-checkbox-inline">
+                                            <label class="mp-checkbox-inline" for="mpCheckbox">
                                                 <input type="checkbox" id="mpCheckbox">
-                                                <label for="mpCheckbox" class="checkbox-label">MP</label>
-                                            </div>
+                                                <span class="checkbox-label">MP</span>
+                                            </label>
                                         </div>
                                     </div>
                                 </div>
@@ -1866,13 +1886,13 @@
                                     Director</div>
                                 <div class="personnel-row first-row"
                                     style="background: rgba(96, 230, 26, 0.05); border-color: rgba(96, 230, 26, 0.2);">
-                                    <div class="form-group">
+                                    <div class="form-group" id="resetVerificationsGroup" style="display: none;">
                                         <label><i class="fas fa-redo"></i> Verificaciones</label>
-                                        <div class="mp-checkbox-inline" style="margin-top: 5px;">
-                                            <input type="checkbox" id="resetVerifications">
-                                            <label for="resetVerifications" class="checkbox-label"
-                                                style="font-size:0.85rem">Reiniciar proceso de verificación</label>
-                                        </div>
+                                        <label class="mp-checkbox-inline" for="resetVerifications" style="margin-top: 5px;">
+                                            <input type="checkbox" id="resetVerifications" checked>
+                                            <span class="checkbox-label"
+                                                style="font-size:0.85rem">Reiniciar proceso de verificación</span>
+                                        </label>
                                     </div>
                                     <div class="form-group">
                                         <label><i class="fas fa-percentage"></i> % Director</label>
@@ -1880,6 +1900,27 @@
                                             class="sale-price-input" value="0.10">
                                         <div style="font-size:0.75rem; color:#888; margin-top:5px;">Porcentaje para la
                                             directora</div>
+                                    </div>
+                                </div>
+                                <div class="personnel-row first-row" id="devEditExtras" style="display:none; background: rgba(139, 92, 246, 0.08); border-color: rgba(139, 92, 246, 0.28); margin-top: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                                    <div class="form-group" id="devPaidModeWrap" style="display:none;">
+                                        <label><i class="fas fa-tools"></i> Modo de edición (Pagada)</label>
+                                        <select id="devPaidEditMode" class="sale-price-input" style="font-size:0.85rem;">
+                                            <option value="keep_paid">Mantener como Pagada (recalcular cartera)</option>
+                                            <option value="revert_pending_payment">Retornar a Pendiente de Pago</option>
+                                            <option value="reset_verification">Reiniciar a Pendiente Verificación</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fas fa-clipboard-list"></i> Motivo (auditoría)</label>
+                                        <input type="text" id="devAuditReason" class="sale-price-input" placeholder="Ej. Corrección de captura" style="font-size:0.85rem;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fas fa-bell-slash"></i> Notificaciones</label>
+                                        <label class="mp-checkbox-inline" for="devSilentEdit" style="margin-top: 5px;">
+                                            <input type="checkbox" id="devSilentEdit" checked>
+                                            <span class="checkbox-label" style="font-size:0.85rem">Silenciar notificaciones</span>
+                                        </label>
                                     </div>
                                 </div>
                             </div>
@@ -2185,8 +2226,23 @@
                             const c = j.data.comision;
                             // const participantes = j.data.participantes; // por si también los necesitas
 
-                            if (isEditMode && CURRENT_USER && ['Administrador', 'Director'].includes(CURRENT_USER.roleName)) {
+                            if (isEditMode && CURRENT_USER && ['Administrador', 'Director', 'Desarrollador'].includes(CURRENT_USER.roleName)) {
                                 document.getElementById('adminEditControls').style.display = 'block';
+                                const isDevRole = CURRENT_USER.roleName === 'Desarrollador';
+                                const isPaidStatus = c.status?.order === 6 || c.status?.name === 'Pagada';
+                                const devExtras = document.getElementById('devEditExtras');
+                                const devPaidWrap = document.getElementById('devPaidModeWrap');
+                                if (devExtras) devExtras.style.display = isDevRole ? 'grid' : 'none';
+                                if (devPaidWrap) devPaidWrap.style.display = (isDevRole && isPaidStatus) ? 'block' : 'none';
+                                const resetGroup = document.getElementById('resetVerificationsGroup');
+                                if (resetGroup) resetGroup.style.display = isDevRole ? '' : 'none';
+                                const resetChk = document.getElementById('resetVerifications');
+                                if (resetChk) {
+                                    const isCorr = c.status?.order === 7 || c.status?.name === 'Correccion';
+                                    resetChk.checked = true;
+                                    resetChk.disabled = isCorr || (isDevRole && isPaidStatus);
+                                    resetChk.title = isCorr ? 'Las comisiones en Corrección siempre reinician el proceso de verificación al guardarse.' : '';
+                                }
                                 const directorP = c.participants?.director;
                                 const devId = String(c.development?.id || c.development || '');
                                 const isQro = isQueretaroDesarrollo(devId);
@@ -3223,11 +3279,14 @@
                             const wallet = walletBalanceCache[p.user_id] !== undefined ? walletBalanceCache[p.user_id] : 0;
                             const draft = initialInstallmentDraft[p.user_id] || { percentage: 0, amount: 0 };
                             const pctVal = Number.isFinite(draft.percentage) ? draft.percentage : 0;
-                            const amtVal = p.penalty > 0 ? parseFloat(((p.penalty * pctVal) / 100).toFixed(2)) : 0;
                             const maxPctByWallet = p.penalty > 0
                                 ? Math.min(100, Math.floor(((Math.min(p.penalty, wallet) / p.penalty) * 100) * 100) / 100)
                                 : 0;
                             const maxAmt = parseFloat(Math.min(p.penalty, wallet).toFixed(2));
+                            let amtVal = p.penalty > 0 ? parseFloat(((p.penalty * pctVal) / 100).toFixed(2)) : 0;
+                            if (Number.isFinite(draft.amount) && draft.amount > 0 && Math.abs(draft.amount - amtVal) <= Math.max(0.5, p.penalty * 0.0001) && draft.amount <= maxAmt + 0.01) {
+                                amtVal = parseFloat(Math.min(draft.amount, maxAmt).toFixed(2));
+                            }
                             initialInstallmentDraft[p.user_id] = { percentage: pctVal, amount: amtVal };
 
                             return `
@@ -3560,7 +3619,18 @@
                             status: "Pendiente", participants: { managers, advisors },
                             is_cancellation: isCancellation, penalty_target: penaltyTarget,
                             initial_installment: initialInstallment,
-                            reset_verifications: document.getElementById('resetVerifications') ? document.getElementById('resetVerifications').checked : true,
+                            reset_verifications: (CURRENT_USER && CURRENT_USER.roleName === 'Desarrollador' && document.getElementById('resetVerifications'))
+                                ? document.getElementById('resetVerifications').checked
+                                : true,
+                            paid_edit_mode: (CURRENT_USER && CURRENT_USER.roleName === 'Desarrollador' && document.getElementById('devPaidEditMode'))
+                                ? document.getElementById('devPaidEditMode').value
+                                : undefined,
+                            silent: (CURRENT_USER && CURRENT_USER.roleName === 'Desarrollador' && document.getElementById('devSilentEdit'))
+                                ? document.getElementById('devSilentEdit').checked
+                                : undefined,
+                            audit_reason: (CURRENT_USER && CURRENT_USER.roleName === 'Desarrollador' && document.getElementById('devAuditReason'))
+                                ? document.getElementById('devAuditReason').value.trim()
+                                : undefined,
                             director_percentage: document.getElementById('directorPercentage') ? parseFloat(document.getElementById('directorPercentage').value) / 100 : undefined,
                             created_at: new Date(), updated_at: new Date()
                         };

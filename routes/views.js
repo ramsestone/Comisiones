@@ -13,8 +13,8 @@ const checkRole = (allowedRoles) => {
     if (!res.locals.user) {
       return res.redirect('/');
     }
-    // Si hay un arreglo de roles y el rol actual no está, lo redirige
-    if (allowedRoles && !allowedRoles.includes(res.locals.user.roleName)) {
+    // Si hay un arreglo de roles y el rol actual no está (Desarrollador tiene acceso total), lo redirige
+    if (allowedRoles && res.locals.user.roleName !== 'Desarrollador' && !allowedRoles.includes(res.locals.user.roleName)) {
       return res.redirect('/comisiones');
     }
     next();
@@ -67,8 +67,8 @@ router.get('/cartera-deudores', checkRole(), (req, res) => {
   res.render('cartera-deudores', { title: 'Cartera', currentPage: 'cartera-deudores' });
 });
 
-// Solo Gerente, Director, Administrador
-router.get('/prestamos', checkRole(['Gerente', 'Director', 'Administrador']), (req, res) => {
+// Todos: cada rol ve sus préstamos según jerarquía (Asesor en solo lectura)
+router.get('/prestamos', checkRole(), (req, res) => {
   res.render('prestamos', { title: 'Préstamos', currentPage: 'prestamos' });
 });
 
@@ -85,6 +85,14 @@ router.get('/usuarios', checkRole(['Administrador']), (req, res) => {
 // Solo Administrador
 router.get('/registrar-usuario', checkRole(['Administrador']), (req, res) => {
   res.render('registrar-usuario', { title: 'Registrar Usuario', currentPage: 'registrar-usuario' });
+});
+
+// Solo Desarrollador real (bloquea incluso si está en modo simulación)
+router.get('/configuracion', (req, res) => {
+  const real = res.locals.realUser || res.locals.user;
+  if (!real) return res.redirect('/');
+  if (real.roleName !== 'Desarrollador') return res.redirect('/comisiones');
+  res.render('configuracion', { title: 'Configuración', currentPage: 'configuracion' });
 });
 
 router.post('/logout', (req, res) => {

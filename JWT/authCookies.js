@@ -2,8 +2,13 @@ const jwt = require('jsonwebtoken');
 
 const JWT_SECRET      = process.env.JWT_SECRET || 'tu_secreto_seguro';
 const COOKIE_NAME     = 'auth_token';
+const IMPERSONATE_COOKIE_NAME = 'dev_impersonate';
 const COOKIE_MAX_AGE  = 1000 * 60 * 60 * 8; // 8 horas en ms
 const JWT_EXPIRES_IN  = '8h';
+const DEVELOPER_ROLE  = 'Desarrollador';
+
+const isDeveloper = (user) => Boolean(user && user.roleName === DEVELOPER_ROLE);
+const isFullAccessRole = (user) => Boolean(user && ['Administrador', 'Director', DEVELOPER_ROLE].includes(user.roleName));
 
 // ─── Payload que se guarda en el token ───────────────────────────────────────
 const buildPayload = (user) => ({
@@ -37,8 +42,35 @@ const clearAuthCookie = (res) => {
     secure:   process.env.NODE_ENV === 'production',
     sameSite: 'strict',
   });
+  res.clearCookie(IMPERSONATE_COOKIE_NAME, {
+    httpOnly: true,
+    secure:   process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+  });
 };
 
+const setImpersonateCookie = (res, targetUserPayload) => {
+  const token = jwt.sign(
+    { ...targetUserPayload, impersonated: true },
+    JWT_SECRET,
+    { expiresIn: '2h' }
+  );
+  res.cookie(IMPERSONATE_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure:   process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    maxAge:   1000 * 60 * 60 * 2,
+  });
+  return token;
+};
+
+const clearImpersonateCookie = (res) => {
+  res.clearCookie(IMPERSONATE_COOKIE_NAME, {
+    httpOnly: true,
+    secure:   process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+  });
+};
 
 /**
  * injectUserLocals
@@ -47,19 +79,31 @@ const clearAuthCookie = (res) => {
  */
 const injectUserLocals = (req, res, next) => {
   res.locals.isDev = process.env.NODE_ENV === 'development' || process.env.ENABLE_DEV_MODE === 'true';
+  res.locals.isImpersonating = false;
+  res.locals.realUser = null;
   const token = req.cookies?.[COOKIE_NAME];
   if (token) {
     try {
-      const decoded          = jwt.verify(token, JWT_SECRET);
-      res.locals.user        = decoded;
-    //   res.locals.permissions = decoded.permissions || [];
+      const decoded = jwt.verify(token, JWT_SECRET);
+      res.locals.user = decoded;
+      if (decoded.roleName === DEVELOPER_ROLE) {
+        const impToken = req.cookies?.[IMPERSONATE_COOKIE_NAME];
+        if (impToken) {
+          try {
+            const impDecoded = jwt.verify(impToken, JWT_SECRET);
+            res.locals.realUser = decoded;
+            res.locals.isImpersonating = true;
+            res.locals.user = impDecoded;
+          } catch {
+            clearImpersonateCookie(res);
+          }
+        }
+      }
     } catch {
-      res.locals.user        = null;
-    //   res.locals.permissions = [];
+      res.locals.user = null;
     }
   } else {
-    res.locals.user        = null;
-    // res.locals.permissions = [];
+    res.locals.user = null;
   }
   next();
 };
@@ -80,6 +124,37 @@ const authenticate = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
     req.user = decoded; // disponible en req.user para los siguientes handlers
+    req.realUser = null;
+    req.isImpersonating = false;
+
+    if (decoded.roleName === DEVELOPER_ROLE) {
+      const impToken = req.cookies?.[IMPERSONATE_COOKIE_NAME];
+      if (impToken) {
+        try {
+          const impDecoded = jwt.verify(impToken, JWT_SECRET);
+          req.realUser = decoded;
+          req.isImpersonating = true;
+          req.user = impDecoded;
+        } catch {
+          clearImpersonateCookie(res);
+        }
+      }
+    }
+
+    if (
+      req.isImpersonating &&
+      ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) &&
+      req.originalUrl !== '/api/config/impersonate/stop' &&
+      req.originalUrl !== '/logout'
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: 'Modo simulación (solo lectura): sal de la vista simulada para realizar cambios.',
+        data: null,
+        error: 'Read-only impersonation',
+      });
+    }
+
     next();
   } catch (error) {
     clearAuthCookie(res); // limpia cookie inválida o expirada
@@ -97,7 +172,7 @@ const authenticate = (req, res, next) => {
 // ─── Middleware: valida que el rol del usuario esté permitido ─────────────────
 const authorize = (allowedRoles) => {
   return (req, res, next) => {
-    if (!req.user || !allowedRoles.includes(req.user.roleName)) {
+    if (!req.user || (!isDeveloper(req.user) && !allowedRoles.includes(req.user.roleName))) {
       return res.status(403).json({
         success: false,
         message: 'No tienes permiso para realizar esta acción',
@@ -109,4 +184,16 @@ const authorize = (allowedRoles) => {
   };
 };
 
-module.exports = { setAuthCookie, clearAuthCookie, authenticate, injectUserLocals, authorize };
+module.exports = {
+  DEVELOPER_ROLE,
+  isDeveloper,
+  isFullAccessRole,
+  setAuthCookie,
+  clearAuthCookie,
+  setImpersonateCookie,
+  clearImpersonateCookie,
+  IMPERSONATE_COOKIE_NAME,
+  authenticate,
+  injectUserLocals,
+  authorize,
+};

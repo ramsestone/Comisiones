@@ -1,5 +1,6 @@
 const { ObjectId } = require('mongodb');
 const { getDirectorIdsForDevelopment } = require('./directoresPlaza');
+const { getSystemConfig } = require('./systemConfigService');
 
 const DB_NAME = 'roles_usuarios';
 const HORA = 60 * 60 * 1000;
@@ -24,12 +25,21 @@ let enCurso = false;
  * Cada persona recibe un solo aviso con todos sus pendientes. Mientras sigan sin
  * actividad, se repite cada 24 horas.
  */
-async function checkAndNotifyPendingReminders(mongoClient, now = new Date()) {
-  if (!mongoClient || enCurso) return;
+async function checkAndNotifyPendingReminders(mongoClient, now = new Date(), options = {}) {
+  if (!mongoClient || enCurso) return { skipped: true, notified: 0, reason: 'already_running_or_no_client' };
   enCurso = true;
   try {
     const db = mongoClient.db(DB_NAME);
-    const limite = new Date(now.getTime() - HORAS_SIN_ACTIVIDAD * HORA);
+    const cfg = await getSystemConfig(db);
+    if (!options.force && (!cfg.crons?.pending_reminders_enabled || cfg.notifications?.silent_mode)) {
+      return {
+        skipped: true,
+        notified: 0,
+        reason: cfg.notifications?.silent_mode ? 'silent_mode' : 'disabled',
+      };
+    }
+    const horasInactividad = Math.max(1, Number(cfg.crons?.pending_inactivity_hours) || HORAS_SIN_ACTIVIDAD);
+    const limite = new Date(now.getTime() - horasInactividad * HORA);
 
     const estatus = await db.collection('estatus').find({ order: { $in: [1, 3, 5] } }).toArray();
     const ordenPorEstatus = new Map(estatus.map(e => [e._id.toString(), e.order]));
@@ -38,7 +48,7 @@ async function checkAndNotifyPendingReminders(mongoClient, now = new Date()) {
       status: { $in: estatus.map(e => e._id) },
       updated_at: { $lte: limite },
     }).toArray();
-    if (!comisiones.length) return;
+    if (!comisiones.length) return { skipped: false, notified: 0 };
 
     const ids = comisiones.map(c => c._id);
     // Algunos registros antiguos guardaron comision_id como texto
@@ -114,7 +124,7 @@ async function checkAndNotifyPendingReminders(mongoClient, now = new Date()) {
         agregar(adminIds, 'pagar', c);
       }
     }
-    if (!pendientes.size) return;
+    if (!pendientes.size) return { skipped: false, notified: 0 };
 
     // 2. Qué se recordó ya a cada persona en las últimas 24 horas
     const recientes = await db.collection('notificaciones').find({
@@ -145,7 +155,7 @@ async function checkAndNotifyPendingReminders(mongoClient, now = new Date()) {
 
       avisos.push({
         user_id: new ObjectId(uid),
-        message: `🔔 Tienes comisiones sin actividad en más de ${HORAS_SIN_ACTIVIDAD} horas: ${partes.join('; ')}.`,
+        message: `🔔 Tienes comisiones sin actividad en más de ${horasInactividad} horas: ${partes.join('; ')}.`,
         link: items.length === 1 ? `/comisiones?comision=${items[0].id}` : '/comisiones',
         tipo: 'recordatorio_pendientes',
         pendientes: claves,
@@ -154,6 +164,7 @@ async function checkAndNotifyPendingReminders(mongoClient, now = new Date()) {
       });
     }
     if (avisos.length) await db.collection('notificaciones').insertMany(avisos);
+    return { skipped: false, notified: avisos.length };
   } finally {
     enCurso = false;
   }

@@ -5,7 +5,8 @@ const {
     setAuthCookie,
     clearAuthCookie,
     authenticate,
-    authorize
+    authorize,
+    isDeveloper
 } = require('../JWT/authCookies');
 
 const DB_NAME = 'roles_usuarios';
@@ -38,7 +39,8 @@ function toTitleCase(str) {
  * POST /api/users
  */
 router.post('/', authenticate, upload.single('picture'), async (req, res) => {
-    if (req.user.roleName !== 'Administrador') {
+    const isDevRole = isDeveloper(req.user);
+    if (req.user.roleName !== 'Administrador' && !isDevRole) {
         return res.status(403).json({ success: false, message: 'No tienes permiso para realizar esta acción' });
     }
 
@@ -86,6 +88,14 @@ router.post('/', authenticate, upload.single('picture'), async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: 'El rol especificado no existe',
+                data: null,
+                error: null,
+            });
+        }
+        if (roleDoc.name === 'Desarrollador' && !isDevRole) {
+            return res.status(403).json({
+                success: false,
+                message: 'Solo un usuario Desarrollador puede asignar el rol Desarrollador.',
                 data: null,
                 error: null,
             });
@@ -366,14 +376,32 @@ router.put('/:id', authenticate, upload.single('picture'), async (req, res) => {
         const { id } = req.params;
         if (!ObjectId.isValid(id)) return res.status(400).json({ success: false, message: 'ID inválido' });
 
-        const isAdmin = req.user.roleName === 'Administrador';
+        const isDevRole = isDeveloper(req.user);
+        const isAdmin = req.user.roleName === 'Administrador' || isDevRole;
         const isSelf = req.user.id === id;
 
         if (!isAdmin && !isSelf) {
             return res.status(403).json({ success: false, message: 'No tienes permiso para realizar esta acción' });
         }
 
+        const currentUser = await db.collection('usuarios').findOne({ _id: new ObjectId(id) });
+        if (!currentUser) return res.status(404).json({ success: false, message: 'Usuario no encontrado' });
+
+        // Protección estricta del rol Desarrollador
+        const currentRoleDoc = currentUser.role ? await db.collection('roles').findOne({ _id: currentUser.role }) : null;
+        if (currentRoleDoc?.name === 'Desarrollador' && !isDevRole) {
+            return res.status(403).json({ success: false, message: 'Solo un usuario Desarrollador puede modificar esta cuenta.' });
+        }
+
         const { email, role, password, active, phone, blood_type, birth_date, emergency_contact_phone, username, removePicture, manager_ids } = req.body;
+        if (role && isAdmin) {
+            if (!ObjectId.isValid(role)) return res.status(400).json({ success: false, message: 'Rol inválido' });
+            const targetRoleDoc = await db.collection('roles').findOne({ _id: new ObjectId(role) });
+            if (!targetRoleDoc) return res.status(400).json({ success: false, message: 'El rol especificado no existe' });
+            if (targetRoleDoc.name === 'Desarrollador' && !isDevRole) {
+                return res.status(403).json({ success: false, message: 'Solo un usuario Desarrollador puede asignar el rol Desarrollador.' });
+            }
+        }
         let { name, emergency_contact_name } = req.body;
 
         name = name !== undefined ? toTitleCase(name) : undefined;
@@ -406,9 +434,6 @@ router.put('/:id', authenticate, upload.single('picture'), async (req, res) => {
         }
 
         // Manage Picture
-        const currentUser = await db.collection('usuarios').findOne({ _id: new ObjectId(id) });
-        if (!currentUser) return res.status(404).json({ success: false, message: 'Usuario no encontrado' });
-
         const oldPicturePath = currentUser.picture ? path.join(__dirname, '../public', currentUser.picture) : null;
 
         if (req.file) {
@@ -455,7 +480,8 @@ router.delete('/:id/picture', authenticate, async (req, res) => {
         const { id } = req.params;
         if (!ObjectId.isValid(id)) return res.status(400).json({ success: false, message: 'ID inválido' });
 
-        const isAdmin = req.user.roleName === 'Administrador';
+        const isDevRole = isDeveloper(req.user);
+        const isAdmin = req.user.roleName === 'Administrador' || isDevRole;
         const isSelf = req.user.id === id;
 
         if (!isAdmin && !isSelf) {
@@ -464,6 +490,10 @@ router.delete('/:id/picture', authenticate, async (req, res) => {
 
         const currentUser = await db.collection('usuarios').findOne({ _id: new ObjectId(id) });
         if (!currentUser) return res.status(404).json({ success: false, message: 'Usuario no encontrado' });
+        const currentRoleDoc = currentUser.role ? await db.collection('roles').findOne({ _id: currentUser.role }) : null;
+        if (currentRoleDoc?.name === 'Desarrollador' && !isDevRole) {
+            return res.status(403).json({ success: false, message: 'Solo un usuario Desarrollador puede modificar esta cuenta.' });
+        }
 
         if (currentUser.picture) {
             const oldPicturePath = path.join(__dirname, '../public', currentUser.picture);
@@ -494,7 +524,8 @@ router.delete('/:id/picture', authenticate, async (req, res) => {
 });
 
 router.delete('/:id', authenticate, async (req, res) => {
-    if (req.user.roleName !== 'Administrador') {
+    const isDevRole = isDeveloper(req.user);
+    if (req.user.roleName !== 'Administrador' && !isDevRole) {
         return res.status(403).json({ success: false, message: 'No tienes permiso para realizar esta acción' });
     }
     const client = req.app.locals.mongoClient;
@@ -502,6 +533,13 @@ router.delete('/:id', authenticate, async (req, res) => {
     try {
         const { id } = req.params;
         if (!ObjectId.isValid(id)) return res.status(400).json({ success: false, message: 'ID inválido' });
+
+        const targetUser = await db.collection('usuarios').findOne({ _id: new ObjectId(id) });
+        if (!targetUser) return res.status(404).json({ success: false, message: 'Usuario no encontrado' });
+        const targetRoleDoc = targetUser.role ? await db.collection('roles').findOne({ _id: targetUser.role }) : null;
+        if (targetRoleDoc?.name === 'Desarrollador' && !isDevRole) {
+            return res.status(403).json({ success: false, message: 'Solo un usuario Desarrollador puede desactivar esta cuenta.' });
+        }
 
         // Eliminación lógica
         const result = await db.collection('usuarios').updateOne({ _id: new ObjectId(id) }, { $set: { active: false, updated_at: new Date() } });

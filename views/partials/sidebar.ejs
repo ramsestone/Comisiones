@@ -41,16 +41,14 @@
       </a>
     </li>
 
-    <% if (typeof user !== 'undefined' && user && user.roleName !== 'Asesor') { %>
     <li>
       <a href="/prestamos" class="<%= (typeof currentPage !== 'undefined' && currentPage === 'prestamos') ? 'active' : '' %>">
         <i class="fas fa-hand-holding-dollar"></i>
         <span>Préstamos</span>
       </a>
     </li>
-    <% } %>
 
-    <% if (typeof user !== 'undefined' && user && user.roleName === 'Administrador') { %>
+    <% if (typeof user !== 'undefined' && user && ['Administrador', 'Desarrollador'].includes(user.roleName)) { %>
     <li>
       <a href="/usuarios" class="<%= (typeof currentPage !== 'undefined' && currentPage === 'usuarios') ? 'active' : '' %>">
         <i class="fas fa-users-cog"></i>
@@ -61,6 +59,15 @@
       <a href="/registrar-usuario" class="<%= (typeof currentPage !== 'undefined' && currentPage === 'registrar-usuario') ? 'active' : '' %>">
         <i class="fas fa-user-plus"></i>
         <span>Registrar Usuario</span>
+      </a>
+    </li>
+    <% } %>
+
+    <% if (typeof user !== 'undefined' && user && user.roleName === 'Desarrollador') { %>
+    <li>
+      <a href="/configuracion" class="<%= (typeof currentPage !== 'undefined' && currentPage === 'configuracion') ? 'active' : '' %>">
+        <i class="fas fa-sliders"></i>
+        <span>Configuración</span>
       </a>
     </li>
     <% } %>

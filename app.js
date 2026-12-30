@@ -11,6 +11,7 @@ const cron = require('node-cron');
 const { syncEKData } = require('./services/ekSyncService');
 const { checkAndNotifyCancellationReminders } = require('./services/cancellationReminderService');
 const { checkAndNotifyPendingReminders } = require('./services/pendingReminderService');
+const { getSystemConfig, recordCronRun } = require('./services/systemConfigService');
 
 
 const app = express();
@@ -33,6 +34,20 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // ── Inyección global de sesión en vistas ─────────────────────────────────────
 app.use(injectUserLocals);
+
+// ── Inyección global de aviso/banner configurado por Desarrollador ───────────
+app.use(async (req, res, next) => {
+  res.locals.globalBanner = null;
+  try {
+    if (app.locals.mongoClient) {
+      const cfg = await getSystemConfig(app.locals.mongoClient.db('roles_usuarios'));
+      if (cfg?.notifications?.global_banner_enabled && cfg.notifications.global_banner_text) {
+        res.locals.globalBanner = cfg.notifications;
+      }
+    }
+  } catch {}
+  next();
+});
 
 // ── Base de datos ─────────────────────────────────────────────────────────────
 async function connectDatabase() {
@@ -61,6 +76,8 @@ app.use('/v10', require('./routes/v10Router'));
 app.use('/api/users', require('./routes/userRouter'));
 app.use('/api/roles', require('./routes/rolesRouter'));
 app.use('/api/wallet', require('./routes/wallet'));
+app.use('/api/prestamos', require('./routes/prestamosRouter'));
+app.use('/api/config', require('./routes/configRouter'));
 app.use('/api/kpis', require('./routes/kpiRouter'));
 
 // ── 404 ───────────────────────────────────────────────────────────────────────
@@ -92,35 +109,61 @@ connectDatabase().then(() => {
     
     // Iniciar tarea cron para sincronización de EK (cada 10 minutos)
     cron.schedule('*/10 * * * *', async () => {
+      const start = Date.now();
+      const dbCfg = app.locals.mongoClient ? app.locals.mongoClient.db('roles_usuarios') : null;
       try {
+        if (!dbCfg) return;
+        const cfg = await getSystemConfig(dbCfg);
+        if (!cfg.crons?.ek_sync_enabled) return;
         const v10Router = require('./routes/v10Router');
         const pool = v10Router.getPool ? v10Router.getPool() : null;
-        if (pool && app.locals.mongoClient) {
-          const db = app.locals.mongoClient.db('Commission-Management');
-          await syncEKData(pool, db);
+        if (pool && pool.connected) {
+          const result = await syncEKData(pool, app.locals.mongoClient.db('Commission-Management'));
+          await recordCronRun(dbCfg, 'ek_sync', { ok: true, duration_ms: Date.now() - start, message: result?.message || 'OK' });
         }
       } catch (err) {
         console.error('Error en cron job de EK:', err);
+        if (dbCfg) await recordCronRun(dbCfg, 'ek_sync', { ok: false, duration_ms: Date.now() - start, error: err.message });
       }
     });
 
     // Recordatorio automático de descomisiones/cancelaciones a Gerentes (corre los días 1, 10 y 20 a las 09:00 AM)
     cron.schedule('0 9 1,10,20 * *', async () => {
+      const start = Date.now();
+      const dbCfg = app.locals.mongoClient ? app.locals.mongoClient.db('roles_usuarios') : null;
       try {
-        if (app.locals.mongoClient) {
-          await checkAndNotifyCancellationReminders(app.locals.mongoClient);
+        if (!dbCfg) return;
+        const resCron = await checkAndNotifyCancellationReminders(app.locals.mongoClient);
+        if (!resCron?.skipped) {
+          await recordCronRun(dbCfg, 'cancellation_reminders', {
+            ok: true,
+            duration_ms: Date.now() - start,
+            message: `${resCron?.notified ?? 0} recordatorio(s) enviado(s).`,
+          });
         }
       } catch (err) {
         console.error('Error en cron job de recordatorio de descomisiones:', err);
+        if (dbCfg) await recordCronRun(dbCfg, 'cancellation_reminders', { ok: false, duration_ms: Date.now() - start, error: err.message });
       }
     });
 
-    // Recordatorio de comisiones con 24 horas sin actividad (revisa cada hora)
+    // Recordatorio de comisiones con inactividad (revisa cada hora)
     cron.schedule('0 * * * *', async () => {
+      const start = Date.now();
+      const dbCfg = app.locals.mongoClient ? app.locals.mongoClient.db('roles_usuarios') : null;
       try {
-        await checkAndNotifyPendingReminders(app.locals.mongoClient);
+        if (!dbCfg) return;
+        const resCron = await checkAndNotifyPendingReminders(app.locals.mongoClient);
+        if (!resCron?.skipped) {
+          await recordCronRun(dbCfg, 'pending_reminders', {
+            ok: true,
+            duration_ms: Date.now() - start,
+            message: `${resCron?.notified ?? 0} notificación(es) enviada(s).`,
+          });
+        }
       } catch (err) {
         console.error('Error en cron job de recordatorio de pendientes:', err);
+        if (dbCfg) await recordCronRun(dbCfg, 'pending_reminders', { ok: false, duration_ms: Date.now() - start, error: err.message });
       }
     });
   });

@@ -15,7 +15,7 @@
       --green:#60e61a;--green-glow:rgba(96,230,26,0.3);--green-bright:#7af028;
       --white:#ffffff;--muted:#8fada0;
       --amber:#f0a500;--blue:#38c5f5;--red:#e74c3c;--teal:#10b981;
-      --contrato:#38c5f5;--escritura:#7af028;--bono:#f0a500;
+      --contrato:#38c5f5;--escritura:#7af028;--bono:#f0a500;--cancelacion:#94a3b8;--cancelacion-amt:#d97777;--prestamo:#f59e0b;
     }
 
     body {
@@ -46,7 +46,39 @@
     .sum-pill.c-contrato strong{color:var(--contrato);}
     .sum-pill.c-escritura strong{color:var(--escritura);}
     .sum-pill.c-bono strong{color:var(--bono);}
+    .sum-pill.c-cancelacion{border-color:rgba(148,163,184,0.16);opacity:0.78;}
+    .sum-pill.c-cancelacion strong{color:var(--cancelacion-amt);font-size:0.9rem;}
+    .sum-pill.c-prestamo{border-color:rgba(245,158,11,0.35);background:linear-gradient(135deg,rgba(245,158,11,0.08),var(--bg2));}
+    .sum-pill.c-prestamo strong{color:#fcd34d;}
     .sum-pill.c-total strong{color:var(--green-bright);}
+
+    /* CATEGORY TABS */
+    .cat-tabs{display:inline-flex;gap:4px;background:var(--bg2);border:1px solid rgba(96,230,26,0.18);border-radius:100px;padding:4px;}
+    .cat-tab{background:transparent;border:none;color:var(--muted);font-family:'Nunito',sans-serif;font-size:0.76rem;font-weight:800;padding:0.42rem 0.95rem;border-radius:100px;cursor:pointer;transition:all 0.16s;}
+    .cat-tab:hover{color:#fff;}
+    .cat-tab.active{background:rgba(96,230,26,0.14);color:var(--green-bright);}
+    .cat-tab[data-cat="prestamos"].active{background:rgba(245,158,11,0.16);color:#fcd34d;}
+
+    /* LOAN HIST CARD */
+    .loan-hist-block{background:var(--bg2);border:1px solid rgba(245,158,11,0.28);border-left:4px solid var(--prestamo);border-radius:18px;margin-bottom:14px;animation:fadeUp 0.4s ease both;position:relative;z-index:1;overflow:hidden;}
+    .loan-hist-block .loc-header:hover{background:rgba(245,158,11,0.05);}
+    .loan-hist-block .loc-icon{background:linear-gradient(135deg,rgba(245,158,11,0.22),rgba(245,158,11,0.08));border-color:rgba(245,158,11,0.4);color:#fcd34d;}
+    .loan-hist-block .loc-total-amt{color:#fcd34d;}
+    .loan-hist-block .chevron{border-color:rgba(245,158,11,0.4);color:#fcd34d;}
+    .loan-hist-block.open .chevron{transform:rotate(180deg);background:rgba(245,158,11,0.15);border-color:var(--prestamo);}
+    .loan-hist-block.open .phases-body{max-height:1800px;}
+    .phase-pill.prestamo{background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);color:#fcd34d;}
+    .phase-pill.prestamo .phase-dot{background:var(--prestamo);}
+    .loan-hist-body{padding:1.15rem 1.4rem;background:rgba(245,158,11,0.03);}
+    .loan-hist-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.75rem;margin-bottom:1rem;padding:0.75rem 0.9rem;border-radius:12px;background:var(--bg3);border:1px solid rgba(245,158,11,0.14);}
+    .loan-hist-meta div span{display:block;font-size:0.62rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:800;}
+    .loan-hist-meta div strong{font-size:0.82rem;color:#fff;}
+    .loan-hist-desc{font-size:0.85rem;color:#e2e8f0;margin-bottom:0.9rem;line-height:1.45;}
+    .loan-hist-inst-list{display:flex;flex-direction:column;gap:6px;margin-top:0.5rem;}
+    .loan-hist-inst{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0.55rem 0.85rem;border-radius:10px;background:var(--bg3);border:1px solid rgba(245,158,11,0.14);font-size:0.8rem;}
+    .loan-hist-inst small{display:block;color:var(--muted);font-size:0.68rem;}
+    .loan-hist-inst strong{font-family:'Space Mono',monospace;color:#fcd34d;}
+    .loan-hist-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:0.9rem;padding-top:0.75rem;border-top:1px dashed rgba(245,158,11,0.18);}
 
     /* CONTROLS */
     .controls-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.4rem;animation:fadeUp 0.4s ease both;}
@@ -84,9 +116,6 @@
     .novu-select-option:hover{background:rgba(96,230,26,0.15);}
     .novu-select-option.selected{background:rgba(96,230,26,0.22);color:var(--green-bright);}
     .novu-no-results{padding:14px;text-align:center;color:var(--muted);font-size:0.82rem;}
-    .novu-select-dropdown::-webkit-scrollbar{width:6px;}
-    .novu-select-dropdown::-webkit-scrollbar-track{background:rgba(30,48,48,0.5);border-radius:6px;}
-    .novu-select-dropdown::-webkit-scrollbar-thumb{background:rgba(96,230,26,0.45);border-radius:6px;}
 
     /* LOCATION BLOCK */
     .location-block{background:var(--bg2);border:1px solid rgba(96,230,26,0.14);border-radius:18px;margin-bottom:14px;animation:fadeUp 0.4s ease both;position:relative;z-index:1;}
@@ -101,10 +130,15 @@
     .phase-pill.contrato{background:rgba(56,197,245,0.1);border:1px solid rgba(56,197,245,0.3);color:var(--contrato);}
     .phase-pill.escritura{background:rgba(122,240,40,0.1);border:1px solid rgba(122,240,40,0.3);color:var(--escritura);}
     .phase-pill.bono{background:rgba(240,165,0,0.1);border:1px solid rgba(240,165,0,0.3);color:var(--bono);}
+    .phase-pill.cancelacion{background:rgba(148,163,184,0.07);border:1px solid rgba(148,163,184,0.22);color:var(--muted);font-weight:700;}
     .phase-dot{width:6px;height:6px;border-radius:50%;}
     .phase-pill.contrato .phase-dot{background:var(--contrato);}
     .phase-pill.escritura .phase-dot{background:var(--escritura);}
     .phase-pill.bono .phase-dot{background:var(--bono);}
+    .phase-pill.cancelacion .phase-dot{background:var(--cancelacion);opacity:0.75;}
+    .location-block.only-cancel{border-color:rgba(148,163,184,0.14);}
+    .location-block.only-cancel .loc-icon{background:rgba(148,163,184,0.08);border-color:rgba(148,163,184,0.2);color:var(--muted);}
+    .location-block.only-cancel .loc-name{color:rgba(255,255,255,0.84);}
     .loc-total{text-align:right;flex-shrink:0;}
     .loc-total-label{font-size:0.62rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;}
     .loc-total-amt{font-family:'Space Mono',monospace;font-size:0.92rem;color:var(--white);font-weight:700;margin-top:1px;}
@@ -113,7 +147,7 @@
 
     /* PHASES */
     .phases-body{max-height:0;overflow:hidden;transition:max-height 0.45s cubic-bezier(0.4,0,0.2,1);}
-    .location-block.open .phases-body{max-height:1400px;}
+    .location-block.open .phases-body{max-height:2400px;}
     .phases-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:0;}
     .phase-col{padding:1.2rem 1.4rem;position:relative;}
     .phase-col.contrato-col{border-right:1px solid rgba(56,197,245,0.1);}
@@ -169,10 +203,32 @@
     .ltc-val.c{color:var(--contrato);}
     .ltc-val.e{color:var(--escritura);}
     .ltc-val.b{color:var(--bono);}
+    .ltc-val.x{color:var(--cancelacion-amt);font-size:0.82rem;}
     .ltc-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;flex-shrink:0;}
     .ltc-icon.c{background:rgba(56,197,245,0.1);color:var(--contrato);}
     .ltc-icon.e{background:rgba(122,240,40,0.1);color:var(--escritura);}
     .ltc-icon.b{background:rgba(240,165,0,0.1);color:var(--bono);}
+    .ltc-icon.x{background:rgba(148,163,184,0.1);color:var(--cancelacion);}
+
+    /* ── Sección secundaria de Cancelaciones ── */
+    .cancel-section{padding:0.95rem 1.4rem;background:rgba(10,20,20,0.35);border-top:1px dashed rgba(148,163,184,0.16);}
+    .location-block.only-cancel .cancel-section{border-top:none;}
+    .cancel-section-head{display:flex;align-items:center;gap:8px;margin-bottom:0.75rem;font-size:0.76rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;}
+    .cancel-section-head i{color:var(--cancelacion);opacity:0.85;}
+    .cancel-entry{background:rgba(255,255,255,0.02);border:1px solid rgba(148,163,184,0.14);border-radius:10px;padding:0.75rem 0.9rem;margin-bottom:0.65rem;}
+    .cancel-entry:last-child{margin-bottom:0;}
+    .cancel-entry-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:0.6rem;}
+    .cancel-entry-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.7rem;color:var(--muted);font-weight:600;}
+    .cancel-target-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:0.62rem;font-weight:700;background:rgba(148,163,184,0.1);border:1px solid rgba(148,163,184,0.2);color:var(--cancelacion);}
+    .cancel-stats{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:0.45rem 0.7rem;border-radius:8px;background:rgba(15,30,30,0.45);margin-bottom:0.55rem;}
+    .cancel-stats .phase-price-label{font-size:0.6rem;}
+    .cancel-stats .phase-price-val{font-size:0.8rem;color:rgba(255,255,255,0.82);}
+    .cancel-amt{font-family:'Space Mono',monospace;font-size:0.82rem;font-weight:700;color:var(--cancelacion-amt);}
+    .cancel-p-list{display:flex;flex-wrap:wrap;gap:6px;}
+    .cancel-p-chip{display:inline-flex;align-items:center;gap:8px;padding:0.35rem 0.65rem;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(148,163,184,0.14);font-size:0.72rem;}
+    .cancel-p-name{font-weight:700;color:rgba(255,255,255,0.86);}
+    .cancel-p-role{font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;}
+    .cancel-p-amt{font-family:'Space Mono',monospace;font-size:0.72rem;font-weight:700;color:var(--cancelacion-amt);}
 
     /* ESTADO */
     .list-loading{display:flex;align-items:center;justify-content:center;gap:12px;padding:3rem;color:var(--green);font-weight:700;font-size:0.9rem;}
@@ -362,7 +418,12 @@
   <div class="controls-bar">
     <div class="search-wrap">
       <i class="fas fa-search"></i>
-      <input class="search-input" id="searchInput" type="text" placeholder="Buscar por cliente, desarrollo, empresa, ubicación, participante…">
+      <input class="search-input" id="searchInput" type="text" placeholder="Buscar por cliente, desarrollo, empresa, ubicación, participante o préstamo…">
+    </div>
+    <div class="cat-tabs" id="catTabs">
+      <button type="button" class="cat-tab active" data-cat="todos" onclick="setCategoryFilter(this)">Todos</button>
+      <button type="button" class="cat-tab" data-cat="comisiones" onclick="setCategoryFilter(this)">Comisiones</button>
+      <button type="button" class="cat-tab" data-cat="prestamos" onclick="setCategoryFilter(this)"><i class="fas fa-hand-holding-dollar"></i> Préstamos</button>
     </div>
   </div>
 
@@ -421,7 +482,18 @@ const AV_COLORS = ['av-teal', 'av-green', 'av-pink', 'av-amber', 'av-purple'];
 // ── Estado ────────────────────────────────────────────────────────────────────
 let USER = null;
 let ALL_DATA = null;
+let ALL_LOANS = [];
+let CATEGORY_FILTER = 'todos';
 const filters = { compania: null, desarrollo: null, ubicacion: null, search: '' };
+
+function setCategoryFilter(el) {
+  CATEGORY_FILTER = el.dataset.cat || 'todos';
+  document.querySelectorAll('#catTabs .cat-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const fs = document.querySelector('.filters-section');
+  if (fs) fs.style.display = CATEGORY_FILTER === 'prestamos' ? 'none' : '';
+  applyFilters();
+}
 
 // ── Fetch ─────────────────────────────────────────────────────────────────────
 async function fetchHistorial() {
@@ -430,6 +502,18 @@ async function fetchHistorial() {
   const j = await res.json();
   if (!j.success) throw new Error(j.message || 'Error del servidor');
   return j.data || [];
+}
+
+async function fetchPrestamosHistorial() {
+  try {
+    const res = await fetch('/api/prestamos/historial', { credentials: 'include', cache: 'no-store' });
+    if (!res.ok) return [];
+    const j = await res.json();
+    return j.success ? (j.data || []) : [];
+  } catch (e) {
+    console.warn('Error cargando historial de préstamos:', e);
+    return [];
+  }
 }
 
 // ── NOVU Select ───────────────────────────────────────────────────────────────
@@ -606,7 +690,8 @@ function buildPhaseCol(fases, tipo, loc) {
     return `<div class="phase-col ${cls}"></div>`;
   }
 
-  const canRevert = typeof USER !== 'undefined' && USER && ['Administrador', 'Director'].includes(USER.roleName);
+  const isDevRole = typeof USER !== 'undefined' && USER && USER.roleName === 'Desarrollador';
+  const canRevert = typeof USER !== 'undefined' && USER && ['Administrador', 'Director', 'Desarrollador'].includes(USER.roleName);
   const locTitle = (loc?.development || '') + (loc?.locationText ? ' — ' + loc.locationText : '');
 
   const phasesHtml = arr.map(fase => {
@@ -617,11 +702,21 @@ function buildPhaseCol(fases, tipo, loc) {
           <div class="phase-col-date">
             <i class="fas fa-calendar-alt" style="margin-right:4px;opacity:0.6;"></i>${fmtDate(fase.operation_date)}
           </div>
-          ${canRevert ? `
-            <button class="btn-revert-pago" onclick="confirmarRevertirPago('${fase._id}', '${escapeAttr(locTitle)} (${label})', event)" title="Retornar comisión a Pendiente por Pagar">
-              <i class="fas fa-undo-alt"></i> Retornar a pendiente de pago
-            </button>
-          ` : ''}
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            ${isDevRole ? `
+              <a href="/registrar-comision?edit=${fase._id}" class="btn-revert-pago" style="text-decoration:none; border-color:rgba(139,92,246,0.45); color:#c4b5fd; background:rgba(139,92,246,0.1);" title="Editar comisión pagada">
+                <i class="fas fa-pen"></i> Editar
+              </a>
+              <button class="btn-revert-pago" style="border-color:rgba(239,68,68,0.45); color:#f87171; background:rgba(239,68,68,0.1);" onclick="confirmarEliminarHist('${fase._id}', '${escapeAttr(locTitle)} (${label})', event)" title="Eliminar en cascada">
+                <i class="fas fa-trash"></i> Eliminar
+              </button>
+            ` : ''}
+            ${canRevert ? `
+              <button class="btn-revert-pago" onclick="confirmarRevertirPago('${fase._id}', '${escapeAttr(locTitle)} (${label})', event)" title="Retornar comisión a Pendiente por Pagar">
+                <i class="fas fa-undo-alt"></i> Retornar a pendiente de pago
+              </button>
+            ` : ''}
+          </div>
         </div>
         <div class="phase-price-row">
           <div>
@@ -647,43 +742,132 @@ function buildPhaseCol(fases, tipo, loc) {
     </div>`;
 }
 
+function buildCancelSection(cancelaciones, loc) {
+  const arr = Array.isArray(cancelaciones) ? cancelaciones : [];
+  if (!arr.length) return '';
+
+  const isDevRole = typeof USER !== 'undefined' && USER && USER.roleName === 'Desarrollador';
+  const canRevert = typeof USER !== 'undefined' && USER && ['Administrador', 'Director', 'Desarrollador'].includes(USER.roleName);
+  const locTitle = (loc?.development || '') + (loc?.locationText ? ' — ' + loc.locationText : '');
+
+  const entriesHtml = arr.map(fase => {
+    const total = phaseTotal(fase);
+    const targetLabel = fase.penalty_target === 'miembros'
+      ? 'Penalización a miembros'
+      : (fase.penalty_target === 'cliente' ? 'Penalización al cliente' : '');
+    const visibleParts = (fase.participantes || []).filter(p => {
+      if (typeof USER !== 'undefined' && USER && USER.roleName === 'Asesor') {
+        return p.role_in_comision === 'asesor';
+      }
+      if (typeof USER !== 'undefined' && USER && USER.roleName === 'Gerente') {
+        return p.role_in_comision !== 'director';
+      }
+      return true;
+    });
+    const partsChips = visibleParts.map(p => {
+      const name = p.usuario?.name || '?';
+      const role = p.role_in_comision === 'asesor' ? 'Asesor' : p.role_in_comision === 'gerente' ? 'Gerente' : (p.role_in_comision || '');
+      const pct = p.percentage != null ? Number((p.percentage * 100).toFixed(4)).toLocaleString('es-MX', { maximumFractionDigits: 3 }) : '0';
+      return `
+        <div class="cancel-p-chip">
+          <span class="cancel-p-name">${name}</span>
+          <span class="cancel-p-role">${role} · ${pct}%</span>
+          <span class="cancel-p-amt">${fmt(p.commission_amount || 0)}</span>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="cancel-entry">
+        <div class="cancel-entry-top">
+          <div class="cancel-entry-meta">
+            <span><i class="fas fa-calendar-alt" style="margin-right:4px;opacity:0.6;"></i>${fmtDate(fase.operation_date)}</span>
+            ${targetLabel ? `<span class="cancel-target-tag">${targetLabel}</span>` : ''}
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            ${isDevRole ? `
+              <a href="/registrar-comision?edit=${fase._id}" class="btn-revert-pago" style="text-decoration:none; border-color:rgba(139,92,246,0.45); color:#c4b5fd; background:rgba(139,92,246,0.1);" title="Editar cancelación pagada">
+                <i class="fas fa-pen"></i> Editar
+              </a>
+              <button class="btn-revert-pago" style="border-color:rgba(239,68,68,0.45); color:#f87171; background:rgba(239,68,68,0.1);" onclick="confirmarEliminarHist('${fase._id}', '${escapeAttr(locTitle)} (Cancelación)', event)" title="Eliminar en cascada">
+                <i class="fas fa-trash"></i> Eliminar
+              </button>
+            ` : ''}
+            ${canRevert ? `
+              <button class="btn-revert-pago" onclick="confirmarRevertirPago('${fase._id}', '${escapeAttr(locTitle)} (Cancelación)', event)" title="Retornar cancelación a Pendiente por Pagar">
+                <i class="fas fa-undo-alt"></i> Retornar a pendiente de pago
+              </button>
+            ` : ''}
+          </div>
+        </div>
+        <div class="cancel-stats">
+          <div>
+            <div class="phase-price-label">Precio de venta</div>
+            <div class="phase-price-val">${fmt(fase.sale_price)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="phase-price-label">Descomisión</div>
+            <div class="cancel-amt">${fmt(total)}</div>
+          </div>
+        </div>
+        <div class="cancel-p-list">${partsChips}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="cancel-section">
+      <div class="cancel-section-head">
+        <i class="fas fa-ban"></i>
+        <span>Cancelación (${arr.length})</span>
+      </div>
+      ${entriesHtml}
+    </div>`;
+}
+
 function buildLocationBlock(loc, idx) {
   const cTotal = phaseTotal(loc.contrato);
   const eTotal = phaseTotal(loc.escritura);
   const bTotal = phaseTotal(loc.bono);
-  const grand  = cTotal + eTotal + bTotal;
+  const xTotal = phaseTotal(loc.cancelacion);
+  const grand  = cTotal + eTotal + bTotal + xTotal;
   const locText = loc.locationText || '';
-  const hasBono = loc.bono && loc.bono.length > 0;
+  const hasBono = Boolean(loc.bono && loc.bono.length > 0);
+  const hasCancel = Boolean(loc.cancelacion && loc.cancelacion.length > 0);
+  const hasNormal = Boolean((loc.contrato && loc.contrato.length > 0) || (loc.escritura && loc.escritura.length > 0) || hasBono);
+  const onlyCancel = hasCancel && !hasNormal;
 
   const block = document.createElement('div');
-  block.className = 'location-block';
+  block.className = `location-block${onlyCancel ? ' only-cancel' : ''}`;
   block.id = `loc-${loc.id}`;
   block.style.animationDelay = `${idx * 0.05}s`;
   block.innerHTML = `
     <div class="loc-header" onclick="toggleLoc('${loc.id}')">
-      <div class="loc-icon"><i class="fas fa-building"></i></div>
+      <div class="loc-icon"><i class="fas ${onlyCancel ? 'fa-ban' : 'fa-building'}"></i></div>
       <div class="loc-info">
         <div class="loc-name">${loc.development} — ${locText}</div>
         <div class="loc-sub">${loc.company}</div>
       </div>
       <div class="loc-phases">
-        <div class="phase-pill contrato"><div class="phase-dot"></div>Contrato</div>
-        <div class="phase-pill escritura"><div class="phase-dot"></div>Escritura</div>
+        ${hasNormal ? '<div class="phase-pill contrato"><div class="phase-dot"></div>Contrato</div>' : ''}
+        ${hasNormal ? '<div class="phase-pill escritura"><div class="phase-dot"></div>Escritura</div>' : ''}
         ${hasBono ? '<div class="phase-pill bono"><div class="phase-dot"></div>Bono</div>' : ''}
+        ${hasCancel ? '<div class="phase-pill cancelacion"><div class="phase-dot"></div>Cancelación</div>' : ''}
       </div>
       <div class="loc-total">
-        <div class="loc-total-label">Total comisiones</div>
-        <div class="loc-total-amt">${fmt(grand)}</div>
+        <div class="loc-total-label">${onlyCancel ? 'Total descomisión' : 'Total comisiones'}</div>
+        <div class="loc-total-amt" ${onlyCancel ? 'style="color:var(--cancelacion-amt);font-size:0.86rem;"' : ''}>${fmt(grand)}</div>
       </div>
       <div class="chevron"><i class="fas fa-chevron-down"></i></div>
     </div>
     <div class="phases-body" id="pb-${loc.id}">
+      ${hasNormal ? `
       <div class="phases-grid">
         ${buildPhaseCol(loc.contrato, 'contrato', loc)}
         ${buildPhaseCol(loc.escritura, 'escritura', loc)}
         ${hasBono ? buildPhaseCol(loc.bono, 'bono', loc) : ''}
-      </div>
+      </div>` : ''}
+      ${buildCancelSection(loc.cancelacion, loc)}
       <div class="loc-totals-row">
+        ${hasNormal ? `
         <div class="loc-total-cell">
           <div class="ltc-icon c"><i class="fas fa-file-signature"></i></div>
           <div><div class="ltc-label">Total Contrato</div><div class="ltc-val c">${fmt(cTotal)}</div></div>
@@ -696,8 +880,16 @@ function buildLocationBlock(loc, idx) {
         <div class="loc-total-cell" style="border-left:1px solid rgba(96,230,26,0.08);">
           <div class="ltc-icon b"><i class="fas fa-gift"></i></div>
           <div><div class="ltc-label">Total Bono</div><div class="ltc-val b">${fmt(bTotal)}</div></div>
-        </div>
-        ` : ''}
+        </div>` : ''}
+        ${hasCancel ? `
+        <div class="loc-total-cell" style="border-left:1px solid rgba(148,163,184,0.12);">
+          <div class="ltc-icon x"><i class="fas fa-ban"></i></div>
+          <div><div class="ltc-label">Cancelación</div><div class="ltc-val x">${fmt(xTotal)}</div></div>
+        </div>` : ''}` : `
+        <div class="loc-total-cell">
+          <div class="ltc-icon x"><i class="fas fa-ban"></i></div>
+          <div><div class="ltc-label">Total Cancelación</div><div class="ltc-val x">${fmt(xTotal)}</div></div>
+        </div>`}
       </div>
     </div>`;
   return block;
@@ -705,24 +897,113 @@ function buildLocationBlock(loc, idx) {
 
 function toggleLoc(id) {
   const block = document.getElementById(`loc-${id}`);
+  if (!block) return;
   const wasOpen = block.classList.contains('open');
-  document.querySelectorAll('.location-block.open').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.location-block.open, .loan-hist-block.open').forEach(b => b.classList.remove('open'));
   if (!wasOpen) block.classList.add('open');
 }
 
-function renderSummary(data) {
+function toggleLoanHist(id) {
+  const block = document.getElementById(`loan-hist-${id}`);
+  if (!block) return;
+  const wasOpen = block.classList.contains('open');
+  document.querySelectorAll('.location-block.open, .loan-hist-block.open').forEach(b => b.classList.remove('open'));
+  if (!wasOpen) block.classList.add('open');
+}
+
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+function buildLoanHistBlock(loan, idx) {
+  const isDevRole = typeof USER !== 'undefined' && USER && USER.roleName === 'Desarrollador';
+  const canRevert = typeof USER !== 'undefined' && USER && ['Administrador', 'Director', 'Desarrollador'].includes(USER.roleName);
+  const approvedInsts = (loan.installments || []).filter(i => i.status === 'approved');
+  const benName = loan.beneficiary?.name || 'Usuario';
+  const benRole = loan.beneficiary?.roleName || '';
+  const block = document.createElement('div');
+  block.className = 'loan-hist-block';
+  block.id = `loan-hist-${loan._id}`;
+  block.style.animationDelay = `${idx * 0.04}s`;
+  block.innerHTML = `
+    <div class="loc-header" onclick="toggleLoanHist('${loan._id}')">
+      <div class="loc-icon"><i class="fas fa-hand-holding-dollar"></i></div>
+      <div class="loc-info">
+        <div class="loc-name">${escHtml(benName)} <span style="font-size:0.72rem;color:#fcd34d;font-weight:700;">· ${escHtml(benRole)}</span></div>
+        <div class="loc-sub">${escHtml(loan.description || `Registrado por ${loan.creator?.name || '—'}`)}</div>
+      </div>
+      <div class="loc-phases">
+        <div class="phase-pill prestamo"><div class="phase-dot"></div>Préstamo Liquidado</div>
+      </div>
+      <div class="loc-total">
+        <div class="loc-total-label">Liquidado el ${fmtDate(loan.paid_at)}</div>
+        <div class="loc-total-amt">${fmt(loan.amount)}</div>
+      </div>
+      <div class="chevron"><i class="fas fa-chevron-down"></i></div>
+    </div>
+    <div class="phases-body">
+      <div class="loan-hist-body">
+        ${loan.description ? `<div class="loan-hist-desc">${escHtml(loan.description)}</div>` : ''}
+        <div class="loan-hist-meta">
+          <div><span>Fecha préstamo</span><strong>${new Date(loan.loan_date).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })}</strong></div>
+          <div><span>Fecha liquidación</span><strong>${fmtDate(loan.paid_at)}</strong></div>
+          <div><span>Registrado por</span><strong>${escHtml(loan.creator?.name || '—')}</strong></div>
+          <div><span>Verificó Dirección</span><strong>${escHtml(loan.verified_by?.name || '—')}</strong></div>
+          <div><span>Visto bueno Admin</span><strong>${escHtml(loan.paid_by?.name || '—')}</strong></div>
+        </div>
+        <div class="filters-title" style="margin-bottom:0.4rem;color:#fcd34d;"><i class="fas fa-receipt" style="color:#f59e0b;"></i> Abonos aplicados (${approvedInsts.length})</div>
+        <div class="loan-hist-inst-list">
+          ${approvedInsts.length ? approvedInsts.map(a => `
+            <div class="loan-hist-inst">
+              <div>
+                <strong>Abono #${a.installment_number}</strong>${a.note ? ` · ${escHtml(a.note)}` : ''}
+                <small>${fmtDate(a.approved_at)} · Aprobó: ${escHtml(a.approved_by?.name || 'Admin')}</small>
+              </div>
+              <strong>${fmt(a.amount)}</strong>
+            </div>`).join('') : '<div style="font-size:0.78rem;color:var(--muted);">Sin detalle de abonos.</div>'}
+        </div>
+        ${(isDevRole || canRevert) ? `
+          <div class="loan-hist-actions">
+            ${isDevRole ? `
+              <button class="btn-revert-pago" style="border-color:rgba(239,68,68,0.45); color:#f87171; background:rgba(239,68,68,0.1);" onclick="confirmarEliminarPrestamoHist('${loan._id}', '${escapeAttr(benName)}', event)">
+                <i class="fas fa-trash"></i> Eliminar préstamo
+              </button>
+            ` : ''}
+            ${canRevert ? `
+              <button class="btn-revert-pago" onclick="confirmarRevertirPrestamo('${loan._id}', '${escapeAttr(benName)}', event)">
+                <i class="fas fa-undo-alt"></i> Retornar a pendiente de pago
+              </button>
+            ` : ''}
+          </div>` : ''}
+      </div>
+    </div>`;
+  return block;
+}
+
+function renderSummary(data, loansData = []) {
   const totalC = data.reduce((a, l) => a + phaseTotal(l.contrato), 0);
   const totalE = data.reduce((a, l) => a + phaseTotal(l.escritura), 0);
+  const totalB = data.reduce((a, l) => a + phaseTotal(l.bono), 0);
+  const totalX = data.reduce((a, l) => a + phaseTotal(l.cancelacion), 0);
+  const cancelCount = data.reduce((a, l) => a + (l.cancelacion?.length || 0), 0);
+  const loansTotal = loansData.reduce((a, l) => a + Number(l.amount || 0), 0);
+  const showCom = CATEGORY_FILTER !== 'prestamos';
+  const showLoans = CATEGORY_FILTER !== 'comisiones' && (loansData.length > 0 || CATEGORY_FILTER === 'prestamos');
   document.getElementById('summaryRow').innerHTML = `
-    <div class="sum-pill"><span>Ubicaciones</span><strong>${data.length}</strong></div>
-    <div class="sum-pill c-contrato"><span>Comisiones Contrato</span><strong>${fmt(totalC)}</strong></div>
-    <div class="sum-pill c-escritura"><span>Comisiones Escritura</span><strong>${fmt(totalE)}</strong></div>
-    <div class="sum-pill c-total"><span>Gran Total</span><strong>${fmt(totalC + totalE)}</strong></div>`;
+    ${showCom ? `
+      <div class="sum-pill"><span>Ubicaciones</span><strong>${data.length}</strong></div>
+      <div class="sum-pill c-contrato"><span>Comisiones Contrato</span><strong>${fmt(totalC)}</strong></div>
+      <div class="sum-pill c-escritura"><span>Comisiones Escritura</span><strong>${fmt(totalE)}</strong></div>
+      ${cancelCount > 0 ? `<div class="sum-pill c-cancelacion"><span>Cancelaciones (${cancelCount})</span><strong>${fmt(totalX)}</strong></div>` : ''}
+      <div class="sum-pill c-total"><span>Gran Total</span><strong>${fmt(totalC + totalE + totalB + totalX)}</strong></div>
+    ` : ''}
+    ${showLoans ? `<div class="sum-pill c-prestamo"><span>Préstamos liquidados (${loansData.length})</span><strong>${fmt(loansTotal)}</strong></div>` : ''}`;
 }
 
 function applyFilters() {
   if (!ALL_DATA) return;
-  const filtered = ALL_DATA.filter(d => {
+  const hasLocFilter = Boolean(filters.compania || filters.desarrollo || filters.ubicacion);
+  const filtered = CATEGORY_FILTER === 'prestamos' ? [] : ALL_DATA.filter(d => {
     if (filters.compania   && d.company          !== filters.compania)   return false;
     if (filters.desarrollo && d.development       !== filters.desarrollo) return false;
     if (filters.ubicacion  && d.locationText       !== filters.ubicacion)  return false;
@@ -733,19 +1014,30 @@ function applyFilters() {
         ...getNames(d.contrato),
         ...getNames(d.escritura),
         ...getNames(d.bono),
+        ...getNames(d.cancelacion),
       ].join(' ').toLowerCase();
       if (!hay.includes(filters.search)) return false;
     }
     return true;
   });
-  renderSummary(filtered);
+
+  const filteredLoans = (CATEGORY_FILTER === 'comisiones' || (CATEGORY_FILTER === 'todos' && hasLocFilter))
+    ? []
+    : (ALL_LOANS || []).filter(l => {
+        if (!filters.search) return true;
+        const hay = [l.beneficiary?.name, l.beneficiary?.username, l.creator?.name, l.description].join(' ').toLowerCase();
+        return hay.includes(filters.search);
+      });
+
+  renderSummary(filtered, filteredLoans);
   const list = document.getElementById('locationList');
   list.innerHTML = '';
-  if (!filtered.length) {
+  if (!filtered.length && !filteredLoans.length) {
     list.innerHTML = '<div class="no-results"><i class="fas fa-search"></i>Sin resultados para los filtros aplicados</div>';
     return;
   }
   filtered.forEach((loc, i) => list.appendChild(buildLocationBlock(loc, i)));
+  filteredLoans.forEach((loan, i) => list.appendChild(buildLoanHistBlock(loan, i)));
 }
 
 function updateClearBtn() {
@@ -795,6 +1087,73 @@ function closeRevertModal() {
   if (m) m.remove();
 }
 
+async function confirmarEliminarHist(faseId, titulo, e) {
+  if (e) e.stopPropagation();
+  if (document.getElementById('histDeleteModal')) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'histDeleteModal';
+  overlay.innerHTML = `
+    <div class="hist-modal" role="dialog" aria-modal="true" style="max-width:460px;">
+      <div class="modal-icon-wrap" style="background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.35);">
+        <i class="fas fa-trash" style="color:#f87171;"></i>
+      </div>
+      <h3>Eliminar en cascada</h3>
+      <p style="margin-bottom:10px;"><strong>${titulo}</strong></p>
+      <div id="histImpactBox" style="background:rgba(255,255,255,0.03); border:1px solid rgba(148,163,184,0.2); border-radius:10px; padding:10px 12px; font-size:0.78rem; color:var(--muted); margin-bottom:12px;">
+        Calculando impacto en cartera…
+      </div>
+      <input id="histDelReason" type="text" placeholder="Motivo (auditoría, obligatorio)" style="width:100%; background:var(--bg3); color:var(--white); border:1px solid rgba(148,163,184,0.25); border-radius:8px; padding:8px 10px; font-size:0.82rem; margin-bottom:10px;" />
+      <label style="display:flex; align-items:center; gap:7px; font-size:0.78rem; color:var(--muted); margin-bottom:16px; cursor:pointer;">
+        <input id="histDelSilent" type="checkbox" checked /> No enviar notificaciones a usuarios
+      </label>
+      <div class="hist-modal-btns">
+        <button class="mbtn" onclick="document.getElementById('histDeleteModal')?.remove()">Cancelar</button>
+        <button class="mbtn" id="confirmHistDelBtn" style="background:#dc2626; border:none; color:#fff;" onclick="doEliminarHist('${faseId}')">Eliminar todo</button>
+      </div>
+    </div>`;
+  overlay.addEventListener('click', ev => { if (ev.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+  try {
+    const r = await fetch(`/api/comisiones/${faseId}/dev-impact`, { credentials: 'include' });
+    const j = await r.json();
+    const box = document.getElementById('histImpactBox');
+    if (box && j.success) {
+      const c = j.data.counts;
+      box.innerHTML = `Participantes: <strong>${c.participantes}</strong> · Mov. cartera: <strong style="color:#fbbf24;">${c.wallet_transactions}</strong> · Deudas: <strong style="color:#f87171;">${c.debts}</strong> · Parc.: <strong>${c.installments}</strong>`;
+    } else if (box) {
+      box.textContent = j.message || 'Sin datos de impacto.';
+    }
+  } catch (err) {
+    const box = document.getElementById('histImpactBox');
+    if (box) box.textContent = 'Error al consultar impacto.';
+  }
+}
+
+async function doEliminarHist(faseId) {
+  const reason = (document.getElementById('histDelReason')?.value || '').trim();
+  if (reason.length < 3) { showToast('Debes indicar un motivo de al menos 3 caracteres.'); return; }
+  const silent = Boolean(document.getElementById('histDelSilent')?.checked);
+  const btn = document.getElementById('confirmHistDelBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Eliminando…'; }
+  try {
+    const res = await fetch(`/api/comisiones/eliminar/${faseId}`, {
+      method: 'DELETE', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason, silent }),
+    });
+    const j = await res.json();
+    document.getElementById('histDeleteModal')?.remove();
+    if (!j.success) { showToast(j.message || 'Error al eliminar'); return; }
+    showToast('✓ ' + (j.message || 'Eliminada correctamente'));
+    ALL_DATA = await fetchHistorial();
+    populateFilters(ALL_DATA);
+    applyFilters();
+  } catch (err) {
+    document.getElementById('histDeleteModal')?.remove();
+    showToast('Error de conexión al eliminar');
+  }
+}
+
 async function doRevertirPago(faseId) {
   const btn = document.getElementById('confirmRevertBtn');
   if (btn) {
@@ -831,6 +1190,40 @@ async function doRevertirPago(faseId) {
   }
 }
 
+async function confirmarRevertirPrestamo(loanId, benName, e) {
+  if (e) e.stopPropagation();
+  if (!confirm(`¿Retornar el préstamo liquidado de ${benName} a Pendiente de Pago?`)) return;
+  try {
+    const res = await fetch(`/api/prestamos/${loanId}/revertir-pago`, { method: 'PATCH', credentials: 'include' });
+    const j = await res.json();
+    if (!j.success) { showToast(j.message || 'Error al retornar préstamo'); return; }
+    showToast('✓ ' + j.message);
+    ALL_LOANS = await fetchPrestamosHistorial();
+    applyFilters();
+  } catch (err) {
+    showToast('Error de conexión al retornar préstamo');
+  }
+}
+
+async function confirmarEliminarPrestamoHist(loanId, benName, e) {
+  if (e) e.stopPropagation();
+  const reason = prompt(`Motivo de auditoría para eliminar en cascada el préstamo de ${benName}:`);
+  if (!reason || reason.trim().length < 3) return;
+  try {
+    const res = await fetch(`/api/prestamos/${loanId}`, {
+      method: 'DELETE', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason: reason.trim() }),
+    });
+    const j = await res.json();
+    if (!j.success) { showToast(j.message || 'Error al eliminar préstamo'); return; }
+    showToast('✓ ' + j.message);
+    ALL_LOANS = await fetchPrestamosHistorial();
+    applyFilters();
+  } catch (err) {
+    showToast('Error de conexión al eliminar préstamo');
+  }
+}
+
 // ── Bootstrap ─────────────────────────────────────────────────────────────────
 async function init() {
   const list = document.getElementById('locationList');
@@ -848,7 +1241,7 @@ async function init() {
   }
 
   try {
-    ALL_DATA = await fetchHistorial();
+    [ALL_DATA, ALL_LOANS] = await Promise.all([fetchHistorial(), fetchPrestamosHistorial()]);
   } catch (e) {
     list.innerHTML = '<div class="no-results"><i class="fas fa-exclamation-triangle"></i>Error al cargar el historial</div>';
     return;
@@ -857,6 +1250,18 @@ async function init() {
   populateFilters(ALL_DATA);
   applyFilters();
   enfocarComisionDeUrl();
+  enfocarPrestamoDeUrl();
+}
+
+// Abre el préstamo indicado por una notificación (?prestamo=<id>)
+function enfocarPrestamoDeUrl() {
+  const id = new URLSearchParams(window.location.search).get('prestamo');
+  if (!id) return;
+  history.replaceState(null, '', window.location.pathname);
+  const el = document.getElementById(`loan-hist-${id}`);
+  if (!el) { showToast('Este préstamo ya no está disponible.'); return; }
+  toggleLoanHist(id);
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 // Abre la comisión indicada por una notificación (?comision=<id>)
@@ -865,7 +1270,7 @@ function enfocarComisionDeUrl() {
   if (!id) return;
   history.replaceState(null, '', window.location.pathname);
   const loc = ALL_DATA.find(d =>
-    [d.contrato, d.escritura, d.bono].some(fases => (fases || []).some(f => f._id === id))
+    [d.contrato, d.escritura, d.bono, d.cancelacion].some(fases => (fases || []).some(f => f._id === id))
   );
   if (!loc) {
     showToast('Esta comisión ya no está disponible.');

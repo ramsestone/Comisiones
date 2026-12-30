@@ -5,13 +5,857 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Préstamos</title>
   <%- include('partials/base-urbania') %>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
   <style>
-    .pr-content { position: relative; z-index: 1; max-width: 1020px; width: 92%; margin: 0 auto; padding: 2rem 0 3rem; }
-    .pr-content h1 { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.6rem; }
-    .pr-aviso { padding: 4rem 1.5rem; text-align: center; background: var(--surface); border: 1px solid var(--borde); border-radius: 18px; }
-    .pr-icono { width: 56px; height: 56px; margin: 0 auto 1.2rem; display: flex; align-items: center; justify-content: center; border-radius: 16px; border: 1px solid var(--borde); background: var(--tinte); color: var(--verde); font-size: 1.3rem; }
-    .pr-aviso h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.6rem; }
-    .pr-aviso p { max-width: 46ch; margin: 0 auto; font-size: 0.9rem; line-height: 1.6; color: var(--texto-2); }
+    :root {
+      --bg2: #122222;
+      --bg3: #1b3131;
+      --green: #60e61a;
+      --green-dim: rgba(96, 230, 26, 0.14);
+      --green-br: rgba(96, 230, 26, 0.32);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-br: rgba(245, 158, 11, 0.35);
+      --blue: #38c5f5;
+      --blue-bg: rgba(56, 197, 245, 0.12);
+      --blue-br: rgba(56, 197, 245, 0.35);
+      --purple: #a78bfa;
+      --purple-bg: rgba(139, 92, 246, 0.13);
+      --purple-br: rgba(139, 92, 246, 0.38);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --red-br: rgba(239, 68, 68, 0.35);
+      --slate: #94a3b8;
+      --muted: #8fada0;
+    }
+
+    body { font-family: 'Nunito', var(--fuente); }
+
+    .pr-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      width: 94%;
+      margin: 0 auto;
+      padding: 1.6rem 0 3.5rem;
+    }
+
+    /* ── Header ── */
+    .pr-topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .pr-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .pr-title-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-br);
+      color: var(--amber);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .pr-subtitle {
+      margin-top: 0.25rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    /* ── Buttons ── */
+    .pr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border-radius: 10px;
+      padding: 0.56rem 1rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.83rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .pr-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+    .pr-btn-primary {
+      background: var(--green);
+      color: #0b180b;
+      box-shadow: 0 4px 14px rgba(96, 230, 26, 0.22);
+    }
+    .pr-btn-primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .pr-btn-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-br);
+      color: #fcd34d;
+    }
+    .pr-btn-amber:hover:not(:disabled) { background: rgba(245, 158, 11, 0.22); }
+    .pr-btn-blue {
+      background: var(--blue-bg);
+      border-color: var(--blue-br);
+      color: var(--blue);
+    }
+    .pr-btn-blue:hover:not(:disabled) { background: rgba(56, 197, 245, 0.2); }
+    .pr-btn-purple {
+      background: var(--purple-bg);
+      border-color: var(--purple-br);
+      color: #ddd6fe;
+    }
+    .pr-btn-purple:hover:not(:disabled) { background: rgba(139, 92, 246, 0.24); }
+    .pr-btn-ghost {
+      background: rgba(255,255,255,0.03);
+      border-color: rgba(143, 173, 160, 0.25);
+      color: var(--muted);
+    }
+    .pr-btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.08); color: #fff; }
+    .pr-btn-danger-ghost {
+      background: transparent;
+      border-color: var(--red-br);
+      color: var(--red);
+    }
+    .pr-btn-danger-ghost:hover:not(:disabled) { background: var(--red-bg); }
+    .pr-btn-sm { padding: 0.42rem 0.78rem; font-size: 0.78rem; border-radius: 9px; }
+
+    /* ── KPI Strip ── */
+    .pr-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.4rem;
+    }
+    .pr-kpi {
+      background: var(--surface);
+      border: 1px solid var(--borde-suave);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .pr-kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.45rem;
+    }
+    .pr-kpi-label {
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .pr-kpi-ico {
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+    }
+    .pr-kpi-ico.amber { background: var(--amber-bg); color: var(--amber); }
+    .pr-kpi-ico.blue { background: var(--blue-bg); color: var(--blue); }
+    .pr-kpi-ico.red { background: var(--red-bg); color: var(--red); }
+    .pr-kpi-ico.green { background: var(--green-dim); color: var(--green); }
+    .pr-kpi-val {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* ── Toolbar ── */
+    .pr-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    .pr-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 0.3rem;
+      border-radius: 12px;
+      border: 1px solid rgba(143, 173, 160, 0.14);
+    }
+    .pr-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.42rem 0.82rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pr-tab:hover { color: #fff; }
+    .pr-tab.active {
+      background: var(--green-dim);
+      color: var(--green);
+      box-shadow: inset 0 0 0 1px var(--green-br);
+    }
+    .pr-search {
+      position: relative;
+      min-width: 250px;
+      flex: 1;
+      max-width: 340px;
+    }
+    .pr-search i {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .pr-search input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--borde-suave);
+      border-radius: 10px;
+      padding: 0.56rem 0.85rem 0.56rem 2.3rem;
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.16s;
+    }
+    .pr-search input:focus { border-color: var(--green-br); }
+
+    /* ── Cards Grid ── */
+    .pr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1.05rem;
+    }
+    @media (max-width: 480px) {
+      .pr-grid { grid-template-columns: 1fr; }
+    }
+
+    .loan-card {
+      background: var(--surface);
+      border: 1px solid var(--borde-suave);
+      border-radius: 16px;
+      padding: 1.15rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+      position: relative;
+      animation: cardIn 0.22s ease both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .loan-card:hover { border-color: rgba(245, 158, 11, 0.35); }
+    .loan-card.highlight {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .loan-card.status-pending_verification { border-top: 3px solid var(--amber); }
+    .loan-card.status-correction { border-top: 3px solid var(--red); }
+    .loan-card.status-pending_payment { border-top: 3px solid var(--blue); }
+    .loan-card.status-rejected { border-top: 3px solid var(--slate); opacity: 0.85; }
+    .loan-card.ready-paid { border-color: var(--green-br); border-top: 3px solid var(--green); }
+
+    .lc-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .lc-person {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+    .lc-avatar {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-br);
+      color: #fcd34d;
+      font-weight: 900;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lc-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #fff;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lc-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.12rem;
+    }
+    .lc-role {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.1rem 0.42rem;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      color: #cbd5e1;
+    }
+
+    .lc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+    .lc-badge.pv { background: var(--amber-bg); color: #fcd34d; border-color: var(--amber-br); }
+    .lc-badge.co { background: var(--red-bg); color: var(--red); border-color: var(--red-br); }
+    .lc-badge.pp { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-br); }
+    .lc-badge.ok { background: var(--green-dim); color: var(--green); border-color: var(--green-br); }
+    .lc-badge.rj { background: rgba(148,163,184,0.12); color: #cbd5e1; border-color: rgba(148,163,184,0.3); }
+
+    .lc-amount-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+    }
+    .lc-amount-lbl {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .lc-amount-val {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fcd34d;
+    }
+    .lc-wallet-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-br);
+      padding: 0.2rem 0.55rem;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .lc-desc {
+      font-size: 0.85rem;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+    .lc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .lc-meta span { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+    .lc-quote {
+      border-radius: 10px;
+      padding: 0.58rem 0.8rem;
+      font-size: 0.79rem;
+      line-height: 1.45;
+      border-left: 3px solid var(--red);
+      background: var(--red-bg);
+      color: #fecaca;
+    }
+    .lc-quote.rj { border-left-color: var(--slate); background: rgba(148,163,184,0.1); color: #cbd5e1; }
+    .lc-quote strong { display: block; font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.16rem; opacity: 0.85; }
+
+    /* ── Payment Progress Box ── */
+    .lc-progress-box {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(56, 197, 245, 0.18);
+      border-radius: 12px;
+      padding: 0.75rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .lc-prog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .lc-prog-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      display: flex;
+    }
+    .lc-prog-paid {
+      height: 100%;
+      background: linear-gradient(90deg, #47c50d, var(--green));
+      transition: width 0.3s ease;
+    }
+    .lc-prog-open {
+      height: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(167, 139, 250, 0.78),
+        rgba(167, 139, 250, 0.78) 5px,
+        rgba(139, 92, 246, 0.38) 5px,
+        rgba(139, 92, 246, 0.38) 10px
+      );
+      transition: width 0.3s ease;
+    }
+    .lc-prog-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+      font-size: 0.71rem;
+    }
+    .lc-prog-stats div span { display: block; color: var(--muted); font-size: 0.66rem; }
+    .lc-prog-stats div strong { font-family: 'Space Mono', monospace; font-size: 0.78rem; color: #fff; }
+    .lc-prog-stats div strong.g { color: var(--green); }
+    .lc-prog-stats div strong.a { color: #fcd34d; }
+    .lc-open-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.22rem 0.6rem;
+      border-radius: 8px;
+      width: fit-content;
+    }
+    .lc-open-pill.pending { background: var(--purple-bg); border: 1px solid var(--purple-br); color: #ddd6fe; }
+    .lc-open-pill.corr { background: var(--red-bg); border: 1px solid var(--red-br); color: #fecaca; }
+
+    /* ── Card Actions ── */
+    .lc-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin-top: auto;
+    }
+    .lc-act-left, .lc-act-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+    }
+
+    /* ── Empty / Loading ── */
+    .pr-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3.5rem 1.5rem;
+      background: var(--surface);
+      border: 1px dashed var(--borde);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+    .pr-empty i { font-size: 2rem; color: var(--amber); opacity: 0.7; margin-bottom: 0.6rem; display: block; }
+    .pr-empty h3 { color: #fff; font-size: 1.05rem; margin-bottom: 0.3rem; }
+
+    /* ── Modals ── */
+    .pr-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 12, 12, 0.76);
+      backdrop-filter: blur(5px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .pr-backdrop.open { display: flex; }
+    .pr-modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg2);
+      border: 1px solid var(--borde);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pr-modal.wide { max-width: 680px; }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pr-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      padding: 1.05rem 1.25rem;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .pr-modal-head-left { display: flex; align-items: center; gap: 0.7rem; }
+    .pr-modal-icon {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-br);
+      color: var(--amber);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .pr-modal-icon.green { background: var(--green-dim); border-color: var(--green-br); color: var(--green); }
+    .pr-modal-icon.red { background: var(--red-bg); border-color: var(--red-br); color: var(--red); }
+    .pr-modal-title { font-size: 1.05rem; font-weight: 900; color: #fff; line-height: 1.2; }
+    .pr-modal-sub { font-size: 0.75rem; color: var(--muted); }
+    .pr-modal-x {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.25rem;
+      cursor: pointer;
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pr-modal-x:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .pr-modal-body {
+      padding: 1.15rem 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+    .pr-modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.9rem 1.25rem;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      background: rgba(0, 0, 0, 0.22);
+      flex-wrap: nowrap;
+    }
+    @media (max-width: 560px) {
+      .pr-modal-foot { flex-wrap: wrap; }
+    }
+    .pr-foot-left, .pr-foot-right { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+    /* ── Form fields ── */
+    .pr-field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .pr-field label {
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .pr-field input, .pr-field select, .pr-field textarea {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid rgba(143, 173, 160, 0.26);
+      border-radius: 10px;
+      padding: 0.62rem 0.85rem;
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.16s;
+    }
+    .pr-field input:focus, .pr-field select:focus, .pr-field textarea:focus { border-color: var(--green); }
+    .pr-field textarea { min-height: 76px; resize: vertical; }
+    .pr-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+    @media (max-width: 480px) { .pr-row-2 { grid-template-columns: 1fr; } }
+
+    /* ── Payment Modal Controls ── */
+    .pm-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+    }
+    .pm-meta-item span { display: block; font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    .pm-meta-item strong { font-family: 'Space Mono', monospace; font-size: 0.96rem; color: #fff; }
+    .pm-meta-item strong.g { color: var(--green); }
+    .pm-meta-item strong.a { color: #fcd34d; }
+
+    .pm-wallet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .pm-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+    }
+    .pm-status-pill.pending { background: var(--purple-bg); color: #ddd6fe; border: 1px solid var(--purple-br); }
+    .pm-status-pill.corr { background: var(--red-bg); color: #fecaca; border: 1px solid var(--red-br); }
+    .pm-status-pill.ok { background: var(--green-dim); color: var(--green); border: 1px solid var(--green-br); }
+
+    .pm-slider-card {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .parc-wallet-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+    }
+    .parc-wallet-tag.ok {
+      background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.35);
+      color: #38bdf8;
+    }
+    .parc-wallet-tag.empty {
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.35);
+      color: var(--red);
+    }
+    .parc-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .parc-status-pill.empty { background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid rgba(255,255,255,0.1); }
+    .parc-status-pill.partial { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-br); }
+    .parc-status-pill.ok { background: var(--green-dim); color: var(--green); border: 1px solid var(--green-br); }
+    .parc-status-pill.err { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-br); }
+    .parc-slider-unified {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .parc-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      cursor: pointer;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      outline: none;
+    }
+    .parc-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #60e61a;
+      border: 2px solid #0b1208;
+      box-shadow: 0 0 0 2px rgba(96,230,26,0.35);
+      cursor: pointer;
+    }
+    .parc-range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #60e61a;
+      border: 2px solid #0b1208;
+      box-shadow: 0 0 0 2px rgba(96,230,26,0.35);
+      cursor: pointer;
+    }
+    .parc-range:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .parc-slider-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+    }
+    .slider-limit-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #15803d;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .parc-slider-fields {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip-btn {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 7px;
+      border: 1px solid rgba(143,173,160,0.24);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+    }
+    .chip-btn:hover {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+    }
+    .parc-manual-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .parc-pct-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid rgba(143,173,160,0.24);
+      border-radius: 6px;
+      padding: 3px 8px;
+    }
+    .parc-pct-wrap input {
+      width: 78px;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+    }
+
+    .pm-history {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 0.75rem;
+    }
+    .pm-history h4 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+    .pm-hist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .pm-hist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.03);
+      font-size: 0.79rem;
+    }
+    .pm-hist-item small { display: block; color: var(--muted); font-size: 0.69rem; }
+    .pm-hist-amt { font-family: 'Space Mono', monospace; font-weight: 700; color: var(--green); white-space: nowrap; }
+
+    /* ── Toast ── */
+    #prToast {
+      position: fixed;
+      bottom: 1.8rem;
+      right: 1.8rem;
+      background: rgba(18, 34, 34, 0.97);
+      border: 1px solid var(--green-br);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.78rem 1.15rem;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s;
+      z-index: 999999;
+      max-width: 380px;
+    }
+    #prToast.show { opacity: 1; transform: translateY(0); }
+    #prToast.err { border-color: var(--red-br); color: #fecaca; }
   </style>
 </head>
 <body>
@@ -20,15 +864,979 @@
 <div class="main-area">
 <%- include('partials/header') %>
 
-<main class="pr-content">
-  <h1>Préstamos</h1>
-  <section class="pr-aviso">
-    <div class="pr-icono"><i class="fas fa-hand-holding-dollar"></i></div>
-    <h2>Próximamente</h2>
-    <p>Aquí podrás registrar y dar seguimiento a los préstamos. Sus abonos se verán reflejados en Cartera.</p>
+<main class="pr-wrap">
+  <div class="pr-topbar">
+    <div>
+      <h1 class="pr-title">
+        <span class="pr-title-icon"><i class="fas fa-hand-holding-dollar"></i></span>
+        Préstamos
+      </h1>
+      <p class="pr-subtitle">Solicitudes, verificación de Dirección, cobros contra cartera y visto bueno de liquidación.</p>
+    </div>
+    <% if (typeof user !== 'undefined' && user && ['Gerente', 'Desarrollador'].includes(user.roleName)) { %>
+      <button type="button" class="pr-btn pr-btn-primary" onclick="openLoanFormModal()">
+        <i class="fas fa-plus"></i> Registrar Préstamo
+      </button>
+    <% } %>
+  </div>
+
+  <!-- KPI Summary -->
+  <section class="pr-kpis" id="prKpis">
+    <div class="pr-kpi">
+      <div class="pr-kpi-top">
+        <span class="pr-kpi-label">Por Verificar (Dirección)</span>
+        <span class="pr-kpi-ico amber"><i class="fas fa-hourglass-half"></i></span>
+      </div>
+      <div class="pr-kpi-val" id="kpiPv">0</div>
+    </div>
+    <div class="pr-kpi">
+      <div class="pr-kpi-top">
+        <span class="pr-kpi-label">Pendientes de Pago</span>
+        <span class="pr-kpi-ico blue"><i class="fas fa-wallet"></i></span>
+      </div>
+      <div class="pr-kpi-val" id="kpiPp">0</div>
+    </div>
+    <div class="pr-kpi">
+      <div class="pr-kpi-top">
+        <span class="pr-kpi-label">Saldo por Cobrar</span>
+        <span class="pr-kpi-ico red"><i class="fas fa-coins"></i></span>
+      </div>
+      <div class="pr-kpi-val" id="kpiRem">$0.00</div>
+    </div>
+    <div class="pr-kpi">
+      <div class="pr-kpi-top">
+        <span class="pr-kpi-label">Listos para Visto Bueno</span>
+        <span class="pr-kpi-ico green"><i class="fas fa-circle-check"></i></span>
+      </div>
+      <div class="pr-kpi-val" id="kpiReady">0</div>
+    </div>
   </section>
+
+  <!-- Filter Toolbar -->
+  <div class="pr-toolbar">
+    <div class="pr-tabs" id="statusTabs">
+      <button class="pr-tab active" data-filter="active" onclick="setStatusFilter(this)">Activos</button>
+      <button class="pr-tab" data-filter="pending_verification" onclick="setStatusFilter(this)">Pend. Verificación</button>
+      <button class="pr-tab" data-filter="correction" onclick="setStatusFilter(this)">Corrección</button>
+      <button class="pr-tab" data-filter="pending_payment" onclick="setStatusFilter(this)">Pend. Pago</button>
+      <button class="pr-tab" data-filter="rejected" onclick="setStatusFilter(this)">Rechazados</button>
+    </div>
+    <div class="pr-search">
+      <i class="fas fa-search"></i>
+      <input type="text" id="prSearch" placeholder="Buscar por beneficiario o creador…" oninput="renderLoans()"/>
+    </div>
+  </div>
+
+  <!-- Cards Grid -->
+  <section class="pr-grid" id="prGrid">
+    <div class="pr-empty"><i class="fas fa-spinner fa-spin"></i><h3>Cargando préstamos…</h3></div>
+  </section>
+
   <%- include('partials/marca-urbania') %>
 </main>
 </div>
+
+<!-- Modal Registrar / Editar Préstamo -->
+<div class="pr-backdrop" id="loanFormBackdrop" onclick="closeOnBackdrop(event, 'loanFormBackdrop')">
+  <div class="pr-modal" role="dialog" aria-modal="true">
+    <div class="pr-modal-head">
+      <div class="pr-modal-head-left">
+        <span class="pr-modal-icon"><i class="fas fa-hand-holding-dollar"></i></span>
+        <div>
+          <div class="pr-modal-title" id="lfTitle">Registrar Préstamo</div>
+          <div class="pr-modal-sub">Se enviará a verificación de Dirección (Ari)</div>
+        </div>
+      </div>
+      <button type="button" class="pr-modal-x" onclick="closeModal('loanFormBackdrop')">&times;</button>
+    </div>
+    <form id="loanForm" onsubmit="submitLoanForm(event)">
+      <div class="pr-modal-body">
+        <div class="pr-field">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <label for="lfBeneficiary" style="margin:0;">Beneficiario *</label>
+            <span id="lfWalletTag" class="parc-wallet-tag ok"></span>
+          </div>
+          <select id="lfBeneficiary" onchange="updateFormWalletTag()" required></select>
+        </div>
+        <div class="pr-row-2">
+          <div class="pr-field">
+            <label for="lfAmount">Monto ($) *</label>
+            <input type="number" id="lfAmount" min="0.01" step="0.01" placeholder="0.00" required/>
+          </div>
+          <div class="pr-field">
+            <label for="lfDate">Fecha del Préstamo *</label>
+            <input type="date" id="lfDate" required/>
+          </div>
+        </div>
+      </div>
+      <div class="pr-modal-foot">
+        <div class="pr-foot-left"></div>
+        <div class="pr-foot-right">
+          <button type="submit" class="pr-btn pr-btn-primary" id="lfSubmitBtn">
+            <i class="fas fa-paper-plane"></i> Enviar a Verificación
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Gestionar Pagos (Parcialidades) -->
+<div class="pr-backdrop" id="payModalBackdrop" onclick="closeOnBackdrop(event, 'payModalBackdrop')">
+  <div class="pr-modal wide" role="dialog" aria-modal="true">
+    <div class="pr-modal-head">
+      <div class="pr-modal-head-left">
+        <span class="pr-modal-icon green"><i class="fas fa-money-check-dollar"></i></span>
+        <div>
+          <div class="pr-modal-title" id="pmTitle">Pagos de Préstamo</div>
+          <div class="pr-modal-sub" id="pmSub"></div>
+        </div>
+      </div>
+      <button type="button" class="pr-modal-x" onclick="closeModal('payModalBackdrop')">&times;</button>
+    </div>
+    <div class="pr-modal-body" id="pmBody"></div>
+    <div class="pr-modal-foot" id="pmFoot"></div>
+  </div>
+</div>
+
+<!-- Modal Motivo / Confirmación -->
+<div class="pr-backdrop" id="reasonModalBackdrop" onclick="closeOnBackdrop(event, 'reasonModalBackdrop')">
+  <div class="pr-modal" role="dialog" aria-modal="true" style="max-width:440px;">
+    <div class="pr-modal-head">
+      <div class="pr-modal-head-left">
+        <span class="pr-modal-icon red" id="rmIcon"><i class="fas fa-exclamation-triangle"></i></span>
+        <div>
+          <div class="pr-modal-title" id="rmTitle">Confirmar acción</div>
+          <div class="pr-modal-sub" id="rmSub"></div>
+        </div>
+      </div>
+      <button type="button" class="pr-modal-x" onclick="closeModal('reasonModalBackdrop')">&times;</button>
+    </div>
+    <div class="pr-modal-body">
+      <p id="rmText" style="font-size:0.86rem; color:#e2e8f0; line-height:1.5;"></p>
+      <div class="pr-field" id="rmInputWrap" style="display:none;">
+        <label for="rmInput" id="rmInputLabel">Motivo *</label>
+        <textarea id="rmInput" placeholder="Describe brevemente el motivo…"></textarea>
+      </div>
+    </div>
+    <div class="pr-modal-foot">
+      <div class="pr-foot-left"></div>
+      <div class="pr-foot-right">
+        <button type="button" class="pr-btn pr-btn-primary" id="rmConfirmBtn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="prToast"></div>
+
+<script>
+  const CURRENT_USER = <%- JSON.stringify(user || null) %>;
+  let ALL_LOANS = [];
+  let BENEFICIARIOS = [];
+  let STATUS_FILTER = 'active';
+  let EDITING_LOAN_ID = null;
+  let PM_LOAN = null;
+  let PM_AMOUNT = 0;
+  let RM_ACTION = null;
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+  const money = (v) => '$' + Number(v || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
+  const fmtDate = (d) => d ? new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—';
+  const fmtDateTime = (d) => d ? new Date(d).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+  const initials = (name) => (String(name || '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('') || '?').toUpperCase();
+  const todayIso = () => new Date().toISOString().slice(0, 10);
+
+  let toastTimer;
+  function showToast(msg, isErr = false) {
+    const el = document.getElementById('prToast');
+    el.textContent = msg;
+    el.className = isErr ? 'show err' : 'show';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = isErr ? 'err' : ''; }, 3600);
+  }
+
+  function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+  function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+  function setStatusFilter(el) {
+    STATUS_FILTER = el.dataset.filter;
+    document.querySelectorAll('#statusTabs .pr-tab').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    renderLoans();
+  }
+
+  async function loadBeneficiarios() {
+    if (!CURRENT_USER || !['Gerente', 'Desarrollador'].includes(CURRENT_USER.roleName)) return;
+    try {
+      const r = await fetch('/api/prestamos/beneficiarios', { credentials: 'include' });
+      const j = await r.json();
+      if (j.success) BENEFICIARIOS = j.data || [];
+    } catch (e) { console.warn('beneficiarios:', e); }
+  }
+
+  async function loadLoans() {
+    try {
+      const r = await fetch('/api/prestamos?status=active', { credentials: 'include', cache: 'no-store' });
+      const j = await r.json();
+      if (!j.success) throw new Error(j.message || 'Error');
+      ALL_LOANS = j.data || [];
+      updateKPIs();
+      renderLoans();
+      highlightFromUrl();
+    } catch (err) {
+      document.getElementById('prGrid').innerHTML = `<div class="pr-empty"><i class="fas fa-triangle-exclamation"></i><h3>Error al cargar préstamos</h3><p>${esc(err.message)}</p></div>`;
+    }
+  }
+
+  function updateKPIs() {
+    const pv = ALL_LOANS.filter(l => l.status === 'pending_verification').length;
+    const pp = ALL_LOANS.filter(l => l.status === 'pending_payment');
+    const rem = pp.reduce((s, l) => s + Number(l.summary?.remaining_balance || 0), 0);
+    const ready = pp.filter(l => l.summary?.is_100_paid && !l.open_installment).length;
+    document.getElementById('kpiPv').textContent = pv;
+    document.getElementById('kpiPp').textContent = pp.length;
+    document.getElementById('kpiRem').textContent = money(rem);
+    document.getElementById('kpiReady').textContent = ready;
+  }
+
+  function statusBadge(loan) {
+    if (loan.status === 'pending_verification') return `<span class="lc-badge pv"><i class="fas fa-hourglass-half"></i> Pend. Verificación</span>`;
+    if (loan.status === 'correction') return `<span class="lc-badge co"><i class="fas fa-rotate-left"></i> Corrección</span>`;
+    if (loan.status === 'rejected') return `<span class="lc-badge rj"><i class="fas fa-ban"></i> Rechazado</span>`;
+    if (loan.status === 'pending_payment') {
+      if (loan.summary?.is_100_paid && !loan.open_installment) {
+        return `<span class="lc-badge ok"><i class="fas fa-check-double"></i> 100% Cubierto</span>`;
+      }
+      return `<span class="lc-badge pp"><i class="fas fa-wallet"></i> Pend. Pago</span>`;
+    }
+    return '';
+  }
+
+  function renderLoans() {
+    const grid = document.getElementById('prGrid');
+    const q = (document.getElementById('prSearch').value || '').trim().toLowerCase();
+    const filtered = ALL_LOANS.filter(l => {
+      if (STATUS_FILTER !== 'active' && l.status !== STATUS_FILTER) return false;
+      if (q) {
+        const hay = [l.beneficiary?.name, l.beneficiary?.username, l.creator?.name, l.description].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="pr-empty"><i class="fas fa-hand-holding-dollar"></i><h3>Sin préstamos para mostrar</h3><p>No hay registros en esta vista con los filtros actuales.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map((loan, i) => {
+      const s = loan.summary || {};
+      const p = loan.permissions || {};
+      const open = loan.open_installment;
+      const isReady = loan.status === 'pending_payment' && s.is_100_paid && !open;
+      const openPct = (open && s.total_amount > 0) ? Math.min(100 - s.percent_paid, Math.round((open.amount / s.total_amount) * 100)) : 0;
+
+      const progHtml = loan.status === 'pending_payment' ? `
+        <div class="lc-progress-box">
+          <div class="lc-prog-head">
+            <span>Progreso de cobro</span>
+            <span>${s.percent_paid}% cubierto${open ? ` · +${openPct}% en Abono #${open.installment_number}` : ''}</span>
+          </div>
+          <div class="lc-prog-track">
+            <div class="lc-prog-paid" style="width:${s.percent_paid}%"></div>
+            ${open ? `<div class="lc-prog-open" style="width:${openPct}%"></div>` : ''}
+          </div>
+          <div class="lc-prog-stats">
+            <div><span>Cobrado</span><strong class="g">${money(s.paid_amount)}</strong></div>
+            <div><span>${open ? `Abono #${open.installment_number}` : 'Programado'}</span><strong>${money(open ? open.amount : 0)}</strong></div>
+            <div><span>Por cobrar</span><strong class="a">${money(s.remaining_balance)}</strong></div>
+          </div>
+          ${open ? `
+            <span class="lc-open-pill ${open.status === 'correction' ? 'corr' : 'pending'}">
+              <i class="fas ${open.status === 'correction' ? 'fa-rotate-left' : 'fa-clock'}"></i>
+              Abono #${open.installment_number} · ${money(open.amount)} · ${open.status === 'correction' ? 'En Corrección' : 'Pendiente Admin'}
+            </span>
+          ` : ''}
+        </div>` : '';
+
+      const quoteHtml = (loan.status === 'correction' && loan.correction_reason)
+        ? `<div class="lc-quote"><strong>Corrección (${esc(loan.correction_by?.name || 'Dirección')})</strong>${esc(loan.correction_reason)}</div>`
+        : (loan.status === 'rejected' && loan.rejected_reason)
+          ? `<div class="lc-quote rj"><strong>Motivo de rechazo (${esc(loan.rejected_by?.name || 'Dirección')})</strong>${esc(loan.rejected_reason)}</div>`
+          : '';
+
+      const leftBtns = [];
+      const rightBtns = [];
+
+      if (p.can_delete_loan) {
+        leftBtns.push(`<button type="button" class="pr-btn pr-btn-danger-ghost pr-btn-sm" onclick="promptDeleteLoan('${loan._id}', ${Boolean(p.can_delete_cascade && (loan.debt_id || loan.status === 'pending_payment'))})" title="Eliminar"><i class="fas fa-trash"></i></button>`);
+      }
+      if (p.can_edit_loan) {
+        rightBtns.push(`<button type="button" class="pr-btn pr-btn-ghost pr-btn-sm" onclick="openLoanFormModal('${loan._id}')"><i class="fas fa-pen"></i> ${loan.status === 'correction' ? 'Corregir y Reenviar' : 'Editar'}</button>`);
+      }
+      if (p.can_verify) {
+        leftBtns.push(`<button type="button" class="pr-btn pr-btn-amber pr-btn-sm" onclick="promptVerifyAction('${loan._id}', 'correccion')"><i class="fas fa-rotate-left"></i> Corrección</button>`);
+        leftBtns.push(`<button type="button" class="pr-btn pr-btn-danger-ghost pr-btn-sm" onclick="promptVerifyAction('${loan._id}', 'rechazar')"><i class="fas fa-xmark"></i> Rechazar</button>`);
+        if (CURRENT_USER?.roleName === 'Desarrollador') {
+          rightBtns.push(`<button type="button" class="pr-btn pr-btn-purple pr-btn-sm" onclick="promptVerifyAction('${loan._id}', 'aprobar')"><i class="fas fa-bolt"></i> Verificar (Dev)</button>`);
+        } else {
+          rightBtns.push(`<button type="button" class="pr-btn pr-btn-primary pr-btn-sm" onclick="promptVerifyAction('${loan._id}', 'aprobar')"><i class="fas fa-check"></i> Verificar</button>`);
+        }
+      }
+      if (loan.status === 'pending_payment') {
+        const payLabel = open
+          ? (p.can_approve_installment ? `Revisar Abono #${open.installment_number}` : `Ver/Editar Abono #${open.installment_number}`)
+          : ((p.can_propose_installment || p.can_apply_direct) ? 'Gestionar Pago' : 'Ver Pagos');
+        const payCls = open && p.can_approve_installment ? 'pr-btn-purple' : 'pr-btn-blue';
+        rightBtns.push(`<button type="button" class="pr-btn ${payCls} pr-btn-sm" onclick="openPayModal('${loan._id}')"><i class="fas fa-sliders"></i> ${payLabel}</button>`);
+        if (isReady && p.can_mark_paid) {
+          rightBtns.push(`<button type="button" class="pr-btn pr-btn-primary pr-btn-sm" onclick="promptMarkPaid('${loan._id}')"><i class="fas fa-check-double"></i> Dar Visto Bueno</button>`);
+        }
+      }
+
+      return `
+        <article class="loan-card status-${loan.status}${isReady ? ' ready-paid' : ''}" id="loan-${loan._id}" style="animation-delay:${i * 30}ms">
+          <div class="lc-head">
+            <div class="lc-person">
+              <span class="lc-avatar">${esc(initials(loan.beneficiary?.name))}</span>
+              <div style="min-width:0;">
+                <div class="lc-name" title="${esc(loan.beneficiary?.name)}">${esc(loan.beneficiary?.name)}</div>
+                <div class="lc-sub">
+                  <span class="lc-role">${esc(loan.beneficiary?.roleName || '')}</span>
+                  <span>· ${fmtDate(loan.loan_date)}</span>
+                </div>
+              </div>
+            </div>
+            ${statusBadge(loan)}
+          </div>
+
+          <div class="lc-amount-row">
+            <div>
+              <div class="lc-amount-lbl">Monto del préstamo</div>
+              <div class="lc-amount-val">${money(loan.amount)}</div>
+            </div>
+            ${loan.status !== 'rejected' ? `
+              <span class="parc-wallet-tag ${Number(s.wallet_available || 0) > 0 ? 'ok' : 'empty'}" title="Saldo disponible en cartera para pagar préstamos">
+                <i class="ti ${Number(s.wallet_available || 0) > 0 ? 'ti-wallet' : 'ti-alert-circle'}"></i>
+                Disponible cartera: ${money(s.wallet_available)}
+              </span>` : ''}
+          </div>
+
+          ${loan.description ? `<div class="lc-desc">${esc(loan.description)}</div>` : ''}
+          ${quoteHtml}
+          ${progHtml}
+
+          <div class="lc-meta">
+            <span><i class="fas fa-user-edit"></i> ${esc(loan.creator?.name || '—')}</span>
+            ${loan.verified_by ? `<span style="color:var(--green);"><i class="fas fa-user-check"></i> Verificó: ${esc(loan.verified_by.name)}</span>` : ''}
+          </div>
+
+          ${(leftBtns.length || rightBtns.length) ? `
+            <div class="lc-actions">
+              <div class="lc-act-left">${leftBtns.join('')}</div>
+              <div class="lc-act-right">${rightBtns.join('')}</div>
+            </div>` : ''}
+        </article>`;
+    }).join('');
+  }
+
+  function highlightFromUrl() {
+    const lid = new URLSearchParams(window.location.search).get('loan');
+    if (!lid) return;
+    const card = document.getElementById('loan-' + lid);
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('highlight');
+      setTimeout(() => card.classList.remove('highlight'), 4500);
+    }
+  }
+
+  function updateFormWalletTag() {
+    const sel = document.getElementById('lfBeneficiary');
+    const tag = document.getElementById('lfWalletTag');
+    if (!sel || !tag) return;
+    const ben = BENEFICIARIOS.find(b => b._id === sel.value);
+    if (!ben) { tag.style.display = 'none'; return; }
+    const avail = Number(ben.wallet_available || 0);
+    tag.style.display = 'inline-flex';
+    tag.className = `parc-wallet-tag ${avail > 0 ? 'ok' : 'empty'}`;
+    tag.innerHTML = `<i class="ti ${avail > 0 ? 'ti-wallet' : 'ti-alert-circle'}"></i> Disponible cartera: ${money(avail)}`;
+  }
+
+  // ── Create / Edit Loan ──────────────────────────────────────────────────────
+  function openLoanFormModal(loanId = null) {
+    EDITING_LOAN_ID = loanId;
+    const sel = document.getElementById('lfBeneficiary');
+    sel.innerHTML = BENEFICIARIOS.map(b =>
+      `<option value="${b._id}">${esc(b.name)} (${esc(b.roleName)})</option>`
+    ).join('');
+
+    if (loanId) {
+      const loan = ALL_LOANS.find(l => l._id === loanId);
+      if (!loan) return;
+      document.getElementById('lfTitle').textContent = 'Editar Préstamo';
+      document.getElementById('lfSubmitBtn').innerHTML = '<i class="fas fa-save"></i> Guardar y Reenviar';
+      sel.value = loan.beneficiary_id;
+      document.getElementById('lfAmount').value = loan.amount;
+      document.getElementById('lfDate').value = loan.loan_date ? new Date(loan.loan_date).toISOString().slice(0, 10) : todayIso();
+    } else {
+      document.getElementById('lfTitle').textContent = 'Registrar Préstamo';
+      document.getElementById('lfSubmitBtn').innerHTML = '<i class="fas fa-paper-plane"></i> Enviar a Verificación';
+      if (CURRENT_USER && BENEFICIARIOS.some(b => b._id === CURRENT_USER.id)) sel.value = CURRENT_USER.id;
+      document.getElementById('lfAmount').value = '';
+      document.getElementById('lfDate').value = todayIso();
+    }
+    updateFormWalletTag();
+    document.getElementById('loanFormBackdrop').classList.add('open');
+  }
+
+  async function submitLoanForm(e) {
+    e.preventDefault();
+    const btn = document.getElementById('lfSubmitBtn');
+    const payload = {
+      beneficiary_id: document.getElementById('lfBeneficiary').value,
+      amount: parseFloat(document.getElementById('lfAmount').value),
+      loan_date: document.getElementById('lfDate').value,
+    };
+    btn.disabled = true;
+    try {
+      const url = EDITING_LOAN_ID ? `/api/prestamos/${EDITING_LOAN_ID}` : '/api/prestamos';
+      const method = EDITING_LOAN_ID ? 'PATCH' : 'POST';
+      const r = await fetch(url, {
+        method, credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const j = await r.json();
+      if (!j.success) { showToast(j.message || 'No se pudo guardar.', true); return; }
+      closeModal('loanFormBackdrop');
+      showToast(j.message || 'Préstamo guardado.');
+      await loadLoans();
+    } catch (err) {
+      showToast('Error de conexión.', true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // ── Generic Reason / Confirm Modal ──────────────────────────────────────────
+  function openReasonModal({ title, sub = '', text = '', icon = 'fa-exclamation-triangle', iconCls = 'red', needReason = false, label = 'Motivo *', confirmText = 'Confirmar', confirmCls = 'pr-btn-primary', onConfirm }) {
+    document.getElementById('rmTitle').textContent = title;
+    document.getElementById('rmSub').textContent = sub;
+    document.getElementById('rmText').textContent = text;
+    const ico = document.getElementById('rmIcon');
+    ico.className = 'pr-modal-icon ' + iconCls;
+    ico.innerHTML = `<i class="fas ${icon}"></i>`;
+    document.getElementById('rmInputWrap').style.display = needReason ? 'flex' : 'none';
+    document.getElementById('rmInputLabel').textContent = label;
+    document.getElementById('rmInput').value = '';
+    const btn = document.getElementById('rmConfirmBtn');
+    btn.className = 'pr-btn ' + confirmCls;
+    btn.textContent = confirmText;
+    RM_ACTION = { needReason, onConfirm };
+    btn.onclick = async () => {
+      const reason = document.getElementById('rmInput').value.trim();
+      if (RM_ACTION.needReason && reason.length < 3) {
+        showToast('Debes escribir un motivo (mínimo 3 caracteres).', true);
+        return;
+      }
+      btn.disabled = true;
+      try {
+        await RM_ACTION.onConfirm(reason);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+    document.getElementById('reasonModalBackdrop').classList.add('open');
+  }
+
+  function promptVerifyAction(loanId, accion) {
+    const loan = ALL_LOANS.find(l => l._id === loanId);
+    if (!loan) return;
+    if (accion === 'aprobar') {
+      const isDev = CURRENT_USER?.roleName === 'Desarrollador';
+      openReasonModal({
+        title: isDev ? 'Verificación Manual (Desarrollador)' : 'Verificar y Aprobar Préstamo',
+        sub: `${loan.beneficiary?.name} · ${money(loan.amount)}`,
+        text: isDev
+          ? 'Normalmente solo Dirección (Ari) verifica préstamos. Indica el motivo para registrar esta acción en la auditoría.'
+          : 'El préstamo pasará a Pendiente de Pago y el monto completo se cargará como deuda activa en la cartera del beneficiario.',
+        icon: isDev ? 'fa-bolt' : 'fa-user-check',
+        iconCls: isDev ? '' : 'green',
+        needReason: isDev,
+        label: 'Motivo de verificación manual (Desarrollador) *',
+        confirmText: isDev ? 'Verificar Manualmente (Dev)' : 'Aprobar y Cargar Deuda',
+        confirmCls: isDev ? 'pr-btn-purple' : 'pr-btn-primary',
+        onConfirm: async (reason) => {
+          const r = await fetch(`/api/prestamos/${loanId}/verificar`, {
+            method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(isDev ? { accion: 'aprobar', reason } : { accion: 'aprobar' }),
+          });
+          const j = await r.json();
+          if (!j.success) { showToast(j.message, true); return; }
+          closeModal('reasonModalBackdrop');
+          showToast(j.message);
+          await loadLoans();
+        },
+      });
+    } else if (accion === 'correccion') {
+      openReasonModal({
+        title: 'Mandar a Corrección',
+        sub: `${loan.beneficiary?.name} · ${money(loan.amount)}`,
+        text: 'Indica qué debe corregir el gerente. Una vez editado regresará a Pendiente de Verificación.',
+        icon: 'fa-rotate-left', iconCls: '',
+        needReason: true, confirmText: 'Enviar a Corrección', confirmCls: 'pr-btn-amber',
+        onConfirm: async (reason) => {
+          const r = await fetch(`/api/prestamos/${loanId}/verificar`, {
+            method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ accion: 'correccion', reason }),
+          });
+          const j = await r.json();
+          if (!j.success) { showToast(j.message, true); return; }
+          closeModal('reasonModalBackdrop');
+          showToast(j.message);
+          await loadLoans();
+        },
+      });
+    } else {
+      openReasonModal({
+        title: 'Rechazar Préstamo',
+        sub: `${loan.beneficiary?.name} · ${money(loan.amount)}`,
+        text: 'El préstamo quedará marcado como rechazado y no se cargará ninguna deuda en cartera.',
+        icon: 'fa-ban', iconCls: 'red',
+        needReason: true, confirmText: 'Rechazar Préstamo', confirmCls: 'pr-btn-danger-ghost',
+        onConfirm: async (reason) => {
+          const r = await fetch(`/api/prestamos/${loanId}/verificar`, {
+            method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ accion: 'rechazar', reason }),
+          });
+          const j = await r.json();
+          if (!j.success) { showToast(j.message, true); return; }
+          closeModal('reasonModalBackdrop');
+          showToast(j.message);
+          await loadLoans();
+        },
+      });
+    }
+  }
+
+  function promptMarkPaid(loanId) {
+    const loan = ALL_LOANS.find(l => l._id === loanId);
+    if (!loan) return;
+    openReasonModal({
+      title: 'Dar Visto Bueno (Pagado)',
+      sub: `${loan.beneficiary?.name} · ${money(loan.amount)}`,
+      text: 'El préstamo ya fue cubierto al 100%. Al confirmar se marcará como Pagado y se moverá al Historial.',
+      icon: 'fa-check-double', iconCls: 'green',
+      needReason: false, confirmText: 'Confirmar Liquidación', confirmCls: 'pr-btn-primary',
+      onConfirm: async () => {
+        const r = await fetch(`/api/prestamos/${loanId}/marcar-pagado`, { method: 'PATCH', credentials: 'include' });
+        const j = await r.json();
+        if (!j.success) { showToast(j.message, true); return; }
+        closeModal('reasonModalBackdrop');
+        closeModal('payModalBackdrop');
+        showToast(j.message);
+        await loadLoans();
+      },
+    });
+  }
+
+  function promptDeleteLoan(loanId, isCascade) {
+    const loan = ALL_LOANS.find(l => l._id === loanId);
+    if (!loan) return;
+    openReasonModal({
+      title: isCascade ? 'Eliminar Préstamo en Cascada' : 'Eliminar Préstamo',
+      sub: `${loan.beneficiary?.name} · ${money(loan.amount)}`,
+      text: isCascade
+        ? 'Se eliminarán el préstamo, sus abonos, la deuda y los movimientos de cartera asociados (auditoría Desarrollador).'
+        : 'Esta acción eliminará el préstamo permanentemente.',
+      icon: 'fa-trash', iconCls: 'red',
+      needReason: isCascade, label: 'Motivo de auditoría *',
+      confirmText: isCascade ? 'Eliminar Todo' : 'Eliminar', confirmCls: 'pr-btn-danger-ghost',
+      onConfirm: async (reason) => {
+        const r = await fetch(`/api/prestamos/${loanId}`, {
+          method: 'DELETE', credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason }),
+        });
+        const j = await r.json();
+        if (!j.success) { showToast(j.message, true); return; }
+        closeModal('reasonModalBackdrop');
+        showToast(j.message);
+        await loadLoans();
+      },
+    });
+  }
+
+  // ── Payment / Installments Modal ────────────────────────────────────────────
+  let PM_PCT = 0;
+
+  async function openPayModal(loanId) {
+    try {
+      const r = await fetch(`/api/prestamos/${loanId}/parcialidades`, { credentials: 'include', cache: 'no-store' });
+      const j = await r.json();
+      if (!j.success) { showToast(j.message || 'No se pudo abrir pagos.', true); return; }
+      PM_LOAN = j.data;
+      if (PM_LOAN.open_installment) {
+        PM_AMOUNT = r2(PM_LOAN.open_installment.amount);
+        PM_PCT = r2(PM_LOAN.open_installment.percentage || (PM_LOAN.summary.total_amount > 0 ? (PM_AMOUNT / PM_LOAN.summary.total_amount) * 100 : 0));
+      } else {
+        PM_AMOUNT = 0;
+        PM_PCT = 0;
+      }
+      renderPayModal();
+      document.getElementById('payModalBackdrop').classList.add('open');
+    } catch (err) {
+      showToast('Error al cargar pagos del préstamo.', true);
+    }
+  }
+
+  function getLoanRemainingPct(s) {
+    if (s.remaining_pct !== undefined && s.remaining_pct !== null) return Number(s.remaining_pct) || 0;
+    if (s.is_100_paid) return 0;
+    return Math.max(0, r2(100 - (Number(s.percent_paid) || 0)));
+  }
+
+  function calcLoanAmount(s, pct) {
+    pct = parseFloat(pct) || 0;
+    if (pct <= 0) return 0;
+    const remPct = getLoanRemainingPct(s);
+    const maxAmt = Math.max(0, Math.min(s.remaining_balance, s.wallet_available));
+    let amt = (pct / 100) * s.total_amount;
+    if (Math.abs(pct - remPct) <= 0.01 || pct >= remPct) {
+      amt = s.remaining_balance;
+    } else if (s.wallet_available < s.remaining_balance && s.total_amount > 0) {
+      const maxWalletPct = Math.min(remPct, Math.floor(((maxAmt / s.total_amount) * 100) * 100) / 100);
+      if (Math.abs(pct - maxWalletPct) <= 0.01 || Math.abs(amt - maxAmt) <= 0.05) {
+        amt = maxAmt;
+      }
+    }
+    return r2(Math.max(0, amt));
+  }
+
+  function getLoanNoteHtml(s, pct) {
+    pct = parseFloat(pct) || 0;
+    if (pct === 0) return `<span class="parc-status-pill empty">0%</span>`;
+    const remPct = getLoanRemainingPct(s);
+    const amt = calcLoanAmount(s, pct);
+    if (pct > remPct + 0.05) {
+      return `<span class="parc-status-pill err" title="Excede el porcentaje restante (${remPct}%)"><i class="ti ti-alert-circle"></i> Excede</span>`;
+    }
+    if (amt > s.wallet_available + 0.01) {
+      return `<span class="parc-status-pill err" title="Excede el saldo disponible en cartera (${money(s.wallet_available)})"><i class="ti ti-alert-circle"></i> Sin saldo</span>`;
+    }
+    const rest = Math.max(0, r2(s.remaining_balance - amt));
+    if (rest <= 0.005) {
+      return `<span class="parc-status-pill ok" title="Liquidará el 100% del préstamo"><i class="ti ti-check"></i> 100%</span>`;
+    }
+    return `<span class="parc-status-pill partial" title="Restará ${money(rest)} por cobrar">Resta ${money(rest)}</span>`;
+  }
+
+  function buildLoanSliderBg(pct, maxPct) {
+    const safeMax = Math.max(0, Math.min(100, Number(maxPct) || 0));
+    const safePct = Math.max(0, Math.min(safeMax, Number(pct) || 0));
+    return `linear-gradient(to right, #60e61a 0%, #60e61a ${safePct}%, #15803d ${safePct}%, #15803d ${safeMax}%, rgba(255,255,255,0.12) ${safeMax}%, rgba(255,255,255,0.12) 100%)`;
+  }
+
+  function setLoanPct(pct) {
+    const inp = document.getElementById('pmPctInput');
+    if (!inp) return;
+    inp.value = Number(pct).toFixed(2).replace(/\.00$/, '');
+    onLoanPctChange();
+  }
+
+  function setLoanMaxWallet() {
+    if (!PM_LOAN) return;
+    const s = PM_LOAN.summary;
+    const amtInp = document.getElementById('pmAmtInput');
+    if (!amtInp) return;
+    const maxAmt = Math.max(0, Math.min(s.remaining_balance, s.wallet_available));
+    amtInp.value = maxAmt.toFixed(2);
+    onLoanAmtChange();
+  }
+
+  function onLoanSlider() {
+    if (!PM_LOAN) return;
+    const s = PM_LOAN.summary;
+    const range = document.getElementById('pmSlider');
+    const inp = document.getElementById('pmPctInput');
+    if (!range || !inp) return;
+    const remPct = getLoanRemainingPct(s);
+    const maxAllowedPct = Math.max(0, Math.min(remPct, s.max_pct_by_wallet));
+    const val = parseFloat(range.value) || 0;
+    if (val >= maxAllowedPct - 0.005) {
+      range.value = maxAllowedPct;
+      setLoanMaxWallet();
+      return;
+    }
+    inp.value = Number(val).toFixed(2).replace(/\.00$/, '');
+    onLoanPctChange();
+  }
+
+  function onLoanPctChange() {
+    if (!PM_LOAN) return;
+    const s = PM_LOAN.summary;
+    const inp = document.getElementById('pmPctInput');
+    const amtInp = document.getElementById('pmAmtInput');
+    const range = document.getElementById('pmSlider');
+    if (!inp) return;
+
+    let pct = parseFloat(inp.value);
+    if (isNaN(pct) || pct < 0) pct = 0;
+
+    const amt = calcLoanAmount(s, pct);
+    const remPct = getLoanRemainingPct(s);
+    const maxAllowedPct = Math.max(0, Math.min(remPct, s.max_pct_by_wallet));
+    PM_PCT = pct;
+    PM_AMOUNT = amt;
+
+    if (amtInp) amtInp.value = amt.toFixed(2);
+    if (range) {
+      range.value = Math.min(pct, 100);
+      range.style.background = buildLoanSliderBg(pct, maxAllowedPct);
+    }
+    const noteEl = document.getElementById('pmStatusNote');
+    if (noteEl) noteEl.innerHTML = getLoanNoteHtml(s, pct);
+  }
+
+  function onLoanAmtChange() {
+    if (!PM_LOAN) return;
+    const s = PM_LOAN.summary;
+    const inp = document.getElementById('pmPctInput');
+    const amtInp = document.getElementById('pmAmtInput');
+    const range = document.getElementById('pmSlider');
+    if (!inp || !amtInp) return;
+
+    let amt = parseFloat(amtInp.value);
+    if (isNaN(amt) || amt < 0) amt = 0;
+    const remPct = getLoanRemainingPct(s);
+    let pct = s.total_amount > 0 ? r2((amt / s.total_amount) * 100) : 0;
+    if (amt > 0 && Math.abs(amt - s.remaining_balance) <= 0.05) pct = remPct;
+
+    const maxAllowedPct = Math.max(0, Math.min(remPct, s.max_pct_by_wallet));
+    PM_PCT = pct;
+    PM_AMOUNT = r2(amt);
+
+    inp.value = pct;
+    if (range) {
+      range.value = Math.min(pct, 100);
+      range.style.background = buildLoanSliderBg(pct, maxAllowedPct);
+    }
+    const noteEl = document.getElementById('pmStatusNote');
+    if (noteEl) noteEl.innerHTML = getLoanNoteHtml(s, pct);
+  }
+
+  function renderPayModal() {
+    const loan = PM_LOAN;
+    const s = loan.summary;
+    const p = loan.permissions;
+    const open = loan.open_installment;
+    const approved = (loan.installments || []).filter(i => i.status === 'approved');
+    const remPct = getLoanRemainingPct(s);
+    const maxAllowedPct = Math.max(0, Math.min(remPct, s.max_pct_by_wallet));
+    const maxAmtVal = Math.max(0, Math.min(s.remaining_balance, s.wallet_available));
+    const canEditAmount = !s.is_100_paid && (open ? p.can_edit_installment : (p.can_propose_installment || p.can_apply_direct));
+
+    document.getElementById('pmTitle').textContent = `Préstamo · ${loan.beneficiary?.name || ''}`;
+    document.getElementById('pmSub').textContent = loan.description || `${loan.beneficiary?.roleName || ''} · ${fmtDate(loan.loan_date)}`;
+
+    const openStatusHtml = open ? `
+      <div class="pm-wallet-row">
+        <span class="pm-status-pill ${open.status === 'correction' ? 'corr' : 'pending'}">
+          <i class="fas ${open.status === 'correction' ? 'fa-rotate-left' : 'fa-clock'}"></i>
+          Abono #${open.installment_number} · ${open.status === 'correction' ? 'En Corrección' : 'Pendiente Admin'}
+        </span>
+        <span style="font-size:0.74rem; color:var(--muted);">Propuesto por ${esc(open.proposed_by?.name || '—')}</span>
+      </div>
+      ${open.status === 'correction' && open.correction_reason ? `<div class="lc-quote"><strong>Motivo de corrección (${esc(open.correction_by?.name || 'Admin')})</strong>${esc(open.correction_reason)}</div>` : ''}
+    ` : '';
+
+    const sliderHtml = canEditAmount ? `
+      <div class="pm-slider-card">
+        <div class="pm-wallet-row">
+          <span style="font-size:0.75rem; font-weight:800; color:#e2e8f0;">Monto del abono</span>
+          <span id="pmStatusNote">${getLoanNoteHtml(s, PM_PCT)}</span>
+        </div>
+        <div class="parc-slider-unified">
+          <input type="range" class="parc-range" id="pmSlider" min="0" max="100" step="0.01" value="${Math.min(PM_PCT, 100)}"
+            style="background:${buildLoanSliderBg(PM_PCT, maxAllowedPct)};" ${maxAllowedPct <= 0 ? 'disabled' : ''} oninput="onLoanSlider()"/>
+          <div class="parc-slider-bounds">
+            <span>0%</span>
+            <span><span class="slider-limit-dot"></span>Disp. ${maxAllowedPct}%</span>
+            <span>100%</span>
+          </div>
+          <div class="parc-slider-fields">
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              ${25 <= maxAllowedPct ? `<button type="button" class="chip-btn" onclick="setLoanPct(25)">25%</button>` : ''}
+              ${50 <= maxAllowedPct ? `<button type="button" class="chip-btn" onclick="setLoanPct(50)">50%</button>` : ''}
+              ${s.wallet_available >= s.remaining_balance && remPct > 0 ? `<button type="button" class="chip-btn" onclick="setLoanPct(${remPct})">Restante (${remPct}%)</button>` : ''}
+              ${maxAllowedPct > 0 && maxAllowedPct < remPct ? `<button type="button" class="chip-btn" onclick="setLoanMaxWallet()">Máx. (${maxAllowedPct}%)</button>` : ''}
+              <button type="button" class="chip-btn" onclick="setLoanPct(0)">0%</button>
+            </div>
+            <div class="parc-manual-group">
+              <div class="parc-pct-wrap" title="Porcentaje del préstamo">
+                <input type="number" id="pmPctInput" min="0" max="${maxAllowedPct}" step="0.01" value="${PM_PCT}" oninput="onLoanPctChange()"/>
+                <span style="font-size:12px; color:var(--muted); font-weight:700;">%</span>
+              </div>
+              <div class="parc-pct-wrap" title="Monto a descontar ($)">
+                <span style="font-size:12px; color:var(--muted); font-weight:700;">$</span>
+                <input type="number" id="pmAmtInput" style="width:86px;" min="0" max="${maxAmtVal.toFixed(2)}" step="0.01" value="${PM_AMOUNT.toFixed(2)}" oninput="onLoanAmtChange()"/>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pr-field">
+          <label for="pmNote">Nota (opcional)</label>
+          <input type="text" id="pmNote" value="${esc(open?.note || '')}" placeholder="Observación del abono…"/>
+        </div>
+      </div>` : (s.is_100_paid ? `
+        <div style="padding:0.85rem 1rem; border-radius:12px; background:var(--green-dim); border:1px solid var(--green-br); color:var(--green); font-size:0.84rem; font-weight:800; display:flex; align-items:center; gap:0.5rem;">
+          <i class="fas fa-check-double"></i> Deuda cubierta al 100%. ${p.can_mark_paid ? 'Lista para dar el visto bueno final.' : 'Pendiente visto bueno de Administración.'}
+        </div>` : '');
+
+    const histHtml = `
+      <div class="pm-history">
+        <h4>Abonos aplicados (${approved.length})</h4>
+        <div class="pm-hist-list">
+          ${approved.length ? approved.map(a => `
+            <div class="pm-hist-item">
+              <div>
+                <strong>Abono #${a.installment_number}</strong>${a.note ? ` · ${esc(a.note)}` : ''}
+                <small>${fmtDateTime(a.approved_at)} · Aprobó: ${esc(a.approved_by?.name || 'Admin')}</small>
+              </div>
+              <span class="pm-hist-amt">-${money(a.amount)}</span>
+            </div>`).join('') : '<div style="font-size:0.79rem; color:var(--muted);">Aún no hay abonos aplicados.</div>'}
+        </div>
+      </div>`;
+
+    document.getElementById('pmBody').innerHTML = `
+      <div class="pm-meta">
+        <div class="pm-meta-item"><span>Monto Préstamo</span><strong>${money(s.total_amount)}</strong></div>
+        <div class="pm-meta-item"><span>Cobrado (${s.percent_paid}%)</span><strong class="g">${money(s.paid_amount)}</strong></div>
+        <div class="pm-meta-item"><span>Por Cobrar</span><strong class="a">${money(s.remaining_balance)}</strong></div>
+      </div>
+      <div class="pm-wallet-row">
+        <span class="parc-wallet-tag ${Number(s.wallet_available || 0) > 0 ? 'ok' : 'empty'}" title="Saldo disponible en cartera para pagar este préstamo">
+          <i class="ti ${Number(s.wallet_available || 0) > 0 ? 'ti-wallet' : 'ti-alert-circle'}"></i>
+          Disponible cartera: ${money(s.wallet_available)}
+        </span>
+      </div>
+      ${openStatusHtml}
+      ${sliderHtml}
+      ${histHtml}
+    `;
+
+    const left = [];
+    const right = [];
+    if (open) {
+      if (p.can_delete_installment) {
+        left.push(`<button type="button" class="pr-btn pr-btn-danger-ghost pr-btn-sm" onclick="discardInstallment('${loan._id}', '${open._id}')"><i class="fas fa-trash"></i> Descartar</button>`);
+      }
+      if (p.can_correct_installment && open.status === 'pending_approval') {
+        left.push(`<button type="button" class="pr-btn pr-btn-amber pr-btn-sm" onclick="promptCorrectInstallment('${loan._id}', '${open._id}')"><i class="fas fa-rotate-left"></i> Corregir</button>`);
+      }
+      if (p.can_edit_installment) {
+        right.push(`<button type="button" class="pr-btn pr-btn-ghost pr-btn-sm" onclick="saveInstallment('${loan._id}', '${open._id}')"><i class="fas fa-save"></i> Guardar Cambios</button>`);
+      }
+      if (p.can_approve_installment) {
+        right.push(`<button type="button" class="pr-btn pr-btn-primary pr-btn-sm" onclick="approveInstallment('${loan._id}', '${open._id}')"><i class="fas fa-check"></i> Aprobar y Aplicar</button>`);
+      }
+    } else if (!s.is_100_paid) {
+      if (p.can_apply_direct) {
+        right.push(`<button type="button" class="pr-btn pr-btn-primary pr-btn-sm" onclick="createInstallment('${loan._id}', true)"><i class="fas fa-bolt"></i> Aplicar Abono Directo</button>`);
+      } else if (p.can_propose_installment) {
+        right.push(`<button type="button" class="pr-btn pr-btn-primary pr-btn-sm" onclick="createInstallment('${loan._id}', false)"><i class="fas fa-paper-plane"></i> Proponer Abono</button>`);
+      }
+    } else if (p.can_mark_paid) {
+      right.push(`<button type="button" class="pr-btn pr-btn-primary pr-btn-sm" onclick="promptMarkPaid('${loan._id}')"><i class="fas fa-check-double"></i> Dar Visto Bueno (Pagado)</button>`);
+    }
+
+    document.getElementById('pmFoot').innerHTML = `
+      <div class="pr-foot-left">${left.join('')}</div>
+      <div class="pr-foot-right">${right.join('')}</div>
+    `;
+  }
+
+  async function createInstallment(loanId, applyNow) {
+    if (PM_AMOUNT <= 0) { showToast('El monto debe ser mayor a $0.00.', true); return; }
+    const note = (document.getElementById('pmNote')?.value || '').trim();
+    const r = await fetch(`/api/prestamos/${loanId}/parcialidades`, {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: PM_AMOUNT, note, apply_now: applyNow }),
+    });
+    const j = await r.json();
+    if (!j.success) { showToast(j.message, true); return; }
+    closeModal('payModalBackdrop');
+    showToast(j.message);
+    await loadLoans();
+  }
+
+  async function saveInstallment(loanId, instId) {
+    if (PM_AMOUNT <= 0) { showToast('El monto debe ser mayor a $0.00.', true); return; }
+    const note = (document.getElementById('pmNote')?.value || '').trim();
+    const r = await fetch(`/api/prestamos/${loanId}/parcialidades/${instId}`, {
+      method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: PM_AMOUNT, note }),
+    });
+    const j = await r.json();
+    if (!j.success) { showToast(j.message, true); return; }
+    closeModal('payModalBackdrop');
+    showToast(j.message);
+    await loadLoans();
+  }
+
+  async function approveInstallment(loanId, instId) {
+    const r = await fetch(`/api/prestamos/${loanId}/parcialidades/${instId}/aprobar`, {
+      method: 'PATCH', credentials: 'include',
+    });
+    const j = await r.json();
+    if (!j.success) { showToast(j.message, true); return; }
+    closeModal('payModalBackdrop');
+    showToast(j.message);
+    await loadLoans();
+  }
+
+  function promptCorrectInstallment(loanId, instId) {
+    openReasonModal({
+      title: 'Mandar Abono a Corrección',
+      sub: PM_LOAN?.beneficiary?.name || '',
+      text: 'Indica qué ajuste se requiere en este abono propuesto.',
+      icon: 'fa-rotate-left', iconCls: '',
+      needReason: true, confirmText: 'Enviar a Corrección', confirmCls: 'pr-btn-amber',
+      onConfirm: async (reason) => {
+        const r = await fetch(`/api/prestamos/${loanId}/parcialidades/${instId}/corregir`, {
+          method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason }),
+        });
+        const j = await r.json();
+        if (!j.success) { showToast(j.message, true); return; }
+        closeModal('reasonModalBackdrop');
+        closeModal('payModalBackdrop');
+        showToast(j.message);
+        await loadLoans();
+      },
+    });
+  }
+
+  async function discardInstallment(loanId, instId) {
+    const r = await fetch(`/api/prestamos/${loanId}/parcialidades/${instId}`, {
+      method: 'DELETE', credentials: 'include',
+    });
+    const j = await r.json();
+    if (!j.success) { showToast(j.message, true); return; }
+    closeModal('payModalBackdrop');
+    showToast(j.message);
+    await loadLoans();
+  }
+
+  // Init
+  document.addEventListener('DOMContentLoaded', async () => {
+    await Promise.all([loadBeneficiarios(), loadLoans()]);
+  });
+</script>
 </body>
 </html>

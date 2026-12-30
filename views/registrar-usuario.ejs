@@ -284,7 +284,7 @@
 
                     </div>
 
-                    <div class="checkbox-group">
+                    <div class="checkbox-group" style="cursor: pointer; user-select: none;">
                         <label class="custom-checkbox">
                             <input type="checkbox" id="terms" required>
                             <span class="checkmark"></span>
@@ -595,6 +595,16 @@
                 if (errEl) errEl.classList.toggle('show', this.hasAttribute('required') && !this.value.trim());
             });
         });
+
+        // Permitir marcar el checkbox de términos dando click en cualquier parte de su área
+        const termsGroup = document.querySelector('.checkbox-group');
+        if (termsGroup) {
+            termsGroup.addEventListener('click', (e) => {
+                if (e.target.closest('a, input, label')) return;
+                const termsInput = document.getElementById('terms');
+                if (termsInput && !termsInput.disabled) termsInput.click();
+            });
+        }
 
         (function() {
             const starsEl = document.getElementById('stars');

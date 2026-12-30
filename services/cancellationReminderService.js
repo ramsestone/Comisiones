@@ -1,4 +1,5 @@
 const { ObjectId, Decimal128 } = require('mongodb');
+const { getSystemConfig } = require('./systemConfigService');
 
 const DB_NAME = 'roles_usuarios';
 
@@ -7,15 +8,26 @@ const DB_NAME = 'roles_usuarios';
  * cancelaciones con penalizaciones a miembros pendientes de saldar (status Pendiente Pago),
  * tanto de ellos como de sus asesores.
  */
-async function checkAndNotifyCancellationReminders(mongoClient) {
-  if (!mongoClient) return;
+async function checkAndNotifyCancellationReminders(mongoClient, options = {}) {
+  if (!mongoClient) return { skipped: true, notified: 0, reason: 'no_client' };
   const db = mongoClient.db(DB_NAME);
   const now = new Date();
+  let sentCount = 0;
 
   try {
+    const cfg = await getSystemConfig(db);
+    if (!options.force && (!cfg.crons?.cancellation_reminders_enabled || cfg.notifications?.silent_mode)) {
+      return {
+        skipped: true,
+        notified: 0,
+        reason: cfg.notifications?.silent_mode ? 'silent_mode' : 'disabled',
+      };
+    }
+    const dedupeHours = Math.max(1, Number(cfg.crons?.cancellation_dedupe_hours) || 48);
+
     // 1. Obtener el estatus de Pendiente Pago (order: 5)
     const statusPendientePago = await db.collection('estatus').findOne({ order: 5 });
-    if (!statusPendientePago) return;
+    if (!statusPendientePago) return { skipped: false, notified: 0 };
 
     // 2. Buscar comisiones de cancelación activas en Pendiente Pago con penalización a miembros
     const cancelaciones = await db.collection('comisiones-ubicaciones').find({
@@ -24,7 +36,7 @@ async function checkAndNotifyCancellationReminders(mongoClient) {
       status: statusPendientePago._id
     }).toArray();
 
-    if (!cancelaciones.length) return;
+    if (!cancelaciones.length) return { skipped: false, notified: 0 };
 
     // 2.1 Omitir cancelaciones que ya tienen una parcialidad pendiente de autorización
     const comisionIds = cancelaciones.map(c => c._id);
@@ -97,11 +109,11 @@ async function checkAndNotifyCancellationReminders(mongoClient) {
       const locList = info.locs.slice(0, 2).join(', ') + (info.locs.length > 2 ? ` y ${info.locs.length - 2} más` : '');
       const message = `🔔 Recordatorio de Descomisiones: Tienes ${info.count} comisión(es) por cancelación pendiente(s) de saldar (${locList}). Recuerda registrar o corregir la parcialidad correspondiente.`;
 
-      // Evitar duplicar el mismo recordatorio si ya se envió en las últimas 48 horas
+      // Evitar duplicar el mismo recordatorio dentro de la ventana configurada
       const recentNotif = await db.collection('notificaciones').findOne({
         user_id: managerId,
         message: { $regex: 'Recordatorio de Descomisiones', $options: 'i' },
-        created_at: { $gte: new Date(now.getTime() - 48 * 60 * 60 * 1000) }
+        created_at: { $gte: new Date(now.getTime() - dedupeHours * 60 * 60 * 1000) }
       });
 
       if (!recentNotif) {
@@ -112,11 +124,14 @@ async function checkAndNotifyCancellationReminders(mongoClient) {
           read: false,
           created_at: now
         });
+        sentCount++;
       }
     }
+    return { skipped: false, notified: sentCount };
 
   } catch (err) {
     console.error('[checkAndNotifyCancellationReminders] Error:', err);
+    throw err;
   }
 }
 

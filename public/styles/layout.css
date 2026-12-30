@@ -257,8 +257,6 @@
 .notif-list {
   max-height: 340px;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(96,230,26,0.2) transparent;
 }
 
 .notif-show-all {
@@ -322,4 +320,47 @@
 .notif-time {
   font-size: 10.5px;
   color: rgba(255,255,255,0.3);
+}
+
+/* ── Scrollbar unificado (tema oscuro / verde NO.VU) ─────────────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(96, 230, 26, 0.28) rgba(15, 30, 30, 0.45);
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(15, 30, 30, 0.45);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(96, 230, 26, 0.28);
+  border-radius: 999px;
+  border: 1px solid rgba(15, 30, 30, 0.4);
+  transition: background 0.15s ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(96, 230, 26, 0.5);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ── Ocultar flechas nativas (spinners) en inputs numéricos ── */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
 }

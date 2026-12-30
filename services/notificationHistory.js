@@ -20,6 +20,7 @@ const OTROS = { id: 'otros', nombre: 'Otras' };
 const ROLES_OCULTOS = {
   Director: [],
   Administrador: [],
+  Desarrollador: [],
   Gerente: ['director'],
   Asesor: ['director', 'gerente'],
 };

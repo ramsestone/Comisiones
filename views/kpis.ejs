@@ -734,7 +734,7 @@
             <i class="fas fa-sync-alt"></i> Actualizar
           </button>
 
-          <% if (typeof user !== 'undefined' && user && (user.roleName === 'Administrador' || user.roleName === 'Director')) { %>
+          <% if (typeof user !== 'undefined' && user && ['Administrador', 'Director', 'Desarrollador'].includes(user.roleName)) { %>
           <div style="margin-left: 10px;">
             <button class="btn-corte" onclick="openCorteModal()" title="Generar Reporte Ejecutivo de Corte para dispersión">
               <i class="fas fa-file-invoice-dollar"></i> Generar Corte Ejecutivo
@@ -781,7 +781,7 @@
         <!-- 2. Top Asesores y Gerentes -->
         <div class="leaderboards" style="margin-bottom: 32px;">
           <!-- Gerentes (Solo para Admin/Director) -->
-          <% if (typeof user !== 'undefined' && user && (user.roleName === 'Administrador' || user.roleName === 'Director')) { %>
+          <% if (typeof user !== 'undefined' && user && ['Administrador', 'Director', 'Desarrollador'].includes(user.roleName)) { %>
           <div class="leaderboard-section">
             <div class="section-header">
               <div class="section-title"><i class="fas fa-crown"></i> Top Gerentes</div>
@@ -862,8 +862,13 @@
         <!-- 4. Gráficas -->
         <div class="charts-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; margin-bottom: 32px;">
           <div class="chart-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px;">
-            <div class="section-title" style="font-size: 16px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-              <i class="fas fa-chart-area" style="color: var(--accent);"></i> Tendencia Temporal de Ventas y Comisiones
+            <div class="section-header">
+              <div class="section-title"><i class="fas fa-chart-area" style="color: var(--accent);"></i> Tendencia Temporal de Ventas y Comisiones</div>
+              <div class="sort-tabs">
+                <div class="sort-tab active" data-metric="both" onclick="setTrendMetric(this)">Ambos</div>
+                <div class="sort-tab" data-metric="volume" onclick="setTrendMetric(this)">Volumen</div>
+                <div class="sort-tab" data-metric="commission" onclick="setTrendMetric(this)">Comisiones</div>
+              </div>
             </div>
             <div style="position: relative; height: 280px; width: 100%;">
               <canvas id="trendChart"></canvas>
@@ -882,7 +887,7 @@
 
       </div>
 
-      <% if (typeof user !== 'undefined' && user && (user.roleName === 'Administrador' || user.roleName === 'Director')) { %>
+      <% if (typeof user !== 'undefined' && user && ['Administrador', 'Director', 'Desarrollador'].includes(user.roleName)) { %>
       <!-- Modal Generar Corte Ejecutivo -->
       <div class="corte-modal-backdrop" id="corteModalBackdrop" onclick="closeCorteModalOnBackdrop(event)">
         <div class="corte-modal-content">
@@ -902,7 +907,7 @@
           <div class="corte-modal-body">
             <div class="corte-shortcuts">
               <span style="font-size:12px; color:var(--text-2); font-weight:600;">Accesos rápidos:</span>
-              <button type="button" class="btn-shortcut" onclick="setCorteDates('2026-09-28', '2026-09-29')">
+              <button type="button" class="btn-shortcut" id="btnShortcutUltimoCorte" onclick="setCorteDates('2026-09-28', '2026-09-29')">
                 Último Corte (28-29 Sep 2026)
               </button>
               <button type="button" class="btn-shortcut" onclick="setCorteCurrentWeek()">
@@ -984,21 +989,44 @@
   </div>
 
   <script>
-    let kpiData = { topGerentes: [], topAsesores: [], byDevelopment: [] };
+    let kpiData = { topGerentes: [], topAsesores: [], byDevelopment: [], monthlyTrend: [] };
     let currentSort = { gerentes: 'volume', asesores: 'volume', desarrollos: 'count' };
+    let currentTrendMetric = 'both';
 
     function fmtMoney(num) {
-      if(!num) return '$0.00';
-      return '$' + Number(num).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits:2});
+      const n = Number(num) || 0;
+      const sign = n < 0 ? '-' : '';
+      return sign + '$' + Math.abs(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function setTrendMetric(el) {
+      currentTrendMetric = el.dataset.metric || 'both';
+      const parent = el.closest('.sort-tabs');
+      if (parent) {
+        parent.querySelectorAll('.sort-tab').forEach(t => t.classList.remove('active'));
+      }
+      el.classList.add('active');
+      renderTrendChart(kpiData.monthlyTrend);
     }
 
     function handleRangeChange() {
       const val = document.getElementById('timeRange').value;
       const customGroup = document.getElementById('customDateRange');
-      if(val === 'personalizado') {
+      if (val === 'personalizado') {
         customGroup.classList.add('active');
+        handleCustomDateChange();
       } else {
         customGroup.classList.remove('active');
+        fetchKPIs();
+      }
+    }
+
+    function handleCustomDateChange() {
+      if (document.getElementById('timeRange').value !== 'personalizado') return;
+      const start = document.getElementById('startDate').value;
+      const end = document.getElementById('endDate').value;
+      if (start && end && start <= end) {
+        fetchKPIs();
       }
     }
 
@@ -1168,59 +1196,108 @@
       document.body.removeChild(link);
     }
 
+    function formatCompactMoney(val) {
+      const n = Number(val) || 0;
+      const sign = n < 0 ? '-' : '';
+      const abs = Math.abs(n);
+      if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(1)}M`;
+      if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(1)}K`;
+      if (abs === 0) return '$0';
+      return `${sign}$${abs.toFixed(0)}`;
+    }
+
     function renderTrendChart(monthlyTrend) {
       const ctx = document.getElementById('trendChart');
       if (!ctx) return;
 
       if (trendChartInstance) trendChartInstance.destroy();
 
-      const labels = (monthlyTrend || []).map(m => `${monthNames[(m._id.month || 1) - 1]} ${m._id.year}`);
-      const volumes = (monthlyTrend || []).map(m => m.volume || 0);
-      const commissions = (monthlyTrend || []).map(m => m.commission || 0);
+      const items = monthlyTrend || [];
+      const labels = items.map(m => {
+        const monthLabel = monthNames[(m._id.month || 1) - 1] || '';
+        return m._id && m._id.day !== undefined
+          ? `${m._id.day} ${monthLabel}`
+          : `${monthLabel} ${m._id.year}`;
+      });
+      const volumes = items.map(m => Number(m.volume || 0));
+      const commissions = items.map(m => Number(m.commission || 0));
+      const counts = items.map(m => Number(m.count || 0));
+
+      const datasets = [];
+      if (currentTrendMetric === 'both' || currentTrendMetric === 'volume') {
+        datasets.push({
+          label: 'Volumen ($)',
+          data: volumes.length ? volumes : [0],
+          borderColor: '#38c5f5',
+          backgroundColor: 'rgba(56, 197, 245, 0.12)',
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointBackgroundColor: '#38c5f5'
+        });
+      }
+      if (currentTrendMetric === 'both' || currentTrendMetric === 'commission') {
+        datasets.push({
+          label: 'Comisiones ($)',
+          data: commissions.length ? commissions : [0],
+          borderColor: '#7af028',
+          backgroundColor: 'rgba(122, 240, 40, 0.12)',
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointBackgroundColor: '#7af028'
+        });
+      }
+
+      const yTickColor = currentTrendMetric === 'volume'
+        ? '#38c5f5'
+        : currentTrendMetric === 'commission'
+          ? '#7af028'
+          : '#8fada0';
 
       trendChartInstance = new Chart(ctx, {
         type: 'line',
         data: {
           labels: labels.length ? labels : ['Sin datos'],
-          datasets: [
-            {
-              label: 'Volumen ($)',
-              data: volumes.length ? volumes : [0],
-              borderColor: '#38c5f5',
-              backgroundColor: 'rgba(56, 197, 245, 0.12)',
-              fill: true,
-              tension: 0.35,
-              borderWidth: 2,
-              pointRadius: 4,
-              pointBackgroundColor: '#38c5f5'
-            },
-            {
-              label: 'Comisiones ($)',
-              data: commissions.length ? commissions : [0],
-              borderColor: '#7af028',
-              backgroundColor: 'rgba(122, 240, 40, 0.12)',
-              fill: true,
-              tension: 0.35,
-              borderWidth: 2,
-              pointRadius: 4,
-              pointBackgroundColor: '#7af028'
-            }
-          ]
+          datasets
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
           plugins: {
             legend: { labels: { color: '#8fada0', font: { family: 'Nunito', weight: '600' } } },
             tooltip: {
               callbacks: {
-                label: (ctx) => `${ctx.dataset.label}: ${fmtMoney(ctx.raw)}`
+                label: (ctx) => `${ctx.dataset.label}: ${fmtMoney(ctx.raw)}`,
+                afterBody: (tooltipItems) => {
+                  if (!items.length || !tooltipItems.length) return '';
+                  const idx = tooltipItems[0].dataIndex;
+                  const opCount = counts[idx] || 0;
+                  return `Operaciones: ${opCount}`;
+                }
               }
             }
           },
           scales: {
-            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8fada0' } },
-            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8fada0', callback: (val) => '$' + Number(val).toLocaleString() } }
+            x: {
+              grid: { color: 'rgba(255,255,255,0.05)' },
+              ticks: { color: '#8fada0' }
+            },
+            y: {
+              type: 'linear',
+              grid: {
+                color: (ctx) => (ctx.tick && ctx.tick.value === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.05)')
+              },
+              ticks: { color: yTickColor, callback: (val) => formatCompactMoney(val) }
+            }
           }
         }
       });
@@ -1321,18 +1398,18 @@
       overlay.classList.add('active');
 
       const range = document.getElementById('timeRange').value;
-      let url = `/api/kpis/dashboard?range=${range}`;
+      let url = `/api/kpis/dashboard?range=${encodeURIComponent(range)}`;
       
       if (range === 'personalizado') {
         const start = document.getElementById('startDate').value;
         const end = document.getElementById('endDate').value;
         if(start && end) {
-          url += `&startDate=${start}&endDate=${end}`;
+          url += `&startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}`;
         }
       }
 
       try {
-        const res = await fetch(url, { credentials: 'include' });
+        const res = await fetch(url, { credentials: 'include', cache: 'no-store' });
         const json = await res.json();
         
         if (json.success) {
@@ -1340,6 +1417,7 @@
           kpiData.topGerentes = d.topGerentes || [];
           kpiData.topAsesores = d.topAsesores || [];
           kpiData.byDevelopment = d.byDevelopment || [];
+          kpiData.monthlyTrend = d.monthlyTrend || [];
 
           // Update Top Cards
           document.getElementById('valVolumen').textContent = fmtMoney(d.stats.totalVolume);
@@ -1350,7 +1428,7 @@
           document.getElementById('valTasaCancelacion').textContent = (d.stats.tasaCancelacion || 0) + '%';
           document.getElementById('valComisionPromedio').textContent = fmtMoney(d.stats.comisionPromedio);
 
-          renderTrendChart(d.monthlyTrend);
+          renderTrendChart(kpiData.monthlyTrend);
           renderConceptChart(d.conceptDistribution);
           renderLeaderboards();
 
@@ -1372,6 +1450,12 @@
       }
     }
 
+    let corteConfigCache = {
+      inicio: '2026-09-28',
+      fin: '2026-09-29',
+      label: 'Último Corte (28-29 Sep 2026)',
+    };
+
     // ── Funciones para Generar Reporte de Corte Ejecutivo ──
     function openCorteModal() {
       const modal = document.getElementById('corteModalBackdrop');
@@ -1380,8 +1464,8 @@
       const sInput = document.getElementById('corteStartDate');
       const eInput = document.getElementById('corteEndDate');
       if (!sInput.value || !eInput.value) {
-        sInput.value = '2026-09-28';
-        eInput.value = '2026-09-29';
+        sInput.value = corteConfigCache.inicio;
+        eInput.value = corteConfigCache.fin;
       }
       
       modal.classList.add('active');
@@ -1502,7 +1586,26 @@
 
     // Initial fetch
     document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('startDate')?.addEventListener('change', handleCustomDateChange);
+      document.getElementById('endDate')?.addEventListener('change', handleCustomDateChange);
       fetchKPIs();
+      fetch('/api/config/public', { credentials: 'include' })
+        .then(r => r.json())
+        .then(j => {
+          const c = j?.data?.corte;
+          if (!j?.success || !c) return;
+          corteConfigCache = {
+            inicio: c.ultimo_corte_inicio || corteConfigCache.inicio,
+            fin: c.ultimo_corte_fin || corteConfigCache.fin,
+            label: c.ultimo_corte_label || corteConfigCache.label,
+          };
+          const btn = document.getElementById('btnShortcutUltimoCorte');
+          if (btn) {
+            btn.textContent = corteConfigCache.label;
+            btn.onclick = () => setCorteDates(corteConfigCache.inicio, corteConfigCache.fin);
+          }
+        })
+        .catch(() => {});
     });
 
   </script>

@@ -6,23 +6,27 @@ const { getReporteCorteData } = require('../services/corteReportService');
 
 const DB_NAME = 'roles_usuarios';
 
-// Helper for date filtering (sin despasamiento por zona horaria UTC)
+// Helper for date filtering alineado a UTC (register_date se guarda como medianoche UTC)
 const getDateFilter = (range, startDate, endDate) => {
   const now = new Date();
   if (range === 'mensual') {
+    const year = now.getUTCFullYear();
+    const month = now.getUTCMonth();
     return {
-      $gte: new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0),
-      $lte: new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999)
+      $gte: new Date(Date.UTC(year, month, 1, 0, 0, 0, 0)),
+      $lte: new Date(Date.UTC(year, month + 1, 0, 23, 59, 59, 999))
     };
   } else if (range === 'personalizado' && startDate && endDate) {
     const s = startDate.split('-').map(Number);
     const e = endDate.split('-').map(Number);
-    return {
-      $gte: new Date(s[0], s[1] - 1, s[2], 0, 0, 0, 0),
-      $lte: new Date(e[0], e[1] - 1, e[2], 23, 59, 59, 999)
-    };
+    if (s.length === 3 && e.length === 3 && s.every(Number.isFinite) && e.every(Number.isFinite)) {
+      return {
+        $gte: new Date(Date.UTC(s[0], s[1] - 1, s[2], 0, 0, 0, 0)),
+        $lte: new Date(Date.UTC(e[0], e[1] - 1, e[2], 23, 59, 59, 999))
+      };
+    }
   }
-  // historical (no filter)
+  // historico (no filter)
   return null;
 };
 
@@ -47,10 +51,11 @@ router.get('/dashboard', authenticate, async (req, res) => {
   const db = req.app.locals.mongoClient.db(DB_NAME);
   const user = req.user; // Set by authentication middleware
   
-  if (!['Gerente', 'Director', 'Administrador'].includes(user.roleName)) {
+  if (!['Gerente', 'Director', 'Administrador', 'Desarrollador'].includes(user.roleName)) {
     return res.status(403).json({ success: false, message: 'Acceso denegado' });
   }
 
+  res.set('Cache-Control', 'no-store');
   const { range, startDate, endDate } = req.query;
   const dateFilter = getDateFilter(range, startDate, endDate);
 
@@ -101,7 +106,7 @@ router.get('/dashboard', authenticate, async (req, res) => {
         {
           $match: {
             role_in_comision: roleInComision,
-            'statusObj.order': { $ne: 5 }, // Excluir Rechazadas
+            'statusObj.order': { $ne: 8 }, // Excluir Rechazadas
             ...(dateFilter ? { 'ubicacion.register_date': dateFilter } : {}),
             ...extraMatch
           }
@@ -197,7 +202,7 @@ router.get('/dashboard', authenticate, async (req, res) => {
 
     // TOP GERENTES (Admin/Director only, or just themselves if Gerente)
     let topGerentes = [];
-    if (user.roleName === 'Administrador' || user.roleName === 'Director') {
+    if (['Administrador', 'Director', 'Desarrollador'].includes(user.roleName)) {
       topGerentes = await db.collection('comisiones-participantes').aggregate(getParticipantsPipeline('gerente')).toArray();
     } else if (user.roleName === 'Gerente') {
       topGerentes = await db.collection('comisiones-participantes').aggregate(getParticipantsPipeline('gerente', { user: new ObjectId(user.id) })).toArray();
@@ -223,7 +228,7 @@ router.get('/dashboard', authenticate, async (req, res) => {
       { $unwind: { path: '$statusObj', preserveNullAndEmptyArrays: true } },
       {
         $match: {
-          'statusObj.order': { $ne: 5 }, // Excluir Rechazadas
+          'statusObj.order': { $ne: 8 }, // Excluir Rechazadas
           ...(dateFilter ? { register_date: dateFilter } : {})
         }
       },
@@ -348,7 +353,7 @@ router.get('/dashboard', authenticate, async (req, res) => {
       { $unwind: { path: '$statusObj', preserveNullAndEmptyArrays: true } },
       {
         $match: {
-          'statusObj.order': { $ne: 5 }, // Excluir Rechazadas
+          'statusObj.order': { $ne: 8 }, // Excluir Rechazadas
           ...(dateFilter ? { register_date: dateFilter } : {})
         }
       },
@@ -464,8 +469,8 @@ router.get('/dashboard', authenticate, async (req, res) => {
       { $sort: { count: -1, volume: -1 } }
     ];
 
-    // MONTHLY TREND PIPELINE
-    const monthlyTrendPipeline = [
+    // TREND PIPELINE (dinámico: diario para periodos cortos o un solo mes, mensual para rangos amplios)
+    const buildTrendPipeline = (groupByDay) => [
       {
         $lookup: {
           from: 'estatus',
@@ -477,7 +482,7 @@ router.get('/dashboard', authenticate, async (req, res) => {
       { $unwind: { path: '$statusObj', preserveNullAndEmptyArrays: true } },
       {
         $match: {
-          'statusObj.order': { $ne: 5 }, // Excluir Rechazadas
+          'statusObj.order': { $ne: 8 }, // Excluir Rechazadas
           ...(dateFilter ? { register_date: dateFilter } : {})
         }
       },
@@ -505,23 +510,71 @@ router.get('/dashboard', authenticate, async (req, res) => {
         }
       },
       {
+        $lookup: {
+          from: 'comisiones-ubicaciones',
+          let: { locId: '$location.id', myId: '$_id' },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ['$location.id', '$$locId'] },
+                    { $ne: ['$_id', '$$myId'] },
+                    { $not: { $or: [ { $eq: ['$concept.id', 3] }, { $eq: ['$concept.id', '3'] }, { $eq: ['$is_cancellation', true] } ] } }
+                  ]
+                }
+              }
+            },
+            { $limit: 1 }
+          ],
+          as: 'related_positive'
+        }
+      },
+      {
+        $addFields: {
+          effectiveDate: { $ifNull: ['$register_date', { $ifNull: ['$operation_date', '$created_at'] }] }
+        }
+      },
+      {
+        $match: {
+          effectiveDate: { $type: 'date' }
+        }
+      },
+      {
         $project: {
-          year: { $year: '$register_date' },
-          month: { $month: '$register_date' },
+          year: { $year: '$effectiveDate' },
+          month: { $month: '$effectiveDate' },
+          ...(groupByDay ? { day: { $dayOfMonth: '$effectiveDate' } } : {}),
           sale_price: 1,
           commissionSum: { $sum: '$participantes.commission_amount' },
           isCancellation: '$is_cancellation',
-          conceptId: '$concept.id'
+          conceptId: '$concept.id',
+          related_positive: 1
         }
       },
       {
         $group: {
-          _id: { year: '$year', month: '$month' },
+          _id: groupByDay
+            ? { year: '$year', month: '$month', day: '$day' }
+            : { year: '$year', month: '$month' },
           volume: {
             $sum: {
               $cond: [
-                { $or: [ { $eq: ['$conceptId', '3'] }, { $eq: ['$conceptId', 3] }, { $eq: ['$isCancellation', true] } ] },
-                0,
+                {
+                  $or: [
+                    { $eq: ['$conceptId', '3'] },
+                    { $eq: ['$conceptId', 3] },
+                    { $eq: ['$isCancellation', true] },
+                    { $eq: ['$isCancellation', 1] }
+                  ]
+                },
+                {
+                  $cond: [
+                    { $gt: [{ $size: '$related_positive' }, 0] },
+                    { $multiply: ['$sale_price', -1] },
+                    0
+                  ]
+                },
                 '$sale_price'
               ]
             }
@@ -530,8 +583,14 @@ router.get('/dashboard', authenticate, async (req, res) => {
           count: { $sum: 1 }
         }
       },
-      { $sort: { '_id.year': 1, '_id.month': 1 } }
+      { $sort: groupByDay ? { '_id.year': 1, '_id.month': 1, '_id.day': 1 } : { '_id.year': 1, '_id.month': 1 } }
     ];
+
+    const customRangeDays = (range === 'personalizado' && dateFilter && dateFilter.$gte && dateFilter.$lte)
+      ? Math.ceil((dateFilter.$lte - dateFilter.$gte) / (1000 * 60 * 60 * 24))
+      : null;
+    let useDailyTrend = range === 'mensual' || (customRangeDays !== null && customRangeDays <= 45);
+    const monthlyTrendPipeline = buildTrendPipeline(useDailyTrend);
 
     // CONCEPT DISTRIBUTION PIPELINE
     const conceptDistributionPipeline = [
@@ -546,7 +605,7 @@ router.get('/dashboard', authenticate, async (req, res) => {
       { $unwind: { path: '$statusObj', preserveNullAndEmptyArrays: true } },
       {
         $match: {
-          'statusObj.order': { $ne: 5 },
+          'statusObj.order': { $ne: 8 },
           ...(dateFilter ? { register_date: dateFilter } : {})
         }
       },
@@ -576,12 +635,24 @@ router.get('/dashboard', authenticate, async (req, res) => {
       { $sort: { count: -1 } }
     ];
 
-    const [statsResult, byDevelopment, monthlyTrend, conceptDistribution] = await Promise.all([
+    let [statsResult, byDevelopment, monthlyTrend, conceptDistribution] = await Promise.all([
       db.collection('comisiones-ubicaciones').aggregate(generalStatsPipeline).toArray(),
       db.collection('comisiones-ubicaciones').aggregate(developmentPipeline).toArray(),
       db.collection('comisiones-ubicaciones').aggregate(monthlyTrendPipeline).toArray(),
       db.collection('comisiones-ubicaciones').aggregate(conceptDistributionPipeline).toArray()
     ]);
+
+    if (!useDailyTrend && monthlyTrend.length === 1) {
+      useDailyTrend = true;
+      monthlyTrend = await db.collection('comisiones-ubicaciones').aggregate(buildTrendPipeline(true)).toArray();
+    }
+
+    monthlyTrend = monthlyTrend.map(item => ({
+      ...item,
+      volume: Number((item.volume || 0).toFixed(2)),
+      commission: Number((item.commission || 0).toFixed(2))
+    }));
+    const trendGranularity = useDailyTrend ? 'day' : 'month';
 
     // Cross reference ek_ubicaciones and ek_desarrollos to populate totalUnits, v10Sold and absorption %
     try {
@@ -660,6 +731,7 @@ router.get('/dashboard', authenticate, async (req, res) => {
         topAsesores,
         byDevelopment,
         monthlyTrend,
+        trendGranularity,
         conceptDistribution
       }
     });
@@ -676,7 +748,7 @@ router.get('/reporte-corte-html', authenticate, async (req, res) => {
   const db = req.app.locals.mongoClient.db(DB_NAME);
   const user = req.user;
 
-  if (!['Director', 'Administrador'].includes(user.roleName)) {
+  if (!['Director', 'Administrador', 'Desarrollador'].includes(user.roleName)) {
     return res.status(403).send('Acceso denegado. Solo Directores y Administradores pueden generar el reporte de corte.');
   }
 
@@ -700,7 +772,7 @@ router.get('/reporte-corte-data', authenticate, async (req, res) => {
   const db = req.app.locals.mongoClient.db(DB_NAME);
   const user = req.user;
 
-  if (!['Director', 'Administrador'].includes(user.roleName)) {
+  if (!['Director', 'Administrador', 'Desarrollador'].includes(user.roleName)) {
     return res.status(403).json({ success: false, message: 'Acceso denegado' });
   }
 

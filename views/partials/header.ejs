@@ -1,9 +1,20 @@
+<% if (typeof isImpersonating !== 'undefined' && isImpersonating) { %>
+<div style="position:sticky;top:0;z-index:1200;background:#7f1d1d;color:#fef2f2;border-bottom:1px solid rgba(248,113,113,0.45);padding:7px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;font-weight:700;">
+  <span style="display:inline-flex;align-items:center;gap:8px;">
+    <i class="fas fa-eye" style="color:#fca5a5;"></i>
+    MODO SIMULACIÓN (SOLO LECTURA) — Viendo como: <strong style="color:#fff;"><%= user ? user.name : '' %></strong> (<%= user ? user.roleName : '' %>)
+  </span>
+  <button type="button" onclick="(async()=>{ await fetch('/api/config/impersonate/stop',{method:'POST',credentials:'include'}); window.location.href='/configuracion'; })()" style="background:#fef2f2;color:#7f1d1d;border:none;border-radius:7px;padding:4px 11px;font-size:12px;font-weight:800;cursor:pointer;">
+    <i class="fas fa-right-from-bracket"></i> Salir de simulación
+  </button>
+</div>
+<% } %>
 <header class="app-header">
   <span class="app-header-title"><%= typeof title !== 'undefined' ? title : '' %></span>
   <div class="app-header-user">
 
-    <% if (typeof user !== 'undefined' && user && user.roleName === 'Administrador') { %>
-      <!-- ── Sincronizar Base de Datos V10 (Administrador) ── -->
+    <% if (typeof user !== 'undefined' && user && ['Administrador', 'Desarrollador'].includes(user.roleName)) { %>
+      <!-- ── Sincronizar Base de Datos V10 (Administrador / Desarrollador) ── -->
       <button class="btn-sync-db" id="syncDbBtn" onclick="syncV10Database()" title="Sincronizar base de datos V10 (Manual)">
         <i class="fas fa-sync-alt" id="syncDbIcon"></i>
       </button>
@@ -48,6 +59,20 @@
     </button>
   </div>
 </header>
+<% if (typeof globalBanner !== 'undefined' && globalBanner && globalBanner.global_banner_enabled && globalBanner.global_banner_text) {
+  const bType = globalBanner.global_banner_type === 'danger' ? 'danger' : (globalBanner.global_banner_type === 'warning' ? 'warning' : 'info');
+  const bStyle = bType === 'danger'
+    ? 'background:rgba(239,68,68,0.14);border-bottom:1px solid rgba(239,68,68,0.38);color:#fecaca;'
+    : (bType === 'warning'
+      ? 'background:rgba(245,158,11,0.14);border-bottom:1px solid rgba(245,158,11,0.38);color:#fde68a;'
+      : 'background:rgba(56,197,245,0.12);border-bottom:1px solid rgba(56,197,245,0.34);color:#bae6fd;');
+  const bIcon = bType === 'danger' ? 'fa-circle-exclamation' : (bType === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-info');
+%>
+<div id="globalSystemBanner" style="<%= bStyle %>padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12.5px;font-weight:700;position:relative;z-index:900;">
+  <span style="display:inline-flex;align-items:center;gap:8px;"><i class="fas <%= bIcon %>"></i><span><%= globalBanner.global_banner_text %></span></span>
+  <button type="button" onclick="this.parentElement.remove()" style="background:transparent;border:none;color:inherit;cursor:pointer;opacity:0.75;font-size:14px;" title="Ocultar aviso">&times;</button>
+</div>
+<% } %>
 
 <script>
 (function () {
@@ -186,6 +211,90 @@
 
   // ── Carga inicial (sólo badge) ───────────────────────────────────
   if (window.location.pathname !== '/notificaciones') loadNotifs();
+
+  // ── Aviso global en vivo (SSE) ───────────────────────────────────
+  window.renderGlobalSystemBanner = function (raw, opts) {
+    var options = opts || {};
+    var enabled = Boolean(raw && (raw.enabled !== undefined ? raw.enabled : raw.global_banner_enabled));
+    var typeRaw = raw && (raw.type !== undefined ? raw.type : raw.global_banner_type);
+    var type = typeRaw === 'danger' ? 'danger' : (typeRaw === 'warning' ? 'warning' : 'info');
+    var text = String((raw && (raw.text !== undefined ? raw.text : raw.global_banner_text)) || '').trim();
+
+    var existing = document.getElementById('globalSystemBanner');
+    if (!enabled || !text) {
+      if (existing) existing.remove();
+      try { sessionStorage.removeItem('dismissed_global_banner'); } catch (e) {}
+      return;
+    }
+
+    var key = type + '|' + text;
+    if (!options.ignoreDismissed) {
+      try {
+        if (sessionStorage.getItem('dismissed_global_banner') === key) {
+          if (existing) existing.remove();
+          return;
+        }
+      } catch (e) {}
+    } else {
+      try { sessionStorage.removeItem('dismissed_global_banner'); } catch (e) {}
+    }
+
+    var styles = type === 'danger'
+      ? 'background:rgba(239,68,68,0.14);border-bottom:1px solid rgba(239,68,68,0.38);color:#fecaca;'
+      : (type === 'warning'
+        ? 'background:rgba(245,158,11,0.14);border-bottom:1px solid rgba(245,158,11,0.38);color:#fde68a;'
+        : 'background:rgba(56,197,245,0.12);border-bottom:1px solid rgba(56,197,245,0.34);color:#bae6fd;');
+    var iconCls = type === 'danger' ? 'fa-circle-exclamation' : (type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-info');
+
+    var el = existing || document.createElement('div');
+    el.id = 'globalSystemBanner';
+    el.setAttribute('style', styles + 'padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12.5px;font-weight:700;position:relative;z-index:900;');
+    el.innerHTML = '';
+
+    var left = document.createElement('span');
+    left.style.cssText = 'display:inline-flex;align-items:center;gap:8px;';
+    var ico = document.createElement('i');
+    ico.className = 'fas ' + iconCls;
+    var txtSpan = document.createElement('span');
+    txtSpan.textContent = text;
+    left.appendChild(ico);
+    left.appendChild(txtSpan);
+
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.title = 'Ocultar aviso';
+    closeBtn.style.cssText = 'background:transparent;border:none;color:inherit;cursor:pointer;opacity:0.75;font-size:14px;';
+    closeBtn.textContent = '×';
+    closeBtn.onclick = function () {
+      try { sessionStorage.setItem('dismissed_global_banner', key); } catch (e) {}
+      el.remove();
+    };
+
+    el.appendChild(left);
+    el.appendChild(closeBtn);
+
+    if (!existing) {
+      var header = document.querySelector('header.app-header');
+      if (header && header.parentNode) {
+        header.parentNode.insertBefore(el, header.nextSibling);
+      }
+    }
+  };
+
+  if (window.EventSource) {
+    try {
+      var bannerSource = new EventSource('/api/config/banner-stream');
+      bannerSource.addEventListener('banner', function (ev) {
+        try {
+          var data = JSON.parse(ev.data);
+          window.renderGlobalSystemBanner(data);
+        } catch (e) {}
+      });
+      window.addEventListener('beforeunload', function () {
+        try { bannerSource.close(); } catch (e) {}
+      });
+    } catch (e) {}
+  }
 })();
 </script>
 <script>

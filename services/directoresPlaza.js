@@ -1,5 +1,23 @@
+const { getSystemConfig } = require('./systemConfigService');
+
 // Determina qué dirección corresponde a cada plaza (Querétaro o CDMX y otros).
 const QUERETARO_FALLBACK_IDS = ['10', '21', '30', '15', '33', '36'];
+
+async function getPlazaConfig(mongoClient, db = null) {
+  try {
+    const targetDb = db || (mongoClient ? mongoClient.db('roles_usuarios') : null);
+    if (targetDb) {
+      const cfg = await getSystemConfig(targetDb);
+      return {
+        qroUsername: cfg.plazas?.queretaro_director_username || 'b.urien',
+        fallbackIds: Array.isArray(cfg.plazas?.queretaro_fallback_ids)
+          ? cfg.plazas.queretaro_fallback_ids.map(String)
+          : QUERETARO_FALLBACK_IDS,
+      };
+    }
+  } catch {}
+  return { qroUsername: 'b.urien', fallbackIds: QUERETARO_FALLBACK_IDS };
+}
 
 async function isQueretaroDevelopment(mongoClient, developmentId, developmentObj = null) {
   const devIdStr = String(developmentId ?? '');
@@ -21,10 +39,12 @@ async function isQueretaroDevelopment(mongoClient, developmentId, developmentObj
       return String(ekDev.estado_clave).toUpperCase() === 'QT';
     }
   }
-  return QUERETARO_FALLBACK_IDS.includes(devIdStr);
+  const { fallbackIds } = await getPlazaConfig(mongoClient);
+  return fallbackIds.includes(devIdStr);
 }
 
 async function getDirectorIdsForDevelopment(db, developmentId, isQueretaroOverride = null, mongoClient = null) {
+  const { qroUsername } = await getPlazaConfig(mongoClient, db);
   const isQueretaro = isQueretaroOverride !== null
     ? Boolean(isQueretaroOverride)
     : await isQueretaroDevelopment(mongoClient, developmentId);
@@ -36,14 +56,12 @@ async function getDirectorIdsForDevelopment(db, developmentId, isQueretaroOverri
   ]).toArray();
 
   if (isQueretaro) {
-    const qroDirector = directors.find(d => d.username === 'b.urien');
+    const qroDirector = directors.find(d => d.username === qroUsername);
     if (qroDirector) return [qroDirector._id];
-    // Si aún no está creado con ese rol o username en BD, buscar por username directamente
-    const userFallback = await db.collection('usuarios').findOne({ username: 'b.urien' });
+    const userFallback = await db.collection('usuarios').findOne({ username: qroUsername });
     return userFallback ? [userFallback._id] : [];
   } else {
-    // Para CDMX y otros desarrollos, excluir a la directora de Querétaro (b.urien)
-    return directors.filter(d => d.username !== 'b.urien').map(d => d._id);
+    return directors.filter(d => d.username !== qroUsername).map(d => d._id);
   }
 }
 
